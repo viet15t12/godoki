@@ -63,6 +63,8 @@ export function mountBoard(root) {
   async function applyQuickDigit(idx) {
     const digit = state.quickDigit;
     if (!digit || state.view?.status !== 'playing') return;
+    const target = state.view.cells?.[idx];
+    if (!target || target.given || (target.value > 0 && !target.wrong)) return;
     try {
       const elapsed = state.view.elapsedSec || 0;
       const view =

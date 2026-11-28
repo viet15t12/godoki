@@ -18,6 +18,7 @@ var (
 	ErrNotImplemented = errors.New("chưa cài đặt")
 	ErrGameFinished   = errors.New("ván chơi đã kết thúc")
 	ErrGivenCell      = errors.New("không thể sửa ô đề cho sẵn")
+	ErrLockedCell     = errors.New("không thể sửa ô đã điền đúng")
 )
 
 const defaultMaxMistakes = 3
@@ -217,6 +218,9 @@ func (g *Game) Place(idx, n int) error {
 	if cell.Value == n {
 		return nil
 	}
+	if cell.Value != 0 && !cell.Wrong {
+		return ErrLockedCell
+	}
 
 	before := *cell
 	cell.Value = n
@@ -350,6 +354,9 @@ func (g *Game) Erase(idx int) error {
 	cell := &g.cells[idx]
 	if cell.Given {
 		return ErrGivenCell
+	}
+	if cell.Value != 0 && !cell.Wrong {
+		return ErrLockedCell
 	}
 	if cell.Value == 0 && cell.Notes == 0 && !cell.Wrong {
 		return nil

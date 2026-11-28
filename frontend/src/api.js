@@ -95,10 +95,12 @@ export const newGame = (difficulty) =>
 export const placeNumber = (idx, n) =>
   call('PlaceNumber', () => {
     if (!mockCells) initMockCells();
-    if (!mockCells[idx].given) {
+    const cell = mockCells[idx];
+    if (!cell.given && (cell.value === 0 || cell.wrong)) {
       pushMockUndo(mockCells.map((c) => ({ ...c })));
-      mockCells[idx].value = n;
-      mockCells[idx].notes = 0;
+      cell.value = n;
+      cell.notes = 0;
+      cell.wrong = false;
     }
     return mockView();
   }, idx, n);
@@ -134,11 +136,12 @@ export const autoNotes = (overwrite) =>
 export const erase = (idx) =>
   call('Erase', () => {
     if (!mockCells) initMockCells();
-    if (!mockCells[idx].given) {
+    const cell = mockCells[idx];
+    if (!cell.given && (cell.value === 0 || cell.wrong)) {
       pushMockUndo(mockCells.map((c) => ({ ...c })));
-      mockCells[idx].value = 0;
-      mockCells[idx].notes = 0;
-      mockCells[idx].wrong = false;
+      cell.value = 0;
+      cell.notes = 0;
+      cell.wrong = false;
     }
     return mockView();
   }, idx);

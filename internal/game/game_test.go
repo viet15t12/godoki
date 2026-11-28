@@ -101,6 +101,23 @@ func TestPlaceValidationAndRules(t *testing.T) {
 	if v.Remaining[4] != beforeRem4-1 {
 		t.Fatalf("Remaining[4] = %d, muốn %d", v.Remaining[4], beforeRem4-1)
 	}
+
+	// Ô đã điền đúng (4) thì không được điền đè số khác và không tăng Mistakes.
+	if err := g.Place(2, 9); err != ErrLockedCell {
+		t.Fatalf("Place đè lên ô đã điền đúng phải trả ErrLockedCell, nhận %v", err)
+	}
+	v = g.View()
+	if v.Cells[2].Value != 4 || v.Cells[2].Wrong || v.Mistakes != 1 {
+		t.Fatalf("ô đã điền đúng bị thay đổi: cell=%+v mistakes=%d", v.Cells[2], v.Mistakes)
+	}
+
+	// Ô đã điền đúng cũng không thể bị Erase.
+	if err := g.Erase(2); err != ErrLockedCell {
+		t.Fatalf("Erase ô đã điền đúng phải trả ErrLockedCell, nhận %v", err)
+	}
+	if g.View().Cells[2].Value != 4 {
+		t.Fatalf("ô đã điền đúng không được bị xoá")
+	}
 }
 
 func TestErase(t *testing.T) {
