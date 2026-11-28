@@ -64,8 +64,6 @@ Godoki hỗ trợ chuyển đổi trực tiếp giữa **8 theme** sáng/tối n
 
 ## Tải file thực thi
 
-Mỗi lần đẩy mã lên nhánh `main` hoặc tạo tag phiên bản `v*` (ví dụ `v1.0.0`), GitHub Actions sẽ tự động chạy unit test và build file thực thi cho cả 3 hệ điều hành:
-
 - **Linux (amd64)**: `godoki-linux-amd64.tar.gz`
 - **Windows (amd64)**: `godoki-windows-amd64.exe`
 - **macOS (Universal — Apple Silicon & Intel)**: `godoki-macos-universal.zip`
