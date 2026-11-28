@@ -1,0 +1,443 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 968 408" width="968" height="408">
+<rect width="968" height="408" rx="18" fill="#0d1117"/>
+<g transform="translate(20,20)">
+<rect width="220" height="176" rx="14" fill="#12141a" stroke="#323748" stroke-width="1.5"/>
+<rect x="14" y="12" width="46" height="16" rx="8" fill="#1b1e27" stroke="#323748" stroke-width="1"/>
+<text x="37" y="23" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="8.5" font-weight="700" fill="#e8eaf0">Khó</text>
+<text x="206" y="23" text-anchor="end" font-family="system-ui,Segoe UI,sans-serif" font-size="9" font-weight="600" fill="#9aa1b5">04:18</text>
+<rect x="14" y="36" width="132" height="66" rx="6" fill="#1b1e27" stroke="#60688a" stroke-width="1.6"/>
+<rect x="14.5" y="36.5" width="21" height="21" fill="#1b1e27"/>
+<text x="25.0" y="51.0" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="11.5" font-weight="700" fill="#e8eaf0">5</text>
+<rect x="36.5" y="36.5" width="21" height="21" fill="#232a42"/>
+<rect x="58.5" y="36.5" width="21" height="21" fill="#1b1e27"/>
+<rect x="80.5" y="36.5" width="21" height="21" fill="#2c3861"/>
+<text x="91.0" y="51.0" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="11.5" font-weight="700" fill="#e8eaf0">3</text>
+<rect x="102.5" y="36.5" width="21" height="21" fill="#222633"/>
+<rect x="124.5" y="36.5" width="21" height="21" fill="#222633"/>
+<rect x="14.5" y="58.5" width="21" height="21" fill="#232a42"/>
+<rect x="36.5" y="58.5" width="21" height="21" fill="#36467a"/>
+<text x="47.0" y="73.0" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="11.5" font-weight="700" fill="#7fb2ff">9</text>
+<rect x="58.5" y="58.5" width="21" height="21" fill="#232a42"/>
+<rect x="80.5" y="58.5" width="21" height="21" fill="#232a42"/>
+<rect x="102.5" y="58.5" width="21" height="21" fill="#232a42"/>
+<text x="113.0" y="73.0" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="11.5" font-weight="700" fill="#e8eaf0">7</text>
+<rect x="124.5" y="58.5" width="21" height="21" fill="#232a42"/>
+<rect x="14.5" y="80.5" width="21" height="21" fill="#1b1e27"/>
+<rect x="36.5" y="80.5" width="21" height="21" fill="#232a42"/>
+<rect x="58.5" y="80.5" width="21" height="21" fill="#1b1e27"/>
+<text x="69.0" y="95.0" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="11.5" font-weight="700" fill="#e8eaf0">6</text>
+<rect x="80.5" y="80.5" width="21" height="21" fill="#222633"/>
+<rect x="102.5" y="80.5" width="21" height="21" fill="#222633"/>
+<rect x="124.5" y="80.5" width="21" height="21" fill="#222633"/>
+<text x="135.0" y="95.0" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="11.5" font-weight="700" fill="#7fb2ff">4</text>
+<line x1="36" y1="36" x2="36" y2="102" stroke="#323748" stroke-width="0.8"/>
+<line x1="58" y1="36" x2="58" y2="102" stroke="#323748" stroke-width="0.8"/>
+<line x1="80" y1="36" x2="80" y2="102" stroke="#60688a" stroke-width="1.6"/>
+<line x1="102" y1="36" x2="102" y2="102" stroke="#323748" stroke-width="0.8"/>
+<line x1="124" y1="36" x2="124" y2="102" stroke="#323748" stroke-width="0.8"/>
+<line x1="14" y1="58" x2="146" y2="58" stroke="#323748" stroke-width="0.8"/>
+<line x1="14" y1="80" x2="146" y2="80" stroke="#323748" stroke-width="0.8"/>
+<rect x="14" y="36" width="132" height="66" rx="6" fill="none" stroke="#60688a" stroke-width="1.6"/>
+<rect x="156" y="36" width="50" height="20" rx="6" fill="#5575f0"/>
+<text x="181" y="49" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="8.5" font-weight="700" fill="#ffffff">Gợi ý</text>
+<rect x="156" y="62" width="23" height="18" rx="5" fill="#252a38" stroke="#323748" stroke-width="1"/>
+<text x="167.5" y="74.5" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="9.5" font-weight="700" fill="#e8eaf0">1</text>
+<rect x="182" y="62" width="23" height="18" rx="5" fill="#252a38" stroke="#323748" stroke-width="1"/>
+<text x="193.5" y="74.5" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="9.5" font-weight="700" fill="#e8eaf0">2</text>
+<rect x="156" y="83" width="23" height="18" rx="5" fill="#252a38" stroke="#323748" stroke-width="1"/>
+<text x="167.5" y="95.5" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="9.5" font-weight="700" fill="#e8eaf0">3</text>
+<rect x="182" y="83" width="23" height="18" rx="5" fill="#252a38" stroke="#323748" stroke-width="1"/>
+<text x="193.5" y="95.5" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="9.5" font-weight="700" fill="#e8eaf0">4</text>
+<text x="14" y="144" font-family="system-ui,Segoe UI,sans-serif" font-size="13" font-weight="700" fill="#e8eaf0">Tối mặc định</text>
+<text x="14" y="161" font-family="ui-monospace,SFMono-Regular,monospace" font-size="9.5" fill="#9aa1b5">dark</text>
+<circle cx="154" cy="154" r="6" fill="#12141a" stroke="#60688a" stroke-width="1"/>
+<circle cx="170" cy="154" r="6" fill="#1b1e27" stroke="#60688a" stroke-width="1"/>
+<circle cx="186" cy="154" r="6" fill="#5575f0" stroke="#60688a" stroke-width="1"/>
+<circle cx="202" cy="154" r="6" fill="#7fb2ff" stroke="#60688a" stroke-width="1"/>
+</g>
+<g transform="translate(256,20)">
+<rect width="220" height="176" rx="14" fill="#ffffff" stroke="#cccccc" stroke-width="1.5"/>
+<rect x="14" y="12" width="46" height="16" rx="8" fill="#f5f5f5" stroke="#cccccc" stroke-width="1"/>
+<text x="37" y="23" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="8.5" font-weight="700" fill="#111111">Khó</text>
+<text x="206" y="23" text-anchor="end" font-family="system-ui,Segoe UI,sans-serif" font-size="9" font-weight="600" fill="#525252">04:18</text>
+<rect x="14" y="36" width="132" height="66" rx="6" fill="#f5f5f5" stroke="#222222" stroke-width="1.6"/>
+<rect x="14.5" y="36.5" width="21" height="21" fill="#f5f5f5"/>
+<text x="25.0" y="51.0" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="11.5" font-weight="700" fill="#111111">5</text>
+<rect x="36.5" y="36.5" width="21" height="21" fill="#e6e6e6"/>
+<rect x="58.5" y="36.5" width="21" height="21" fill="#f5f5f5"/>
+<rect x="80.5" y="36.5" width="21" height="21" fill="#d6e2f5"/>
+<text x="91.0" y="51.0" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="11.5" font-weight="700" fill="#111111">3</text>
+<rect x="102.5" y="36.5" width="21" height="21" fill="#e8e8e8"/>
+<rect x="124.5" y="36.5" width="21" height="21" fill="#e8e8e8"/>
+<rect x="14.5" y="58.5" width="21" height="21" fill="#e6e6e6"/>
+<rect x="36.5" y="58.5" width="21" height="21" fill="#cfcfcf"/>
+<text x="47.0" y="73.0" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="11.5" font-weight="700" fill="#0047ab">9</text>
+<rect x="58.5" y="58.5" width="21" height="21" fill="#e6e6e6"/>
+<rect x="80.5" y="58.5" width="21" height="21" fill="#e6e6e6"/>
+<rect x="102.5" y="58.5" width="21" height="21" fill="#e6e6e6"/>
+<text x="113.0" y="73.0" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="11.5" font-weight="700" fill="#111111">7</text>
+<rect x="124.5" y="58.5" width="21" height="21" fill="#e6e6e6"/>
+<rect x="14.5" y="80.5" width="21" height="21" fill="#f5f5f5"/>
+<rect x="36.5" y="80.5" width="21" height="21" fill="#e6e6e6"/>
+<rect x="58.5" y="80.5" width="21" height="21" fill="#f5f5f5"/>
+<text x="69.0" y="95.0" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="11.5" font-weight="700" fill="#111111">6</text>
+<rect x="80.5" y="80.5" width="21" height="21" fill="#e8e8e8"/>
+<rect x="102.5" y="80.5" width="21" height="21" fill="#e8e8e8"/>
+<rect x="124.5" y="80.5" width="21" height="21" fill="#e8e8e8"/>
+<text x="135.0" y="95.0" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="11.5" font-weight="700" fill="#0047ab">4</text>
+<line x1="36" y1="36" x2="36" y2="102" stroke="#cccccc" stroke-width="0.8"/>
+<line x1="58" y1="36" x2="58" y2="102" stroke="#cccccc" stroke-width="0.8"/>
+<line x1="80" y1="36" x2="80" y2="102" stroke="#222222" stroke-width="1.6"/>
+<line x1="102" y1="36" x2="102" y2="102" stroke="#cccccc" stroke-width="0.8"/>
+<line x1="124" y1="36" x2="124" y2="102" stroke="#cccccc" stroke-width="0.8"/>
+<line x1="14" y1="58" x2="146" y2="58" stroke="#cccccc" stroke-width="0.8"/>
+<line x1="14" y1="80" x2="146" y2="80" stroke="#cccccc" stroke-width="0.8"/>
+<rect x="14" y="36" width="132" height="66" rx="6" fill="none" stroke="#222222" stroke-width="1.6"/>
+<rect x="156" y="36" width="50" height="20" rx="6" fill="#111111"/>
+<text x="181" y="49" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="8.5" font-weight="700" fill="#ffffff">Gợi ý</text>
+<rect x="156" y="62" width="23" height="18" rx="5" fill="#ebebeb" stroke="#cccccc" stroke-width="1"/>
+<text x="167.5" y="74.5" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="9.5" font-weight="700" fill="#111111">1</text>
+<rect x="182" y="62" width="23" height="18" rx="5" fill="#ebebeb" stroke="#cccccc" stroke-width="1"/>
+<text x="193.5" y="74.5" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="9.5" font-weight="700" fill="#111111">2</text>
+<rect x="156" y="83" width="23" height="18" rx="5" fill="#ebebeb" stroke="#cccccc" stroke-width="1"/>
+<text x="167.5" y="95.5" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="9.5" font-weight="700" fill="#111111">3</text>
+<rect x="182" y="83" width="23" height="18" rx="5" fill="#ebebeb" stroke="#cccccc" stroke-width="1"/>
+<text x="193.5" y="95.5" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="9.5" font-weight="700" fill="#111111">4</text>
+<text x="14" y="144" font-family="system-ui,Segoe UI,sans-serif" font-size="13" font-weight="700" fill="#111111">Trắng đen</text>
+<text x="14" y="161" font-family="ui-monospace,SFMono-Regular,monospace" font-size="9.5" fill="#525252">mono</text>
+<circle cx="154" cy="154" r="6" fill="#ffffff" stroke="#222222" stroke-width="1"/>
+<circle cx="170" cy="154" r="6" fill="#f5f5f5" stroke="#222222" stroke-width="1"/>
+<circle cx="186" cy="154" r="6" fill="#111111" stroke="#222222" stroke-width="1"/>
+<circle cx="202" cy="154" r="6" fill="#0047ab" stroke="#222222" stroke-width="1"/>
+</g>
+<g transform="translate(492,20)">
+<rect width="220" height="176" rx="14" fill="#fbf4dc" stroke="#dfd2a8" stroke-width="1.5"/>
+<rect x="14" y="12" width="46" height="16" rx="8" fill="#fffbea" stroke="#dfd2a8" stroke-width="1"/>
+<text x="37" y="23" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="8.5" font-weight="700" fill="#3b3220">Khó</text>
+<text x="206" y="23" text-anchor="end" font-family="system-ui,Segoe UI,sans-serif" font-size="9" font-weight="600" fill="#6b5e42">04:18</text>
+<rect x="14" y="36" width="132" height="66" rx="6" fill="#fffbea" stroke="#8a7748" stroke-width="1.6"/>
+<rect x="14.5" y="36.5" width="21" height="21" fill="#fffbea"/>
+<text x="25.0" y="51.0" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="11.5" font-weight="700" fill="#3b3220">5</text>
+<rect x="36.5" y="36.5" width="21" height="21" fill="#f7e9b5"/>
+<rect x="58.5" y="36.5" width="21" height="21" fill="#fffbea"/>
+<rect x="80.5" y="36.5" width="21" height="21" fill="#f2df9b"/>
+<text x="91.0" y="51.0" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="11.5" font-weight="700" fill="#3b3220">3</text>
+<rect x="102.5" y="36.5" width="21" height="21" fill="#f2e8c4"/>
+<rect x="124.5" y="36.5" width="21" height="21" fill="#f2e8c4"/>
+<rect x="14.5" y="58.5" width="21" height="21" fill="#f7e9b5"/>
+<rect x="36.5" y="58.5" width="21" height="21" fill="#eed37a"/>
+<text x="47.0" y="73.0" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="11.5" font-weight="700" fill="#145b8f">9</text>
+<rect x="58.5" y="58.5" width="21" height="21" fill="#f7e9b5"/>
+<rect x="80.5" y="58.5" width="21" height="21" fill="#f7e9b5"/>
+<rect x="102.5" y="58.5" width="21" height="21" fill="#f7e9b5"/>
+<text x="113.0" y="73.0" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="11.5" font-weight="700" fill="#3b3220">7</text>
+<rect x="124.5" y="58.5" width="21" height="21" fill="#f7e9b5"/>
+<rect x="14.5" y="80.5" width="21" height="21" fill="#fffbea"/>
+<rect x="36.5" y="80.5" width="21" height="21" fill="#f7e9b5"/>
+<rect x="58.5" y="80.5" width="21" height="21" fill="#fffbea"/>
+<text x="69.0" y="95.0" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="11.5" font-weight="700" fill="#3b3220">6</text>
+<rect x="80.5" y="80.5" width="21" height="21" fill="#f2e8c4"/>
+<rect x="102.5" y="80.5" width="21" height="21" fill="#f2e8c4"/>
+<rect x="124.5" y="80.5" width="21" height="21" fill="#f2e8c4"/>
+<text x="135.0" y="95.0" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="11.5" font-weight="700" fill="#145b8f">4</text>
+<line x1="36" y1="36" x2="36" y2="102" stroke="#dfd2a8" stroke-width="0.8"/>
+<line x1="58" y1="36" x2="58" y2="102" stroke="#dfd2a8" stroke-width="0.8"/>
+<line x1="80" y1="36" x2="80" y2="102" stroke="#8a7748" stroke-width="1.6"/>
+<line x1="102" y1="36" x2="102" y2="102" stroke="#dfd2a8" stroke-width="0.8"/>
+<line x1="124" y1="36" x2="124" y2="102" stroke="#dfd2a8" stroke-width="0.8"/>
+<line x1="14" y1="58" x2="146" y2="58" stroke="#dfd2a8" stroke-width="0.8"/>
+<line x1="14" y1="80" x2="146" y2="80" stroke="#dfd2a8" stroke-width="0.8"/>
+<rect x="14" y="36" width="132" height="66" rx="6" fill="none" stroke="#8a7748" stroke-width="1.6"/>
+<rect x="156" y="36" width="50" height="20" rx="6" fill="#d9a400"/>
+<text x="181" y="49" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="8.5" font-weight="700" fill="#1f1809">Gợi ý</text>
+<rect x="156" y="62" width="23" height="18" rx="5" fill="#f4ebd0" stroke="#dfd2a8" stroke-width="1"/>
+<text x="167.5" y="74.5" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="9.5" font-weight="700" fill="#3b3220">1</text>
+<rect x="182" y="62" width="23" height="18" rx="5" fill="#f4ebd0" stroke="#dfd2a8" stroke-width="1"/>
+<text x="193.5" y="74.5" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="9.5" font-weight="700" fill="#3b3220">2</text>
+<rect x="156" y="83" width="23" height="18" rx="5" fill="#f4ebd0" stroke="#dfd2a8" stroke-width="1"/>
+<text x="167.5" y="95.5" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="9.5" font-weight="700" fill="#3b3220">3</text>
+<rect x="182" y="83" width="23" height="18" rx="5" fill="#f4ebd0" stroke="#dfd2a8" stroke-width="1"/>
+<text x="193.5" y="95.5" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="9.5" font-weight="700" fill="#3b3220">4</text>
+<text x="14" y="144" font-family="system-ui,Segoe UI,sans-serif" font-size="13" font-weight="700" fill="#3b3220">Vàng nhạt</text>
+<text x="14" y="161" font-family="ui-monospace,SFMono-Regular,monospace" font-size="9.5" fill="#6b5e42">cream</text>
+<circle cx="154" cy="154" r="6" fill="#fbf4dc" stroke="#8a7748" stroke-width="1"/>
+<circle cx="170" cy="154" r="6" fill="#fffbea" stroke="#8a7748" stroke-width="1"/>
+<circle cx="186" cy="154" r="6" fill="#d9a400" stroke="#8a7748" stroke-width="1"/>
+<circle cx="202" cy="154" r="6" fill="#145b8f" stroke="#8a7748" stroke-width="1"/>
+</g>
+<g transform="translate(728,20)">
+<rect width="220" height="176" rx="14" fill="#eaf3ff" stroke="#c6daf7" stroke-width="1.5"/>
+<rect x="14" y="12" width="46" height="16" rx="8" fill="#ffffff" stroke="#c6daf7" stroke-width="1"/>
+<text x="37" y="23" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="8.5" font-weight="700" fill="#12263f">Khó</text>
+<text x="206" y="23" text-anchor="end" font-family="system-ui,Segoe UI,sans-serif" font-size="9" font-weight="600" fill="#4c6482">04:18</text>
+<rect x="14" y="36" width="132" height="66" rx="6" fill="#ffffff" stroke="#5c83bd" stroke-width="1.6"/>
+<rect x="14.5" y="36.5" width="21" height="21" fill="#ffffff"/>
+<text x="25.0" y="51.0" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="11.5" font-weight="700" fill="#12263f">5</text>
+<rect x="36.5" y="36.5" width="21" height="21" fill="#dcebff"/>
+<rect x="58.5" y="36.5" width="21" height="21" fill="#ffffff"/>
+<rect x="80.5" y="36.5" width="21" height="21" fill="#cce1ff"/>
+<text x="91.0" y="51.0" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="11.5" font-weight="700" fill="#12263f">3</text>
+<rect x="102.5" y="36.5" width="21" height="21" fill="#ddeaff"/>
+<rect x="124.5" y="36.5" width="21" height="21" fill="#ddeaff"/>
+<rect x="14.5" y="58.5" width="21" height="21" fill="#dcebff"/>
+<rect x="36.5" y="58.5" width="21" height="21" fill="#b6d4ff"/>
+<text x="47.0" y="73.0" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="11.5" font-weight="700" fill="#1b5fd4">9</text>
+<rect x="58.5" y="58.5" width="21" height="21" fill="#dcebff"/>
+<rect x="80.5" y="58.5" width="21" height="21" fill="#dcebff"/>
+<rect x="102.5" y="58.5" width="21" height="21" fill="#dcebff"/>
+<text x="113.0" y="73.0" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="11.5" font-weight="700" fill="#12263f">7</text>
+<rect x="124.5" y="58.5" width="21" height="21" fill="#dcebff"/>
+<rect x="14.5" y="80.5" width="21" height="21" fill="#ffffff"/>
+<rect x="36.5" y="80.5" width="21" height="21" fill="#dcebff"/>
+<rect x="58.5" y="80.5" width="21" height="21" fill="#ffffff"/>
+<text x="69.0" y="95.0" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="11.5" font-weight="700" fill="#12263f">6</text>
+<rect x="80.5" y="80.5" width="21" height="21" fill="#ddeaff"/>
+<rect x="102.5" y="80.5" width="21" height="21" fill="#ddeaff"/>
+<rect x="124.5" y="80.5" width="21" height="21" fill="#ddeaff"/>
+<text x="135.0" y="95.0" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="11.5" font-weight="700" fill="#1b5fd4">4</text>
+<line x1="36" y1="36" x2="36" y2="102" stroke="#c6daf7" stroke-width="0.8"/>
+<line x1="58" y1="36" x2="58" y2="102" stroke="#c6daf7" stroke-width="0.8"/>
+<line x1="80" y1="36" x2="80" y2="102" stroke="#5c83bd" stroke-width="1.6"/>
+<line x1="102" y1="36" x2="102" y2="102" stroke="#c6daf7" stroke-width="0.8"/>
+<line x1="124" y1="36" x2="124" y2="102" stroke="#c6daf7" stroke-width="0.8"/>
+<line x1="14" y1="58" x2="146" y2="58" stroke="#c6daf7" stroke-width="0.8"/>
+<line x1="14" y1="80" x2="146" y2="80" stroke="#c6daf7" stroke-width="0.8"/>
+<rect x="14" y="36" width="132" height="66" rx="6" fill="none" stroke="#5c83bd" stroke-width="1.6"/>
+<rect x="156" y="36" width="50" height="20" rx="6" fill="#2570e0"/>
+<text x="181" y="49" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="8.5" font-weight="700" fill="#ffffff">Gợi ý</text>
+<rect x="156" y="62" width="23" height="18" rx="5" fill="#e3eeff" stroke="#c6daf7" stroke-width="1"/>
+<text x="167.5" y="74.5" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="9.5" font-weight="700" fill="#12263f">1</text>
+<rect x="182" y="62" width="23" height="18" rx="5" fill="#e3eeff" stroke="#c6daf7" stroke-width="1"/>
+<text x="193.5" y="74.5" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="9.5" font-weight="700" fill="#12263f">2</text>
+<rect x="156" y="83" width="23" height="18" rx="5" fill="#e3eeff" stroke="#c6daf7" stroke-width="1"/>
+<text x="167.5" y="95.5" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="9.5" font-weight="700" fill="#12263f">3</text>
+<rect x="182" y="83" width="23" height="18" rx="5" fill="#e3eeff" stroke="#c6daf7" stroke-width="1"/>
+<text x="193.5" y="95.5" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="9.5" font-weight="700" fill="#12263f">4</text>
+<text x="14" y="144" font-family="system-ui,Segoe UI,sans-serif" font-size="13" font-weight="700" fill="#12263f">Xanh dương sáng</text>
+<text x="14" y="161" font-family="ui-monospace,SFMono-Regular,monospace" font-size="9.5" fill="#4c6482">sky</text>
+<circle cx="154" cy="154" r="6" fill="#eaf3ff" stroke="#5c83bd" stroke-width="1"/>
+<circle cx="170" cy="154" r="6" fill="#ffffff" stroke="#5c83bd" stroke-width="1"/>
+<circle cx="186" cy="154" r="6" fill="#2570e0" stroke="#5c83bd" stroke-width="1"/>
+<circle cx="202" cy="154" r="6" fill="#1b5fd4" stroke="#5c83bd" stroke-width="1"/>
+</g>
+<g transform="translate(20,212)">
+<rect width="220" height="176" rx="14" fill="#0b1626" stroke="#274063" stroke-width="1.5"/>
+<rect x="14" y="12" width="46" height="16" rx="8" fill="#13243b" stroke="#274063" stroke-width="1"/>
+<text x="37" y="23" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="8.5" font-weight="700" fill="#e6eef8">Khó</text>
+<text x="206" y="23" text-anchor="end" font-family="system-ui,Segoe UI,sans-serif" font-size="9" font-weight="600" fill="#94aec9">04:18</text>
+<rect x="14" y="36" width="132" height="66" rx="6" fill="#13243b" stroke="#5378a8" stroke-width="1.6"/>
+<rect x="14.5" y="36.5" width="21" height="21" fill="#13243b"/>
+<text x="25.0" y="51.0" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="11.5" font-weight="700" fill="#e6eef8">5</text>
+<rect x="36.5" y="36.5" width="21" height="21" fill="#1a3454"/>
+<rect x="58.5" y="36.5" width="21" height="21" fill="#13243b"/>
+<rect x="80.5" y="36.5" width="21" height="21" fill="#224369"/>
+<text x="91.0" y="51.0" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="11.5" font-weight="700" fill="#e6eef8">3</text>
+<rect x="102.5" y="36.5" width="21" height="21" fill="#1a2f4d"/>
+<rect x="124.5" y="36.5" width="21" height="21" fill="#1a2f4d"/>
+<rect x="14.5" y="58.5" width="21" height="21" fill="#1a3454"/>
+<rect x="36.5" y="58.5" width="21" height="21" fill="#29507d"/>
+<text x="47.0" y="73.0" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="11.5" font-weight="700" fill="#78bfff">9</text>
+<rect x="58.5" y="58.5" width="21" height="21" fill="#1a3454"/>
+<rect x="80.5" y="58.5" width="21" height="21" fill="#1a3454"/>
+<rect x="102.5" y="58.5" width="21" height="21" fill="#1a3454"/>
+<text x="113.0" y="73.0" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="11.5" font-weight="700" fill="#e6eef8">7</text>
+<rect x="124.5" y="58.5" width="21" height="21" fill="#1a3454"/>
+<rect x="14.5" y="80.5" width="21" height="21" fill="#13243b"/>
+<rect x="36.5" y="80.5" width="21" height="21" fill="#1a3454"/>
+<rect x="58.5" y="80.5" width="21" height="21" fill="#13243b"/>
+<text x="69.0" y="95.0" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="11.5" font-weight="700" fill="#e6eef8">6</text>
+<rect x="80.5" y="80.5" width="21" height="21" fill="#1a2f4d"/>
+<rect x="102.5" y="80.5" width="21" height="21" fill="#1a2f4d"/>
+<rect x="124.5" y="80.5" width="21" height="21" fill="#1a2f4d"/>
+<text x="135.0" y="95.0" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="11.5" font-weight="700" fill="#78bfff">4</text>
+<line x1="36" y1="36" x2="36" y2="102" stroke="#274063" stroke-width="0.8"/>
+<line x1="58" y1="36" x2="58" y2="102" stroke="#274063" stroke-width="0.8"/>
+<line x1="80" y1="36" x2="80" y2="102" stroke="#5378a8" stroke-width="1.6"/>
+<line x1="102" y1="36" x2="102" y2="102" stroke="#274063" stroke-width="0.8"/>
+<line x1="124" y1="36" x2="124" y2="102" stroke="#274063" stroke-width="0.8"/>
+<line x1="14" y1="58" x2="146" y2="58" stroke="#274063" stroke-width="0.8"/>
+<line x1="14" y1="80" x2="146" y2="80" stroke="#274063" stroke-width="0.8"/>
+<rect x="14" y="36" width="132" height="66" rx="6" fill="none" stroke="#5378a8" stroke-width="1.6"/>
+<rect x="156" y="36" width="50" height="20" rx="6" fill="#5aa9ff"/>
+<text x="181" y="49" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="8.5" font-weight="700" fill="#081322">Gợi ý</text>
+<rect x="156" y="62" width="23" height="18" rx="5" fill="#1c3352" stroke="#274063" stroke-width="1"/>
+<text x="167.5" y="74.5" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="9.5" font-weight="700" fill="#e6eef8">1</text>
+<rect x="182" y="62" width="23" height="18" rx="5" fill="#1c3352" stroke="#274063" stroke-width="1"/>
+<text x="193.5" y="74.5" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="9.5" font-weight="700" fill="#e6eef8">2</text>
+<rect x="156" y="83" width="23" height="18" rx="5" fill="#1c3352" stroke="#274063" stroke-width="1"/>
+<text x="167.5" y="95.5" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="9.5" font-weight="700" fill="#e6eef8">3</text>
+<rect x="182" y="83" width="23" height="18" rx="5" fill="#1c3352" stroke="#274063" stroke-width="1"/>
+<text x="193.5" y="95.5" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="9.5" font-weight="700" fill="#e6eef8">4</text>
+<text x="14" y="144" font-family="system-ui,Segoe UI,sans-serif" font-size="13" font-weight="700" fill="#e6eef8">Xanh đen</text>
+<text x="14" y="161" font-family="ui-monospace,SFMono-Regular,monospace" font-size="9.5" fill="#94aec9">navy</text>
+<circle cx="154" cy="154" r="6" fill="#0b1626" stroke="#5378a8" stroke-width="1"/>
+<circle cx="170" cy="154" r="6" fill="#13243b" stroke="#5378a8" stroke-width="1"/>
+<circle cx="186" cy="154" r="6" fill="#5aa9ff" stroke="#5378a8" stroke-width="1"/>
+<circle cx="202" cy="154" r="6" fill="#78bfff" stroke="#5378a8" stroke-width="1"/>
+</g>
+<g transform="translate(256,212)">
+<rect width="220" height="176" rx="14" fill="#eaf6ec" stroke="#bfd9c5" stroke-width="1.5"/>
+<rect x="14" y="12" width="46" height="16" rx="8" fill="#f7fcf8" stroke="#bfd9c5" stroke-width="1"/>
+<text x="37" y="23" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="8.5" font-weight="700" fill="#1d3b28">Khó</text>
+<text x="206" y="23" text-anchor="end" font-family="system-ui,Segoe UI,sans-serif" font-size="9" font-weight="600" fill="#466953">04:18</text>
+<rect x="14" y="36" width="132" height="66" rx="6" fill="#f7fcf8" stroke="#578767" stroke-width="1.6"/>
+<rect x="14.5" y="36.5" width="21" height="21" fill="#f7fcf8"/>
+<text x="25.0" y="51.0" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="11.5" font-weight="700" fill="#1d3b28">5</text>
+<rect x="36.5" y="36.5" width="21" height="21" fill="#d8f0dd"/>
+<rect x="58.5" y="36.5" width="21" height="21" fill="#f7fcf8"/>
+<rect x="80.5" y="36.5" width="21" height="21" fill="#c5e8cd"/>
+<text x="91.0" y="51.0" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="11.5" font-weight="700" fill="#1d3b28">3</text>
+<rect x="102.5" y="36.5" width="21" height="21" fill="#dcf0e0"/>
+<rect x="124.5" y="36.5" width="21" height="21" fill="#dcf0e0"/>
+<rect x="14.5" y="58.5" width="21" height="21" fill="#d8f0dd"/>
+<rect x="36.5" y="58.5" width="21" height="21" fill="#b0e0bc"/>
+<text x="47.0" y="73.0" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="11.5" font-weight="700" fill="#155d87">9</text>
+<rect x="58.5" y="58.5" width="21" height="21" fill="#d8f0dd"/>
+<rect x="80.5" y="58.5" width="21" height="21" fill="#d8f0dd"/>
+<rect x="102.5" y="58.5" width="21" height="21" fill="#d8f0dd"/>
+<text x="113.0" y="73.0" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="11.5" font-weight="700" fill="#1d3b28">7</text>
+<rect x="124.5" y="58.5" width="21" height="21" fill="#d8f0dd"/>
+<rect x="14.5" y="80.5" width="21" height="21" fill="#f7fcf8"/>
+<rect x="36.5" y="80.5" width="21" height="21" fill="#d8f0dd"/>
+<rect x="58.5" y="80.5" width="21" height="21" fill="#f7fcf8"/>
+<text x="69.0" y="95.0" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="11.5" font-weight="700" fill="#1d3b28">6</text>
+<rect x="80.5" y="80.5" width="21" height="21" fill="#dcf0e0"/>
+<rect x="102.5" y="80.5" width="21" height="21" fill="#dcf0e0"/>
+<rect x="124.5" y="80.5" width="21" height="21" fill="#dcf0e0"/>
+<text x="135.0" y="95.0" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="11.5" font-weight="700" fill="#155d87">4</text>
+<line x1="36" y1="36" x2="36" y2="102" stroke="#bfd9c5" stroke-width="0.8"/>
+<line x1="58" y1="36" x2="58" y2="102" stroke="#bfd9c5" stroke-width="0.8"/>
+<line x1="80" y1="36" x2="80" y2="102" stroke="#578767" stroke-width="1.6"/>
+<line x1="102" y1="36" x2="102" y2="102" stroke="#bfd9c5" stroke-width="0.8"/>
+<line x1="124" y1="36" x2="124" y2="102" stroke="#bfd9c5" stroke-width="0.8"/>
+<line x1="14" y1="58" x2="146" y2="58" stroke="#bfd9c5" stroke-width="0.8"/>
+<line x1="14" y1="80" x2="146" y2="80" stroke="#bfd9c5" stroke-width="0.8"/>
+<rect x="14" y="36" width="132" height="66" rx="6" fill="none" stroke="#578767" stroke-width="1.6"/>
+<rect x="156" y="36" width="50" height="20" rx="6" fill="#2d8a4e"/>
+<text x="181" y="49" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="8.5" font-weight="700" fill="#ffffff">Gợi ý</text>
+<rect x="156" y="62" width="23" height="18" rx="5" fill="#e0f2e4" stroke="#bfd9c5" stroke-width="1"/>
+<text x="167.5" y="74.5" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="9.5" font-weight="700" fill="#1d3b28">1</text>
+<rect x="182" y="62" width="23" height="18" rx="5" fill="#e0f2e4" stroke="#bfd9c5" stroke-width="1"/>
+<text x="193.5" y="74.5" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="9.5" font-weight="700" fill="#1d3b28">2</text>
+<rect x="156" y="83" width="23" height="18" rx="5" fill="#e0f2e4" stroke="#bfd9c5" stroke-width="1"/>
+<text x="167.5" y="95.5" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="9.5" font-weight="700" fill="#1d3b28">3</text>
+<rect x="182" y="83" width="23" height="18" rx="5" fill="#e0f2e4" stroke="#bfd9c5" stroke-width="1"/>
+<text x="193.5" y="95.5" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="9.5" font-weight="700" fill="#1d3b28">4</text>
+<text x="14" y="144" font-family="system-ui,Segoe UI,sans-serif" font-size="13" font-weight="700" fill="#1d3b28">Xanh lục nhạt</text>
+<text x="14" y="161" font-family="ui-monospace,SFMono-Regular,monospace" font-size="9.5" fill="#466953">mint</text>
+<circle cx="154" cy="154" r="6" fill="#eaf6ec" stroke="#578767" stroke-width="1"/>
+<circle cx="170" cy="154" r="6" fill="#f7fcf8" stroke="#578767" stroke-width="1"/>
+<circle cx="186" cy="154" r="6" fill="#2d8a4e" stroke="#578767" stroke-width="1"/>
+<circle cx="202" cy="154" r="6" fill="#155d87" stroke="#578767" stroke-width="1"/>
+</g>
+<g transform="translate(492,212)">
+<rect width="220" height="176" rx="14" fill="#110c1c" stroke="#362754" stroke-width="1.5"/>
+<rect x="14" y="12" width="46" height="16" rx="8" fill="#1b132b" stroke="#362754" stroke-width="1"/>
+<text x="37" y="23" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="8.5" font-weight="700" fill="#f0eafc">Khó</text>
+<text x="206" y="23" text-anchor="end" font-family="system-ui,Segoe UI,sans-serif" font-size="9" font-weight="600" fill="#a99bc4">04:18</text>
+<rect x="14" y="36" width="132" height="66" rx="6" fill="#1b132b" stroke="#6d529e" stroke-width="1.6"/>
+<rect x="14.5" y="36.5" width="21" height="21" fill="#1b132b"/>
+<text x="25.0" y="51.0" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="11.5" font-weight="700" fill="#f0eafc">5</text>
+<rect x="36.5" y="36.5" width="21" height="21" fill="#2b1c47"/>
+<rect x="58.5" y="36.5" width="21" height="21" fill="#1b132b"/>
+<rect x="80.5" y="36.5" width="21" height="21" fill="#39235e"/>
+<text x="91.0" y="51.0" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="11.5" font-weight="700" fill="#f0eafc">3</text>
+<rect x="102.5" y="36.5" width="21" height="21" fill="#241938"/>
+<rect x="124.5" y="36.5" width="21" height="21" fill="#241938"/>
+<rect x="14.5" y="58.5" width="21" height="21" fill="#2b1c47"/>
+<rect x="36.5" y="58.5" width="21" height="21" fill="#482b78"/>
+<text x="47.0" y="73.0" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="11.5" font-weight="700" fill="#c49cff">9</text>
+<rect x="58.5" y="58.5" width="21" height="21" fill="#2b1c47"/>
+<rect x="80.5" y="58.5" width="21" height="21" fill="#2b1c47"/>
+<rect x="102.5" y="58.5" width="21" height="21" fill="#2b1c47"/>
+<text x="113.0" y="73.0" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="11.5" font-weight="700" fill="#f0eafc">7</text>
+<rect x="124.5" y="58.5" width="21" height="21" fill="#2b1c47"/>
+<rect x="14.5" y="80.5" width="21" height="21" fill="#1b132b"/>
+<rect x="36.5" y="80.5" width="21" height="21" fill="#2b1c47"/>
+<rect x="58.5" y="80.5" width="21" height="21" fill="#1b132b"/>
+<text x="69.0" y="95.0" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="11.5" font-weight="700" fill="#f0eafc">6</text>
+<rect x="80.5" y="80.5" width="21" height="21" fill="#241938"/>
+<rect x="102.5" y="80.5" width="21" height="21" fill="#241938"/>
+<rect x="124.5" y="80.5" width="21" height="21" fill="#241938"/>
+<text x="135.0" y="95.0" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="11.5" font-weight="700" fill="#c49cff">4</text>
+<line x1="36" y1="36" x2="36" y2="102" stroke="#362754" stroke-width="0.8"/>
+<line x1="58" y1="36" x2="58" y2="102" stroke="#362754" stroke-width="0.8"/>
+<line x1="80" y1="36" x2="80" y2="102" stroke="#6d529e" stroke-width="1.6"/>
+<line x1="102" y1="36" x2="102" y2="102" stroke="#362754" stroke-width="0.8"/>
+<line x1="124" y1="36" x2="124" y2="102" stroke="#362754" stroke-width="0.8"/>
+<line x1="14" y1="58" x2="146" y2="58" stroke="#362754" stroke-width="0.8"/>
+<line x1="14" y1="80" x2="146" y2="80" stroke="#362754" stroke-width="0.8"/>
+<rect x="14" y="36" width="132" height="66" rx="6" fill="none" stroke="#6d529e" stroke-width="1.6"/>
+<rect x="156" y="36" width="50" height="20" rx="6" fill="#9333ea"/>
+<text x="181" y="49" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="8.5" font-weight="700" fill="#ffffff">Gợi ý</text>
+<rect x="156" y="62" width="23" height="18" rx="5" fill="#271b3d" stroke="#362754" stroke-width="1"/>
+<text x="167.5" y="74.5" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="9.5" font-weight="700" fill="#f0eafc">1</text>
+<rect x="182" y="62" width="23" height="18" rx="5" fill="#271b3d" stroke="#362754" stroke-width="1"/>
+<text x="193.5" y="74.5" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="9.5" font-weight="700" fill="#f0eafc">2</text>
+<rect x="156" y="83" width="23" height="18" rx="5" fill="#271b3d" stroke="#362754" stroke-width="1"/>
+<text x="167.5" y="95.5" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="9.5" font-weight="700" fill="#f0eafc">3</text>
+<rect x="182" y="83" width="23" height="18" rx="5" fill="#271b3d" stroke="#362754" stroke-width="1"/>
+<text x="193.5" y="95.5" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="9.5" font-weight="700" fill="#f0eafc">4</text>
+<text x="14" y="144" font-family="system-ui,Segoe UI,sans-serif" font-size="13" font-weight="700" fill="#f0eafc">Đen tím</text>
+<text x="14" y="161" font-family="ui-monospace,SFMono-Regular,monospace" font-size="9.5" fill="#a99bc4">purple-dark</text>
+<circle cx="154" cy="154" r="6" fill="#110c1c" stroke="#6d529e" stroke-width="1"/>
+<circle cx="170" cy="154" r="6" fill="#1b132b" stroke="#6d529e" stroke-width="1"/>
+<circle cx="186" cy="154" r="6" fill="#9333ea" stroke="#6d529e" stroke-width="1"/>
+<circle cx="202" cy="154" r="6" fill="#c49cff" stroke="#6d529e" stroke-width="1"/>
+</g>
+<g transform="translate(728,212)">
+<rect width="220" height="176" rx="14" fill="#f3ecff" stroke="#d2bff0" stroke-width="1.5"/>
+<rect x="14" y="12" width="46" height="16" rx="8" fill="#fcfaff" stroke="#d2bff0" stroke-width="1"/>
+<text x="37" y="23" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="8.5" font-weight="700" fill="#271742">Khó</text>
+<text x="206" y="23" text-anchor="end" font-family="system-ui,Segoe UI,sans-serif" font-size="9" font-weight="600" fill="#5e4b7d">04:18</text>
+<rect x="14" y="36" width="132" height="66" rx="6" fill="#fcfaff" stroke="#7e5eb0" stroke-width="1.6"/>
+<rect x="14.5" y="36.5" width="21" height="21" fill="#fcfaff"/>
+<text x="25.0" y="51.0" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="11.5" font-weight="700" fill="#271742">5</text>
+<rect x="36.5" y="36.5" width="21" height="21" fill="#e7d9fc"/>
+<rect x="58.5" y="36.5" width="21" height="21" fill="#fcfaff"/>
+<rect x="80.5" y="36.5" width="21" height="21" fill="#dac6fa"/>
+<text x="91.0" y="51.0" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="11.5" font-weight="700" fill="#271742">3</text>
+<rect x="102.5" y="36.5" width="21" height="21" fill="#e9ddfc"/>
+<rect x="124.5" y="36.5" width="21" height="21" fill="#e9ddfc"/>
+<rect x="14.5" y="58.5" width="21" height="21" fill="#e7d9fc"/>
+<rect x="36.5" y="58.5" width="21" height="21" fill="#cbb2f7"/>
+<text x="47.0" y="73.0" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="11.5" font-weight="700" fill="#6b21a8">9</text>
+<rect x="58.5" y="58.5" width="21" height="21" fill="#e7d9fc"/>
+<rect x="80.5" y="58.5" width="21" height="21" fill="#e7d9fc"/>
+<rect x="102.5" y="58.5" width="21" height="21" fill="#e7d9fc"/>
+<text x="113.0" y="73.0" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="11.5" font-weight="700" fill="#271742">7</text>
+<rect x="124.5" y="58.5" width="21" height="21" fill="#e7d9fc"/>
+<rect x="14.5" y="80.5" width="21" height="21" fill="#fcfaff"/>
+<rect x="36.5" y="80.5" width="21" height="21" fill="#e7d9fc"/>
+<rect x="58.5" y="80.5" width="21" height="21" fill="#fcfaff"/>
+<text x="69.0" y="95.0" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="11.5" font-weight="700" fill="#271742">6</text>
+<rect x="80.5" y="80.5" width="21" height="21" fill="#e9ddfc"/>
+<rect x="102.5" y="80.5" width="21" height="21" fill="#e9ddfc"/>
+<rect x="124.5" y="80.5" width="21" height="21" fill="#e9ddfc"/>
+<text x="135.0" y="95.0" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="11.5" font-weight="700" fill="#6b21a8">4</text>
+<line x1="36" y1="36" x2="36" y2="102" stroke="#d2bff0" stroke-width="0.8"/>
+<line x1="58" y1="36" x2="58" y2="102" stroke="#d2bff0" stroke-width="0.8"/>
+<line x1="80" y1="36" x2="80" y2="102" stroke="#7e5eb0" stroke-width="1.6"/>
+<line x1="102" y1="36" x2="102" y2="102" stroke="#d2bff0" stroke-width="0.8"/>
+<line x1="124" y1="36" x2="124" y2="102" stroke="#d2bff0" stroke-width="0.8"/>
+<line x1="14" y1="58" x2="146" y2="58" stroke="#d2bff0" stroke-width="0.8"/>
+<line x1="14" y1="80" x2="146" y2="80" stroke="#d2bff0" stroke-width="0.8"/>
+<rect x="14" y="36" width="132" height="66" rx="6" fill="none" stroke="#7e5eb0" stroke-width="1.6"/>
+<rect x="156" y="36" width="50" height="20" rx="6" fill="#7c3aed"/>
+<text x="181" y="49" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="8.5" font-weight="700" fill="#ffffff">Gợi ý</text>
+<rect x="156" y="62" width="23" height="18" rx="5" fill="#ede3fc" stroke="#d2bff0" stroke-width="1"/>
+<text x="167.5" y="74.5" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="9.5" font-weight="700" fill="#271742">1</text>
+<rect x="182" y="62" width="23" height="18" rx="5" fill="#ede3fc" stroke="#d2bff0" stroke-width="1"/>
+<text x="193.5" y="74.5" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="9.5" font-weight="700" fill="#271742">2</text>
+<rect x="156" y="83" width="23" height="18" rx="5" fill="#ede3fc" stroke="#d2bff0" stroke-width="1"/>
+<text x="167.5" y="95.5" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="9.5" font-weight="700" fill="#271742">3</text>
+<rect x="182" y="83" width="23" height="18" rx="5" fill="#ede3fc" stroke="#d2bff0" stroke-width="1"/>
+<text x="193.5" y="95.5" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="9.5" font-weight="700" fill="#271742">4</text>
+<text x="14" y="144" font-family="system-ui,Segoe UI,sans-serif" font-size="13" font-weight="700" fill="#271742">Tím nhạt</text>
+<text x="14" y="161" font-family="ui-monospace,SFMono-Regular,monospace" font-size="9.5" fill="#5e4b7d">lavender</text>
+<circle cx="154" cy="154" r="6" fill="#f3ecff" stroke="#7e5eb0" stroke-width="1"/>
+<circle cx="170" cy="154" r="6" fill="#fcfaff" stroke="#7e5eb0" stroke-width="1"/>
+<circle cx="186" cy="154" r="6" fill="#7c3aed" stroke="#7e5eb0" stroke-width="1"/>
+<circle cx="202" cy="154" r="6" fill="#6b21a8" stroke="#7e5eb0" stroke-width="1"/>
+</g>
+</svg>
