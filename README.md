@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>Ứng dụng Sudoku offline đa nền tảng cho máy tính — viết bằng Go &amp; Wails v2</strong><br />
-  Không quảng cáo · Nhẹ, nhanh · 8 giao diện (Theme) · Gợi ý thông minh kiểu người
+  Không quảng cáo · Nhẹ, nhanh · 8 giao diện
 </p>
 
 <p align="center">
@@ -36,8 +36,6 @@
 - **Chế độ Tia chớp (Lightning Mode)**: Chọn số trước rồi chạm nhanh liên tiếp vào các ô cần điền.
 - **Gợi ý hai bước & Tự hoàn thành**: Giải thích kỹ thuật và vùng liên quan trước khi điền giúp; tự hoàn thành bảng khi chỉ còn các bước đơn giản.
 - **Tính điểm, Combo & Giới hạn lỗi**: Tuỳ chọn bật/tắt giới hạn 3 lỗi, lưu tự động ván đang chơi dở khi đóng ứng dụng.
-- **Thống kê chi tiết & Đặt lại thống kê**: Theo dõi số ván chơi, số ván thắng, tỉ lệ thắng, thời gian tốt nhất và điểm cao nhất theo từng độ khó — kèm nút **Đặt lại thống kê** (có xác nhận 2 bước) ngay trong mục **Cài đặt**.
-- **Bố cục Responsive**: Tự động thích ứng giữa chế độ **Ngang** (cửa sổ rộng) và **Dọc** (cửa sổ hẹp).
 
 ---
 
