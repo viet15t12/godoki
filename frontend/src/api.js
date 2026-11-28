@@ -16,7 +16,7 @@ const mockView = () => ({
   })),
   remaining: [0, 9, 9, 9, 9, 9, 9, 9, 9, 9],
   mistakes: 0, maxMistakes: 3, score: 0, combo: 0, elapsedSec: 0,
-  difficulty: 'easy', status: 'playing', canUndo: false, canRedo: false,
+  difficulty: 'easy', status: 'playing', canUndo: false, canRedo: false, canAutoComplete: false,
 });
 
 const call = async (name, mock, ...args) => {
@@ -32,6 +32,8 @@ export const erase = (idx) => call('Erase', mockView, idx);
 export const undo = () => call('Undo', mockView);
 export const redo = () => call('Redo', mockView);
 export const hint = () => call('Hint', () => ({ technique: 'mock', cell: -1, value: 0, highlight: [], reason: 'Gợi ý giả (chưa chạy trong Wails).' }));
+export const applyHint = (idx, n) => call('ApplyHint', mockView, idx, n);
+export const autoComplete = () => call('AutoComplete', mockView);
 export const saveGame = (elapsedSec) => call('SaveGame', () => null, elapsedSec);
 export const loadGame = () => call('LoadGame', mockView);
 export const hasSavedGame = () => call('HasSavedGame', () => false);

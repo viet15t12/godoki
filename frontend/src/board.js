@@ -1,6 +1,7 @@
 // board.js — vẽ bảng 9x9, ghi chú 3x3 trong ô và xử lý chuột (kể cả bút nhanh).
 import { state } from './state.js';
 import { placeNumber, toggleNote } from './api.js';
+import { floatScore, rippleUnit, confetti, shakeCell } from './effects.js';
 
 function nextQuickDigit(remaining, current) {
   if (!remaining || !current || remaining[current] > 0) return current;
@@ -23,6 +24,10 @@ export function mountBoard(root) {
   let prevSameDigit = 0;
   let prevCells = null;
   let prevConflicts = new Uint8Array(81);
+  let prevScore = 0;
+  let prevStatus = '';
+  let halfCelebrated = false;
+  let prevViewRef = null;
 
   function computeConflicts(cells) {
     const conflicts = new Uint8Array(81);
@@ -68,6 +73,7 @@ export function mountBoard(root) {
       state.set({
         view: { ...view, elapsedSec: elapsed },
         quickDigit: nextQuick,
+        hint: null,
       });
     } catch {
       // Bỏ qua lỗi thao tác không hợp lệ (vd: ô đề cho sẵn).
@@ -189,6 +195,24 @@ export function mountBoard(root) {
     prevSameDigit = sameDigit;
   }
 
+  function checkUnitComplete(cells, idx) {
+    const r = Math.floor(idx / 9);
+    const c = idx % 9;
+    const br = Math.floor(r / 3) * 3;
+    const bc = Math.floor(c / 3) * 3;
+
+    const unitIndices = [
+      Array.from({ length: 9 }, (_, k) => r * 9 + k),
+      Array.from({ length: 9 }, (_, k) => k * 9 + c),
+      Array.from({ length: 9 }, (_, k) => (br + Math.floor(k / 3)) * 9 + (bc + (k % 3))),
+    ];
+    for (const u of unitIndices) {
+      if (u.every((i) => cells[i].value > 0 && !cells[i].wrong)) {
+        rippleUnit(u.map((i) => cellRefs[i].btn));
+      }
+    }
+  }
+
   state.subscribe((s) => {
     const cells = s.view?.cells;
     if (!cells) return;
@@ -198,12 +222,19 @@ export function mountBoard(root) {
 
     let cellsChanged = !prevCells;
     let conflicts = prevConflicts;
+    const isNewGame =
+      prevViewRef &&
+      s.view &&
+      prevCells &&
+      cells.some((c, i) => c.given !== prevCells[i].given);
 
-    if (!prevCells) {
+    if (!prevCells || isNewGame) {
+      halfCelebrated = false;
       conflicts = computeConflicts(cells);
       for (let i = 0; i < 81; i++) {
         updateCellContent(i, cells[i], conflicts[i]);
       }
+      cellsChanged = true;
     } else {
       for (let i = 0; i < 81; i++) {
         const c = cells[i];
@@ -220,6 +251,10 @@ export function mountBoard(root) {
       }
       if (cellsChanged) {
         conflicts = computeConflicts(cells);
+        const scoreDelta = (s.view.score || 0) - prevScore;
+        let placedCorrectIdx = -1;
+        let placedWrongIdx = -1;
+
         for (let i = 0; i < 81; i++) {
           const c = cells[i];
           const p = prevCells[i];
@@ -231,9 +266,47 @@ export function mountBoard(root) {
             prevConflicts[i] !== conflicts[i]
           ) {
             updateCellContent(i, c, conflicts[i]);
+            if (c.value > 0 && !c.wrong && (p.value === 0 || p.wrong)) {
+              placedCorrectIdx = i;
+            } else if (c.wrong && (!p.wrong || p.value !== c.value)) {
+              placedWrongIdx = i;
+            }
           }
         }
+
+        if (placedCorrectIdx >= 0) {
+          if (scoreDelta > 0) {
+            floatScore(cellRefs[placedCorrectIdx].btn, `+${scoreDelta}`);
+          }
+          checkUnitComplete(cells, placedCorrectIdx);
+          if (!halfCelebrated) {
+            const toFill = cells.filter((c) => !c.given).length;
+            const filled = cells.filter((c) => !c.given && c.value > 0 && !c.wrong).length;
+            if (toFill > 0 && filled >= Math.ceil(toFill / 2) && filled < toFill) {
+              halfCelebrated = true;
+              confetti(false);
+            }
+          }
+        }
+        if (placedWrongIdx >= 0) {
+          shakeCell(cellRefs[placedWrongIdx].btn);
+        }
       }
+    }
+
+    if (s.view.status === 'won' && prevStatus !== 'won') {
+      confetti(true);
+    }
+    prevStatus = s.view.status;
+    prevScore = s.view.score || 0;
+    prevViewRef = s.view;
+
+    const hintCells = s.hint?.highlight || [];
+    const hintTarget = s.hint?.step === 2 && s.hint.cell >= 0 ? s.hint.cell : -1;
+    const hintSet = new Set(hintCells);
+    for (let i = 0; i < 81; i++) {
+      cellRefs[i].btn.classList.toggle('hl-hint', hintSet.has(i));
+      cellRefs[i].btn.classList.toggle('hl-hint-target', i === hintTarget);
     }
 
     if (

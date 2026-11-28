@@ -65,8 +65,24 @@ func (a *App) Erase(idx int) (game.View, error) {
 func (a *App) Undo() game.View { a.game.Undo(); return a.game.View() }
 func (a *App) Redo() game.View { a.game.Redo(); return a.game.View() }
 
-// Hint trả về gợi ý từng bước (chưa điền hộ).
+// Hint trả về gợi ý từng bước.
 func (a *App) Hint() (game.HintView, error) { return a.game.Hint() }
+
+// ApplyHint điền giúp một ô từ gợi ý (trừ điểm gợi ý).
+func (a *App) ApplyHint(idx int, n int) (game.View, error) {
+	if err := a.game.ApplyHint(idx, n); err != nil {
+		return a.game.View(), err
+	}
+	return a.game.View(), nil
+}
+
+// AutoComplete tự động điền nốt bảng khi chỉ còn Naked Single liên tiếp.
+func (a *App) AutoComplete() (game.View, error) {
+	if err := a.game.AutoComplete(); err != nil {
+		return a.game.View(), err
+	}
+	return a.game.View(), nil
+}
 
 // SaveGame / LoadGame: lưu và tải ván dở.
 func (a *App) SaveGame(elapsedSec int) error {

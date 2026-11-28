@@ -68,6 +68,8 @@ Mỗi method trả về `View` mới nhất để frontend vẽ lại. Chỉ s�
 | `erase(idx)` | Xoá số/ghi chú (không xoá ô đề) | `View` |
 | `undo()` / `redo()` | Hoàn tác / làm lại | `View` |
 | `hint()` | Gợi ý từng bước (không điền hộ) | `HintView` |
+| `applyHint(idx, n)` | Điền giúp từ gợi ý (trừ điểm) | `View` |
+| `autoComplete()` | Tự hoàn thành khi chỉ còn Naked Single | `View` |
 | `saveGame(elapsedSec)` / `loadGame()` | Lưu / tải ván dở | `null` / `View` |
 
 ```jsonc
@@ -79,7 +81,7 @@ Mỗi method trả về `View` mới nhất để frontend vẽ lại. Chỉ s�
   "score": 0, "combo": 0, "elapsedSec": 0,
   "difficulty": "easy",
   "status": "playing",                          // "playing" | "won" | "lost"
-  "canUndo": false, "canRedo": false
+  "canUndo": false, "canRedo": false, "canAutoComplete": false
 }
 // notes là bitmask: bit n bật nghĩa là ghi chú số n (ví dụ ghi chú 1 và 3 => 0b1010 = 10)
 // HintView

@@ -1,6 +1,26 @@
 // numpad.js — bàn phím số 1-9, bút nháp, bút nhanh, undo/redo và phím tắt đầy đủ.
 import { state } from './state.js';
-import { placeNumber, toggleNote, erase, undo, redo, saveSettings } from './api.js';
+import {
+  placeNumber,
+  toggleNote,
+  erase,
+  undo,
+  redo,
+  hint,
+  applyHint,
+  autoComplete,
+  saveSettings,
+} from './api.js';
+
+const TECH_LABELS = {
+  naked_single: 'Ô chỉ còn 1 ứng viên (Naked Single)',
+  hidden_single: 'Số duy nhất trong vùng (Hidden Single)',
+  naked_pair: 'Cặp ứng viên (Naked Pair)',
+  pointing_pair: 'Ứng viên chỉ hướng (Pointing Pair)',
+  x_wing: 'Kỹ thuật X-Wing',
+  wrong_cells: 'Có số điền sai',
+  none: 'Chưa có gợi ý dễ',
+};
 
 function nextQuickDigit(remaining, current) {
   if (!remaining || !current || remaining[current] > 0) return current;
@@ -43,6 +63,20 @@ export function mountNumpad(numpadRoot, toolbarRoot) {
   redoBtn.setAttribute('aria-label', 'Làm lại thao tác');
   redoBtn.addEventListener('click', handleRedo);
 
+  const hintBtn = document.createElement('button');
+  hintBtn.type = 'button';
+  hintBtn.className = 'tool-btn';
+  hintBtn.textContent = 'Gợi ý';
+  hintBtn.setAttribute('aria-label', 'Gợi ý bước tiếp theo');
+  hintBtn.addEventListener('click', handleHint);
+
+  const autoBtn = document.createElement('button');
+  autoBtn.type = 'button';
+  autoBtn.className = 'tool-btn';
+  autoBtn.textContent = 'Hoàn thành';
+  autoBtn.setAttribute('aria-label', 'Tự hoàn thành các ô còn lại');
+  autoBtn.addEventListener('click', handleAutoComplete);
+
   const newGameBtn = document.createElement('button');
   newGameBtn.type = 'button';
   newGameBtn.className = 'tool-btn primary';
@@ -60,7 +94,28 @@ export function mountNumpad(numpadRoot, toolbarRoot) {
   settingsBtn.setAttribute('aria-label', 'Mở hoặc đóng bảng cài đặt');
   settingsBtn.setAttribute('aria-expanded', 'false');
 
-  toolbarRoot.append(noteBtn, eraseBtn, undoBtn, redoBtn, newGameBtn, settingsBtn);
+  toolbarRoot.append(
+    noteBtn,
+    eraseBtn,
+    undoBtn,
+    redoBtn,
+    hintBtn,
+    autoBtn,
+    newGameBtn,
+    settingsBtn
+  );
+
+  const hintBanner = document.createElement('div');
+  hintBanner.className = 'hint-banner hidden';
+  const hintText = document.createElement('p');
+  hintText.className = 'hint-text';
+  const hintFillBtn = document.createElement('button');
+  hintFillBtn.type = 'button';
+  hintFillBtn.className = 'tool-btn primary hint-fill-btn';
+  hintFillBtn.textContent = 'Điền giúp (-20đ)';
+  hintFillBtn.addEventListener('click', handleApplyHint);
+  hintBanner.append(hintText, hintFillBtn);
+  toolbarRoot.after(hintBanner);
 
   const settingsPanel = document.createElement('div');
   settingsPanel.className = 'settings-panel hidden';
@@ -71,6 +126,7 @@ export function mountNumpad(numpadRoot, toolbarRoot) {
     { key: 'highlightAreas', label: 'Highlight vùng' },
     { key: 'highlightSame', label: 'Highlight số giống nhau' },
     { key: 'showRemaining', label: 'Hiện số còn lại' },
+    { key: 'animations', label: 'Hoạt ảnh' },
     { key: 'lightningMode', label: 'Chế độ Tia chớp' },
   ];
   const settingInputs = {};
@@ -118,6 +174,24 @@ export function mountNumpad(numpadRoot, toolbarRoot) {
   });
   limitRow.append(limitText, limitInput);
   settingsPanel.appendChild(limitRow);
+
+  const themeRow = document.createElement('label');
+  themeRow.className = 'setting-row';
+  const themeText = document.createElement('span');
+  themeText.textContent = 'Giao diện sáng';
+  const themeInput = document.createElement('input');
+  themeInput.type = 'checkbox';
+  themeInput.className = 'setting-toggle';
+  themeInput.checked = state.settings?.theme === 'light';
+  themeInput.addEventListener('change', () => {
+    const theme = themeInput.checked ? 'light' : 'dark';
+    document.documentElement.dataset.theme = theme;
+    const next = { ...state.settings, theme };
+    state.set({ settings: next });
+    saveSettings(next).catch(() => {});
+  });
+  themeRow.append(themeText, themeInput);
+  settingsPanel.appendChild(themeRow);
 
   toolbarRoot.after(settingsPanel);
 
@@ -209,6 +283,7 @@ export function mountNumpad(numpadRoot, toolbarRoot) {
       state.set({
         view: { ...view, elapsedSec: elapsed },
         quickDigit: nextQuick,
+        hint: null,
       });
     } catch {
       // Bỏ qua lỗi thao tác không hợp lệ.
@@ -237,7 +312,54 @@ export function mountNumpad(numpadRoot, toolbarRoot) {
     if (state.view?.status !== 'playing' || !state.view?.canRedo) return;
     const elapsed = state.view.elapsedSec || 0;
     const view = await redo();
-    state.set({ view: { ...view, elapsedSec: elapsed } });
+    state.set({ view: { ...view, elapsedSec: elapsed }, hint: null });
+  }
+
+  async function handleHint() {
+    if (state.view?.status !== 'playing') return;
+    if (state.hint?.step === 1 && state.hint.cell >= 0) {
+      state.set({
+        selected: state.hint.cell,
+        hint: { ...state.hint, step: 2 },
+      });
+      return;
+    }
+    try {
+      const h = await hint();
+      state.set({ hint: { ...h, step: 1 } });
+    } catch {
+      // Bỏ qua nếu không gọi được gợi ý.
+    }
+  }
+
+  async function handleApplyHint() {
+    if (state.view?.status !== 'playing' || !state.hint || state.hint.cell < 0 || !state.hint.value) {
+      return;
+    }
+    try {
+      const elapsed = state.view.elapsedSec || 0;
+      const view = await applyHint(state.hint.cell, state.hint.value);
+      state.set({
+        view: { ...view, elapsedSec: elapsed },
+        hint: null,
+      });
+    } catch {
+      // Bỏ qua lỗi.
+    }
+  }
+
+  async function handleAutoComplete() {
+    if (state.view?.status !== 'playing' || !state.view?.canAutoComplete) return;
+    try {
+      const elapsed = state.view.elapsedSec || 0;
+      const view = await autoComplete();
+      state.set({
+        view: { ...view, elapsedSec: elapsed },
+        hint: null,
+      });
+    } catch {
+      // Bỏ qua.
+    }
   }
 
   function moveSelection(dr, dc) {
@@ -295,6 +417,12 @@ export function mountNumpad(numpadRoot, toolbarRoot) {
       return;
     }
 
+    if ((e.key === 'h' || e.key === 'H') && !mod && !e.altKey) {
+      e.preventDefault();
+      handleHint();
+      return;
+    }
+
     if ((e.key === 'n' || e.key === 'N' || e.key === ' ') && !mod && !e.altKey) {
       e.preventDefault();
       toggleMode();
@@ -339,12 +467,32 @@ export function mountNumpad(numpadRoot, toolbarRoot) {
     eraseBtn.disabled = !playing || s.selected < 0;
     undoBtn.disabled = !playing || !s.view?.canUndo;
     redoBtn.disabled = !playing || !s.view?.canRedo;
+    hintBtn.disabled = !playing;
+    autoBtn.disabled = !playing || !s.view?.canAutoComplete;
+
+    if (s.hint && playing) {
+      hintBanner.classList.remove('hidden');
+      if (s.hint.step === 1) {
+        const tech = TECH_LABELS[s.hint.technique] || s.hint.technique;
+        hintText.textContent =
+          s.hint.cell >= 0
+            ? `${tech}. Bấm "Gợi ý" lần nữa để xem chi tiết.`
+            : s.hint.reason;
+        hintFillBtn.classList.add('hidden');
+      } else {
+        hintText.textContent = s.hint.reason;
+        hintFillBtn.classList.toggle('hidden', s.hint.cell < 0 || !s.hint.value);
+      }
+    } else {
+      hintBanner.classList.add('hidden');
+    }
 
     const showRem = Boolean(s.settings?.showRemaining);
     for (const item of SETTING_ITEMS) {
       settingInputs[item.key].checked = Boolean(s.settings?.[item.key]);
     }
     limitInput.checked = (s.settings?.maxMistakes ?? 3) > 0;
+    themeInput.checked = s.settings?.theme === 'light';
 
     for (let n = 1; n <= 9; n++) {
       const count = rem ? rem[n] : 0;

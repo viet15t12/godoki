@@ -32,17 +32,18 @@ type CellView struct {
 
 // View là toàn bộ trạng thái ván chơi để vẽ lên màn hình.
 type View struct {
-	Cells      []CellView `json:"cells"`     // 81 phần tử
-	Remaining  []int      `json:"remaining"` // [0..9]: số lần còn thiếu của mỗi chữ số (index 0 bỏ qua)
-	Mistakes   int        `json:"mistakes"`
-	MaxMistake int        `json:"maxMistakes"`
-	Score      int        `json:"score"`
-	Combo      int        `json:"combo"`
-	ElapsedSec int        `json:"elapsedSec"`
-	Difficulty string     `json:"difficulty"`
-	Status     string     `json:"status"` // "playing" | "won" | "lost"
-	CanUndo    bool       `json:"canUndo"`
-	CanRedo    bool       `json:"canRedo"`
+	Cells           []CellView `json:"cells"`     // 81 phần tử
+	Remaining       []int      `json:"remaining"` // [0..9]: số lần còn thiếu của mỗi chữ số (index 0 bỏ qua)
+	Mistakes        int        `json:"mistakes"`
+	MaxMistake      int        `json:"maxMistakes"`
+	Score           int        `json:"score"`
+	Combo           int        `json:"combo"`
+	ElapsedSec      int        `json:"elapsedSec"`
+	Difficulty      string     `json:"difficulty"`
+	Status          string     `json:"status"` // "playing" | "won" | "lost"
+	CanUndo         bool       `json:"canUndo"`
+	CanRedo         bool       `json:"canRedo"`
+	CanAutoComplete bool       `json:"canAutoComplete"`
 }
 
 // HintView là gợi ý từng bước gửi sang giao diện.
@@ -147,17 +148,18 @@ func (g *Game) View() View {
 
 	playing := g.status == "playing"
 	return View{
-		Cells:      cells,
-		Remaining:  remaining,
-		Mistakes:   g.mistakes,
-		MaxMistake: g.maxMistakes,
-		Score:      g.score,
-		Combo:      g.combo,
-		ElapsedSec: g.elapsedSec,
-		Difficulty: g.difficulty.String(),
-		Status:     g.status,
-		CanUndo:    playing && len(g.undoStack) > 0,
-		CanRedo:    playing && len(g.redoStack) > 0,
+		Cells:           cells,
+		Remaining:       remaining,
+		Mistakes:        g.mistakes,
+		MaxMistake:      g.maxMistakes,
+		Score:           g.score,
+		Combo:           g.combo,
+		ElapsedSec:      g.elapsedSec,
+		Difficulty:      g.difficulty.String(),
+		Status:          g.status,
+		CanUndo:         playing && len(g.undoStack) > 0,
+		CanRedo:         playing && len(g.redoStack) > 0,
+		CanAutoComplete: playing && g.canAutoCompleteLocked(),
 	}
 }
 
@@ -345,8 +347,178 @@ func (g *Game) Redo() {
 	g.undoStack = append(g.undoStack, cmd)
 }
 
-// Hint trả về gợi ý từng bước dựa trên sudoku.NextStep.
-func (g *Game) Hint() (HintView, error) { return HintView{}, ErrNotImplemented }
+// Hint trả về gợi ý từng bước dựa trên sudoku.NextStepWithCandidates (kể cả ghi chú người chơi).
+func (g *Game) Hint() (HintView, error) {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+
+	if g.status != "playing" {
+		return HintView{}, ErrGameFinished
+	}
+
+	var wrongCells []int
+	var grid sudoku.Grid
+	for i, c := range g.cells {
+		if c.Wrong {
+			wrongCells = append(wrongCells, i)
+		}
+		if c.Value >= 1 && c.Value <= 9 && !c.Wrong {
+			grid[i] = uint8(c.Value)
+		}
+	}
+	if len(wrongCells) > 0 {
+		return HintView{
+			Technique: "wrong_cells",
+			Cell:      -1,
+			Highlight: wrongCells,
+			Reason:    "Có số điền sai trên bảng, hãy sửa hoặc xoá trước khi dùng gợi ý.",
+		}, nil
+	}
+
+	var cands [81]uint16
+	for i, c := range g.cells {
+		if grid[i] != 0 {
+			continue
+		}
+		auto := sudoku.Candidates(&grid, i)
+		if c.Notes != 0 {
+			cands[i] = uint16(c.Notes) & auto
+		} else {
+			cands[i] = auto
+		}
+	}
+
+	step, ok := sudoku.NextStepWithCandidates(grid, cands)
+	if !ok {
+		return HintView{
+			Technique: "none",
+			Cell:      -1,
+			Reason:    "Chưa tìm được bước suy luận dễ, thử tìm ô có ít ứng viên nhất.",
+		}, nil
+	}
+
+	return HintView{
+		Technique: step.Technique,
+		Cell:      step.Cell,
+		Value:     step.Value,
+		Highlight: step.Highlight,
+		Reason:    step.Reason,
+	}, nil
+}
+
+// ApplyHint điền giúp một ô từ gợi ý, trừ hintPenalty điểm và đặt lại combo.
+func (g *Game) ApplyHint(idx, n int) error {
+	if err := validateCellIndex(idx); err != nil {
+		return err
+	}
+	if err := validateDigit(n); err != nil {
+		return err
+	}
+	g.mu.Lock()
+	if g.status != "playing" {
+		g.mu.Unlock()
+		return ErrGameFinished
+	}
+	g.score -= hintPenalty
+	if g.score < 0 {
+		g.score = 0
+	}
+	g.combo = 0
+	g.mu.Unlock()
+
+	return g.Place(idx, n)
+}
+
+func (g *Game) canAutoCompleteLocked() bool {
+	var grid sudoku.Grid
+	empty := 0
+	for i, c := range g.cells {
+		if c.Wrong {
+			return false
+		}
+		if c.Value >= 1 && c.Value <= 9 {
+			grid[i] = uint8(c.Value)
+		} else {
+			empty++
+		}
+	}
+	if empty == 0 {
+		return false
+	}
+
+	for empty > 0 {
+		progressed := false
+		for i := 0; i < 81; i++ {
+			if grid[i] != 0 {
+				continue
+			}
+			m := sudoku.Candidates(&grid, i)
+			if m != 0 && (m&(m-1)) == 0 {
+				v := 1
+				for (m & (1 << v)) == 0 {
+					v++
+				}
+				grid[i] = uint8(v)
+				empty--
+				progressed = true
+			}
+		}
+		if !progressed {
+			return false
+		}
+	}
+	return true
+}
+
+// AutoComplete tự động điền nốt toàn bộ các ô còn lại khi chỉ còn Naked Single liên tiếp.
+func (g *Game) AutoComplete() error {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+
+	if g.status != "playing" {
+		return ErrGameFinished
+	}
+	if !g.canAutoCompleteLocked() {
+		return errors.New("chưa thể tự hoàn thành lúc này")
+	}
+
+	var grid sudoku.Grid
+	for i, c := range g.cells {
+		if c.Value >= 1 && c.Value <= 9 {
+			grid[i] = uint8(c.Value)
+		}
+	}
+
+	for {
+		progressed := false
+		for i := 0; i < 81; i++ {
+			if grid[i] != 0 {
+				continue
+			}
+			m := sudoku.Candidates(&grid, i)
+			if m != 0 && (m&(m-1)) == 0 {
+				v := 1
+				for (m & (1 << v)) == 0 {
+					v++
+				}
+				grid[i] = uint8(v)
+				g.cells[i].Value = v
+				g.cells[i].Notes = 0
+				g.cells[i].Wrong = false
+				g.combo++
+				g.score += placeScore(g.difficulty, g.combo)
+				progressed = true
+			}
+		}
+		if !progressed {
+			break
+		}
+	}
+	if g.isBoardSolved() {
+		g.status = "won"
+	}
+	return nil
+}
 
 const saveFileName = "save.json"
 

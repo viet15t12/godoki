@@ -297,3 +297,50 @@ func TestUnlimitedMistakes(t *testing.T) {
 		t.Fatalf("maxMistakes=0 không được thua")
 	}
 }
+
+func TestHintAndAutoComplete(t *testing.T) {
+	g := newTestGame(t)
+
+	// Khi có ô điền sai, Hint báo wrong_cells.
+	_ = g.Place(2, 1) // sai
+	h, err := g.Hint()
+	if err != nil {
+		t.Fatalf("Hint lỗi: %v", err)
+	}
+	if h.Technique != "wrong_cells" {
+		t.Fatalf("Technique = %q, muốn wrong_cells", h.Technique)
+	}
+	_ = g.Erase(2)
+
+	// Gợi ý hợp lệ trên bảng bình thường.
+	h, err = g.Hint()
+	if err != nil {
+		t.Fatalf("Hint lỗi: %v", err)
+	}
+	if h.Technique == "" || h.Reason == "" {
+		t.Fatalf("Hint thiếu thông tin: %+v", h)
+	}
+
+	// Điền gần hết để kích hoạt AutoComplete.
+	sol, _ := sudoku.Parse(testSolutionStr)
+	emptyLeft := 0
+	for i := 0; i < 81; i++ {
+		if g.View().Cells[i].Given {
+			continue
+		}
+		if emptyLeft < 3 {
+			emptyLeft++
+			continue
+		}
+		_ = g.Place(i, int(sol[i]))
+	}
+	if !g.View().CanAutoComplete {
+		t.Fatalf("chỉ còn 3 ô phải bật CanAutoComplete")
+	}
+	if err := g.AutoComplete(); err != nil {
+		t.Fatalf("AutoComplete lỗi: %v", err)
+	}
+	if g.View().Status != "won" {
+		t.Fatalf("sau AutoComplete Status = %q, muốn won", g.View().Status)
+	}
+}
