@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"sync"
+	"time"
 
 	"sudoku/internal/storage"
 	"sudoku/internal/sudoku"
@@ -71,6 +72,8 @@ type Game struct {
 	difficulty     sudoku.Difficulty
 	mistakes       int
 	maxMistakes    int
+	hintsUsed      int
+	undoUsed       int
 	score          int
 	combo          int
 	elapsedSec     int
@@ -384,6 +387,7 @@ func (g *Game) Undo() {
 	for i := len(cmd) - 1; i >= 0; i-- {
 		g.cells[cmd[i].idx] = cmd[i].before
 	}
+	g.undoUsed++
 	g.redoStack = append(g.redoStack, cmd)
 }
 
@@ -454,6 +458,7 @@ func (g *Game) Hint() (HintView, error) {
 		}, nil
 	}
 
+	g.hintsUsed++
 	return HintView{
 		Technique: step.Technique,
 		Cell:      step.Cell,
@@ -480,6 +485,7 @@ func (g *Game) ApplyHint(idx, n int) error {
 	if g.score < 0 {
 		g.score = 0
 	}
+	g.hintsUsed++
 	g.combo = 0
 	g.mu.Unlock()
 
@@ -587,6 +593,8 @@ type savedGame struct {
 	Difficulty  string       `json:"difficulty"`
 	Mistakes    int          `json:"mistakes"`
 	MaxMistakes int          `json:"maxMistakes"`
+	HintsUsed   int          `json:"hintsUsed"`
+	UndoUsed    int          `json:"undoUsed"`
 	Score       int          `json:"score"`
 	Combo       int          `json:"combo"`
 	ElapsedSec  int          `json:"elapsedSec"`
@@ -650,6 +658,16 @@ func (g *Game) Finish(elapsedSec int) (FinishResult, error) {
 	st.ByDiff[diffKey] = ds
 
 	_ = storage.SaveStats(st)
+	if g.status == "won" {
+		_ = storage.AppendGameRecord(storage.GameRecord{
+			Difficulty:   diffKey,
+			DurationSec:  elapsedSec,
+			Score:        g.score,
+			Mistakes:     g.mistakes,
+			IsPerfectWin: g.mistakes == 0 && g.hintsUsed == 0 && g.undoUsed == 0,
+			CompletedAt:  time.Now().Format(time.RFC3339),
+		})
+	}
 	_ = storage.Remove(saveFileName)
 	return res, nil
 }
@@ -673,6 +691,8 @@ func (g *Game) Save(elapsedSec int) error {
 		Difficulty:  g.difficulty.String(),
 		Mistakes:    g.mistakes,
 		MaxMistakes: g.maxMistakes,
+		HintsUsed:   g.hintsUsed,
+		UndoUsed:    g.undoUsed,
 		Score:       g.score,
 		Combo:       g.combo,
 		ElapsedSec:  g.elapsedSec,
@@ -710,6 +730,8 @@ func Load() (*Game, error) {
 		difficulty:     d,
 		mistakes:       sg.Mistakes,
 		maxMistakes:    sg.MaxMistakes,
+		hintsUsed:      sg.HintsUsed,
+		undoUsed:       sg.UndoUsed,
 		score:          sg.Score,
 		combo:          sg.Combo,
 		elapsedSec:     sg.ElapsedSec,

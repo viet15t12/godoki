@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 620" width="940" height="620">
+  <defs>
+    <linearGradient id="barGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#5575f0"/>
+      <stop offset="100%" stop-color="#5eead4"/>
+    </linearGradient>
+    <filter id="glowBrain" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect width="940" height="620" rx="18" fill="#0d1117"/>
+
+  <!-- LEFT PANEL: Weekly Brain Power Report -->
+  <rect x="28" y="24" width="412" height="572" rx="18" fill="#1b1e27" stroke="#323748" stroke-width="1.5"/>
+  <!-- Header -->
+  <g transform="translate(48,48)" stroke="#9aa1b5" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="16" y1="9" x2="2" y2="9"/><polyline points="8 3 2 9 8 15"/>
+  </g>
+  <text x="234" y="63" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="16" font-weight="700" fill="#e8eaf0">Báo cáo tuần này</text>
+  <g transform="translate(396,47)" stroke="#9aa1b5" stroke-width="1.8" fill="none">
+    <circle cx="10" cy="10" r="9"/><line x1="10" y1="14" x2="10" y2="9.5"/><circle cx="10" cy="6.5" r="0.6" fill="#9aa1b5"/>
+  </g>
+
+  <!-- Tabs -->
+  <rect x="48" y="84" width="372" height="36" rx="10" fill="#252a38" stroke="#323748" stroke-width="1"/>
+  <rect x="52" y="88" width="182" height="28" rx="7" fill="#1b1e27"/>
+  <text x="143" y="106" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="12.5" font-weight="700" fill="#e8eaf0">Tuần này</text>
+  <text x="327" y="106" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="12.5" font-weight="600" fill="#9aa1b5">Tuần trước</text>
+
+  <!-- Hero Score Card -->
+  <rect x="48" y="134" width="372" height="126" rx="14" fill="#252a38" stroke="#323748" stroke-width="1.2"/>
+  <text x="68" y="164" font-family="system-ui,Segoe UI,sans-serif" font-size="15" font-weight="600" fill="#e8eaf0">Năng lực trí não</text>
+  <text x="68" y="185" font-family="system-ui,Segoe UI,sans-serif" font-size="12.5" fill="#9aa1b5">11.23-11.29</text>
+  <text x="68" y="238" font-family="system-ui,Segoe UI,sans-serif" font-size="42" font-weight="800" fill="#e8eaf0">82</text>
+
+  <g transform="translate(356,197)">
+    <circle r="44" fill="none" stroke="#1b1e27" stroke-width="8"/>
+    <circle r="44" fill="none" stroke="#5eead4" stroke-width="8" stroke-linecap="round"
+            stroke-dasharray="276.46" stroke-dashoffset="49.76" transform="rotate(-90)" filter="url(#glowBrain)"/>
+    <g transform="translate(-20,-20) scale(1.66)" fill="none" stroke="#5eead4" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" filter="url(#glowBrain)">
+      <path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-2.04Z"/>
+      <path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-2.04Z"/>
+    </g>
+  </g>
+
+  <!-- 5 Metrics Card -->
+  <rect x="48" y="274" width="372" height="282" rx="14" fill="#252a38" stroke="#323748" stroke-width="1.2"/>
+  <text x="64" y="304" font-family="system-ui,Segoe UI,sans-serif" font-size="14" font-weight="600" fill="#e8eaf0">Độ chính xác</text><text x="404" y="304" text-anchor="end" font-family="system-ui,Segoe UI,sans-serif" font-size="14" font-weight="700" fill="#e8eaf0">25<tspan fill="#9aa1b5" font-weight="500">/30</tspan></text><rect x="64" y="315" width="340" height="8" rx="4" fill="#222633"/><rect x="64" y="315" width="283" height="8" rx="4" fill="url(#barGrad)"/>
+  <text x="64" y="358" font-family="system-ui,Segoe UI,sans-serif" font-size="14" font-weight="600" fill="#e8eaf0">Tốc độ</text><text x="404" y="358" text-anchor="end" font-family="system-ui,Segoe UI,sans-serif" font-size="14" font-weight="700" fill="#e8eaf0">21<tspan fill="#9aa1b5" font-weight="500">/25</tspan></text><rect x="64" y="369" width="340" height="8" rx="4" fill="#222633"/><rect x="64" y="369" width="285" height="8" rx="4" fill="url(#barGrad)"/>
+  <text x="64" y="412" font-family="system-ui,Segoe UI,sans-serif" font-size="14" font-weight="600" fill="#e8eaf0">Cường độ</text><text x="404" y="412" text-anchor="end" font-family="system-ui,Segoe UI,sans-serif" font-size="14" font-weight="700" fill="#e8eaf0">18<tspan fill="#9aa1b5" font-weight="500">/20</tspan></text><rect x="64" y="423" width="340" height="8" rx="4" fill="#222633"/><rect x="64" y="423" width="306" height="8" rx="4" fill="url(#barGrad)"/>
+  <text x="64" y="466" font-family="system-ui,Segoe UI,sans-serif" font-size="14" font-weight="600" fill="#e8eaf0">Sức bền</text><text x="404" y="466" text-anchor="end" font-family="system-ui,Segoe UI,sans-serif" font-size="14" font-weight="700" fill="#e8eaf0">11<tspan fill="#9aa1b5" font-weight="500">/15</tspan></text><rect x="64" y="477" width="340" height="8" rx="4" fill="#222633"/><rect x="64" y="477" width="249" height="8" rx="4" fill="url(#barGrad)"/>
+  <text x="64" y="520" font-family="system-ui,Segoe UI,sans-serif" font-size="14" font-weight="600" fill="#e8eaf0">Bùng nổ</text><text x="404" y="520" text-anchor="end" font-family="system-ui,Segoe UI,sans-serif" font-size="14" font-weight="700" fill="#e8eaf0">7<tspan fill="#9aa1b5" font-weight="500">/10</tspan></text><rect x="64" y="531" width="340" height="8" rx="4" fill="#222633"/><rect x="64" y="531" width="237" height="8" rx="4" fill="url(#barGrad)"/>
+
+  <text x="234" y="582" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="12" fill="#9aa1b5">Ngày cập nhật tiếp theo:  11/30/2026</text>
+
+  <!-- RIGHT PANEL: Info Sheet (i) -->
+  <rect x="492" y="24" width="420" height="572" rx="18" fill="#1b1e27" stroke="#323748" stroke-width="1.5"/>
+  <rect x="492" y="24" width="420" height="128" rx="18" fill="#12141a" opacity="0.65"/>
+  <text x="702" y="63" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="16" font-weight="700" fill="#9aa1b5">Giải thích chi tiết (i)</text>
+
+  <!-- Bottom Sheet -->
+  <rect x="492" y="102" width="420" height="494" rx="18" fill="#222633" stroke="#323748" stroke-width="1.4"/>
+  <rect x="682" y="116" width="40" height="4" rx="2" fill="#60688a"/>
+
+  <text x="520" y="156" font-family="system-ui,Segoe UI,sans-serif" font-size="22" font-weight="800" fill="#e8eaf0">Năng lực trí não</text>
+  <text x="520" y="180" font-family="system-ui,Segoe UI,sans-serif" font-size="13.5" fill="#9aa1b5">Dựa trên điểm số của bạn ở 5 hạng mục sau.</text>
+
+  <g font-family="system-ui,Segoe UI,sans-serif">
+    <text x="520" y="220" font-size="15" font-weight="700" fill="#e8eaf0">Độ chính xác (tối đa 30)</text>
+    <text x="520" y="240" font-size="13" fill="#9aa1b5">Càng nhiều chiến thắng được hoàn thành một cách hoàn hảo.</text>
+
+    <text x="520" y="282" font-size="15" font-weight="700" fill="#e8eaf0">Tốc độ (tối đa 25)</text>
+    <text x="520" y="302" font-size="13" fill="#9aa1b5">Hoàn thành càng nhanh so với mốc chuẩn độ khó.</text>
+
+    <text x="520" y="344" font-size="15" font-weight="700" fill="#e8eaf0">Cường độ (tối đa 20)</text>
+    <text x="520" y="364" font-size="13" fill="#9aa1b5">Câu đố càng khó (Dễ → Vừa → Khó → Cực khó).</text>
+
+    <text x="520" y="406" font-size="15" font-weight="700" fill="#e8eaf0">Sức bền (tối đa 15)</text>
+    <text x="520" y="426" font-size="13" fill="#9aa1b5">Bạn hoàn thành Sudoku càng nhiều ngày trong tuần.</text>
+
+    <text x="520" y="468" font-size="15" font-weight="700" fill="#e8eaf0">Bùng nổ (tối đa 10)</text>
+    <text x="520" y="488" font-size="13" fill="#9aa1b5">Hoàn thành càng nhiều câu đố trong một ngày.</text>
+  </g>
+
+  <rect x="520" y="528" width="364" height="42" rx="11" fill="#5575f0"/>
+  <text x="702" y="554" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="14" font-weight="700" fill="#ffffff">Đã hiểu</text>
+</svg>

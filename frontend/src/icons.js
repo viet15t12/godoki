@@ -17,6 +17,11 @@ import starSvg from '../assets/icons/star.svg?raw';
 import trophyHeroSvg from '../assets/icons/trophy-hero.svg?raw';
 import emptyStatsSvg from '../assets/icons/empty-stats.svg?raw';
 import snowflakeSvg from '../assets/icons/snowflake.svg?raw';
+import brainSvg from '../assets/icons/brain.svg?raw';
+import flameSvg from '../assets/icons/flame.svg?raw';
+import homeSvg from '../assets/icons/home.svg?raw';
+import infoSvg from '../assets/icons/info.svg?raw';
+import arrowLeftSvg from '../assets/icons/arrow-left.svg?raw';
 
 const ICONS = {
   pencil: pencilSvg,
@@ -37,6 +42,11 @@ const ICONS = {
   'trophy-hero': trophyHeroSvg,
   'empty-stats': emptyStatsSvg,
   snowflake: snowflakeSvg,
+  brain: brainSvg,
+  flame: flameSvg,
+  home: homeSvg,
+  info: infoSvg,
+  'arrow-left': arrowLeftSvg,
 };
 
 const parser = new DOMParser();

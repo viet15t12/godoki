@@ -8,12 +8,14 @@ import {
   hasSavedGame,
   finishGame,
   getStats,
+  getDashboard,
   resetStats,
   getSettings,
   saveSettings,
 } from './api.js';
 import { mountBoard } from './board.js';
 import { mountNumpad } from './numpad.js';
+import { mountDashboard, renderBrainPowerModal } from './dashboard.js';
 import { createIcon, createThemePreviewSvg } from './icons.js';
 import { syncThemeEffects } from './effects.js';
 
@@ -42,11 +44,23 @@ function firstAvailableDigit(remaining) {
   return 0;
 }
 
-function mountTopbar(root) {
+function mountTopbar(root, { onGoHome }) {
   root.textContent = '';
 
   const left = document.createElement('div');
   left.className = 'topbar-group';
+
+  const homeBtn = document.createElement('button');
+  homeBtn.type = 'button';
+  homeBtn.className = 'topbar-btn';
+  homeBtn.title = 'Về bảng điều khiển chính';
+  homeBtn.setAttribute('aria-label', 'Về bảng điều khiển chính');
+  homeBtn.appendChild(createIcon('home', 'icon icon-sm'));
+  const homeLabel = document.createElement('span');
+  homeLabel.className = 'topbar-btn-label';
+  homeLabel.textContent = 'Trang chủ';
+  homeBtn.appendChild(homeLabel);
+  homeBtn.addEventListener('click', onGoHome);
 
   const diffEl = document.createElement('span');
   diffEl.className = 'badge';
@@ -56,6 +70,18 @@ function mountTopbar(root) {
   winterBadge.title = 'Winter Noel';
   winterBadge.setAttribute('aria-hidden', 'true');
   winterBadge.appendChild(createIcon('snowflake', 'icon icon-sm'));
+
+  const streakPill = document.createElement('button');
+  streakPill.type = 'button';
+  streakPill.className = 'stat-pill topbar-streak';
+  streakPill.title = 'Chuỗi ngày chơi — nhấn để xem Báo cáo Năng lực trí não';
+  streakPill.appendChild(createIcon('flame', 'icon icon-sm'));
+  const streakText = document.createElement('span');
+  streakText.textContent = '0';
+  streakPill.appendChild(streakText);
+  streakPill.addEventListener('click', () =>
+    state.set({ modal: 'brain-power', modalData: { tab: 'current' } })
+  );
 
   const mistakeEl = document.createElement('span');
   mistakeEl.className = 'stat-pill';
@@ -69,7 +95,7 @@ function mountTopbar(root) {
   const scoreText = document.createElement('span');
   scoreEl.appendChild(scoreText);
 
-  left.append(diffEl, winterBadge, mistakeEl, scoreEl);
+  left.append(homeBtn, diffEl, winterBadge, streakPill, mistakeEl, scoreEl);
 
   const right = document.createElement('div');
   right.className = 'topbar-group';
@@ -97,6 +123,9 @@ function mountTopbar(root) {
 
   state.subscribe((s) => {
     winterBadge.classList.toggle('hidden', s.settings?.theme !== 'winter');
+    const curStreak = s.dashboard?.streak?.currentStreak ?? 0;
+    streakText.textContent = String(curStreak);
+    streakPill.classList.toggle('is-lit', curStreak > 0);
     const v = s.view;
     if (!v) return;
     diffEl.textContent = diffLabel(v.difficulty);
@@ -112,7 +141,7 @@ function mountTopbar(root) {
   });
 }
 
-function mountOverlay(root) {
+function mountOverlay(root, { onRefreshDashboard, onGoHome }) {
   let hasSaved = false;
   let finishInfo = null;
   let finishingForView = null;
@@ -122,8 +151,9 @@ function mountOverlay(root) {
     if (
       state.modal === 'settings' ||
       state.modal === 'stats' ||
+      state.modal === 'brain-power' ||
       state.modal === 'auto-notes-confirm' ||
-      (state.modal === 'new-game' && state.view)
+      (state.modal === 'new-game' && (state.view || state.screen === 'dashboard'))
     ) {
       state.set({ modal: null });
     }
@@ -136,6 +166,7 @@ function mountOverlay(root) {
     finishingForView = null;
     const quick = state.settings?.lightningMode ? firstAvailableDigit(view.remaining) : 0;
     state.set({
+      screen: 'game',
       view: { ...view, elapsedSec: 0 },
       selected: -1,
       quickDigit: quick,
@@ -153,6 +184,7 @@ function mountOverlay(root) {
       finishingForView = null;
       const quick = state.settings?.lightningMode ? firstAvailableDigit(view.remaining) : 0;
       state.set({
+        screen: 'game',
         view,
         selected: -1,
         quickDigit: quick,
@@ -437,7 +469,8 @@ function mountOverlay(root) {
         confirmBtn.disabled = true;
         try {
           await resetStats();
-          resetStatus.textContent = 'Đã đặt lại toàn bộ thống kê.';
+          await onRefreshDashboard();
+          resetStatus.textContent = 'Đã đặt lại toàn bộ thống kê, chuỗi và báo cáo tuần.';
           resetStatus.classList.add('is-success');
           renderResetIdle();
         } catch {
@@ -501,12 +534,17 @@ function mountOverlay(root) {
 
     const actions = document.createElement('div');
     actions.className = 'modal-actions';
+    const homeBtn = document.createElement('button');
+    homeBtn.type = 'button';
+    homeBtn.className = 'tool-btn';
+    homeBtn.textContent = 'Về trang chủ';
+    homeBtn.addEventListener('click', onGoHome);
     const nextBtn = document.createElement('button');
     nextBtn.type = 'button';
     nextBtn.className = 'tool-btn primary';
     nextBtn.textContent = 'Chơi ván mới';
     nextBtn.addEventListener('click', () => state.set({ modal: 'new-game' }));
-    actions.appendChild(nextBtn);
+    actions.append(homeBtn, nextBtn);
 
     modal.appendChild(actions);
     return modal;
@@ -530,12 +568,17 @@ function mountOverlay(root) {
 
     const actions = document.createElement('div');
     actions.className = 'modal-actions';
+    const homeBtn = document.createElement('button');
+    homeBtn.type = 'button';
+    homeBtn.className = 'tool-btn';
+    homeBtn.textContent = 'Về trang chủ';
+    homeBtn.addEventListener('click', onGoHome);
     const nextBtn = document.createElement('button');
     nextBtn.type = 'button';
     nextBtn.className = 'tool-btn primary';
     nextBtn.textContent = 'Chơi ván mới';
     nextBtn.addEventListener('click', () => state.set({ modal: 'new-game' }));
-    actions.appendChild(nextBtn);
+    actions.append(homeBtn, nextBtn);
 
     modal.append(title, desc, actions);
     return modal;
@@ -611,7 +654,7 @@ function mountOverlay(root) {
     closeBtn.type = 'button';
     closeBtn.className = 'tool-btn primary';
     closeBtn.textContent = 'Đóng';
-    closeBtn.addEventListener('click', () => state.set({ modal: state.view ? null : 'new-game' }));
+    closeBtn.addEventListener('click', () => state.set({ modal: null }));
     actions.appendChild(closeBtn);
 
     modal.appendChild(actions);
@@ -626,18 +669,20 @@ function mountOverlay(root) {
     if (v && (v.status === 'won' || v.status === 'lost') && finishingForView !== v.status) {
       finishingForView = v.status;
       finishGame(v.elapsedSec || 0)
-        .then((res) => {
+        .then(async (res) => {
           finishInfo = res;
           lastModalKey = '';
           state.set({ view: { ...s.view, score: res.score ?? s.view.score } });
+          await onRefreshDashboard();
         })
         .catch(() => {});
     }
 
     const mode =
-      s.modal ?? (v?.status === 'won' ? 'won' : v?.status === 'lost' ? 'lost' : null);
+      s.modal ??
+      (s.screen === 'game' ? (v?.status === 'won' ? 'won' : v?.status === 'lost' ? 'lost' : null) : null);
     const key = mode
-      ? `${mode}:${Boolean(v)}:${hasSaved}:${Boolean(finishInfo)}:${finishInfo?.score ?? 0}`
+      ? `${mode}:${s.modalData?.tab ?? ''}:${Boolean(v)}:${hasSaved}:${Boolean(finishInfo)}:${finishInfo?.score ?? 0}:${s.dashboard?.currentWeek?.total ?? 0}:${s.dashboard?.lastWeek?.total ?? 0}`
       : '';
     if (key === lastModalKey) return;
     lastModalKey = key;
@@ -654,6 +699,15 @@ function mountOverlay(root) {
       root.appendChild(renderSettingsModal());
     } else if (mode === 'auto-notes-confirm') {
       root.appendChild(renderAutoNotesConfirmModal());
+    } else if (mode === 'brain-power') {
+      root.appendChild(
+        renderBrainPowerModal({
+          currentWeek: s.dashboard?.currentWeek,
+          lastWeek: s.dashboard?.lastWeek,
+          initialTab: s.modalData?.tab || 'current',
+          onClose: () => state.set({ modal: null }),
+        })
+      );
     } else if (mode === 'won' && v) {
       root.appendChild(renderWonModal(v));
     } else if (mode === 'lost' && v) {
@@ -668,14 +722,47 @@ function mountOverlay(root) {
       hasSaved = val;
       lastModalKey = '';
     },
+    startNewGame,
+    continueSavedGame,
   };
 }
 
 async function start() {
-  mountTopbar(document.getElementById('topbar'));
+  async function refreshDashboard() {
+    try {
+      const dash = await getDashboard();
+      state.set({ dashboard: dash });
+      return dash;
+    } catch {
+      return null;
+    }
+  }
+
+  async function goHome() {
+    if (state.view?.status === 'playing') {
+      await saveGame(state.view.elapsedSec || 0).catch(() => {});
+    }
+    await refreshDashboard();
+    state.set({ screen: 'dashboard', modal: null });
+  }
+
+  mountTopbar(document.getElementById('topbar'), { onGoHome: goHome });
   mountBoard(document.getElementById('board'));
   mountNumpad(document.getElementById('numpad'), document.getElementById('toolbar'));
-  const overlay = mountOverlay(document.getElementById('overlay'));
+  const overlay = mountOverlay(document.getElementById('overlay'), {
+    onRefreshDashboard: refreshDashboard,
+    onGoHome: goHome,
+  });
+
+  mountDashboard(document.getElementById('dashboard'), {
+    onStartGame: (diff) => overlay.startNewGame(diff),
+    onContinueGame: () => overlay.continueSavedGame(),
+    onResumeCurrent: () => state.set({ screen: 'game', modal: null }),
+    onOpenBrainReport: (tab = 'current') =>
+      state.set({ modal: 'brain-power', modalData: { tab } }),
+    onOpenStats: () => state.set({ modal: 'stats' }),
+    onOpenSettings: () => state.set({ modal: 'settings' }),
+  });
 
   state.subscribe(() => {
     syncThemeEffects();
@@ -690,19 +777,24 @@ async function start() {
     syncThemeEffects();
   }
 
-  try {
-    overlay.setHasSaved(await hasSavedGame());
-  } catch {
-    overlay.setHasSaved(false);
+  const dash = await refreshDashboard();
+  if (dash) {
+    overlay.setHasSaved(Boolean(dash.hasSavedGame));
+  } else {
+    try {
+      overlay.setHasSaved(await hasSavedGame());
+    } catch {
+      overlay.setHasSaved(false);
+    }
   }
 
-  // Hiện màn chọn độ khó / tiếp tục ván dở khi mở app.
-  state.set({ modal: 'new-game' });
+  // Khởi động vào Dashboard quản lý chính.
+  state.set({ screen: 'dashboard', modal: null });
 
   // Đồng hồ chạy ở frontend (mỗi giây +1) và tự lưu mỗi 30 giây.
   let tick = 0;
   setInterval(() => {
-    if (state.view?.status === 'playing' && !state.modal) {
+    if (state.screen === 'game' && state.view?.status === 'playing' && !state.modal) {
       const nextSec = (state.view.elapsedSec || 0) + 1;
       state.set({ view: { ...state.view, elapsedSec: nextSec } });
       tick++;

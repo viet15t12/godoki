@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>Ứng dụng Sudoku offline đa nền tảng cho máy tính — viết bằng Go &amp; Wails v2</strong><br />
-  Không quảng cáo · Nhẹ, nhanh · 8 giao diện
+  Không quảng cáo · Nhẹ, nhanh · Dashboard Chuỗi &amp; Năng lực trí não · 11 giao diện
 </p>
 
 <p align="center">
@@ -15,36 +15,66 @@
   </a>
   <img src="https://img.shields.io/badge/Go-1.26-00ADD8?logo=go&logoColor=white" alt="Go" />
   <img src="https://img.shields.io/badge/Wails-v2-DF0000" alt="Wails v2" />
-  <img src="https://img.shields.io/badge/Themes-8-7c3aed" alt="8 Themes" />
+  <img src="https://img.shields.io/badge/Themes-11-7c3aed" alt="11 Themes" />
   <img src="https://img.shields.io/badge/Platform-Linux%20%7C%20Windows%20%7C%20macOS-4b5563" alt="Platforms" />
 </p>
 
 ---
 
-## Giao diện ứng dụng
+## Dashboard quản lý chính & Hệ thống Chuỗi (Streak)
+
+Ngay khi mở ứng dụng, **Dashboard quản lý chính** hiển thị toàn cảnh tiến độ luyện tập của bạn:
+- **Hệ thống Chuỗi ngày (Streak)**: theo dõi số ngày hoàn thành Sudoku liên tiếp, kỷ lục chuỗi dài nhất, trạng thái giữ chuỗi trong ngày và lịch hoạt động **7 ngày trong tuần (`T2` – `CN`)**.
+- **Thẻ Năng lực trí não**: hiển thị nhanh điểm tuần hiện tại (`0–100`), so sánh với tuần trước và mở báo cáo chi tiết chỉ bằng 1 chạm.
+- **Chơi nhanh & Tiếp tục ván dở**: chọn ngay 1 trong 4 độ khó hoặc quay lại ván đang chơi dở bất cứ lúc nào (đồng hồ tự động tạm dừng & lưu khi về trang chủ).
+- **Tổng quan KPI**: Tổng ván chơi, Tỉ lệ thắng, Số ván thắng hoàn hảo và Điểm cao nhất.
+
+<p align="center">
+  <img src="./assets/preview-dashboard.svg" alt="Dashboard quản lý chính của Godoki" width="100%" />
+</p>
+
+---
+
+## Báo cáo Năng lực trí não (Brain Power)
+
+Mỗi tuần (Thứ Hai – Chủ Nhật), Godoki tổng hợp lịch sử các ván thắng để tính điểm **Năng lực trí não** trên thang **100 điểm**, hỗ trợ chuyển đổi giữa **Tuần này** và **Tuần trước** kèm hộp giải thích chi tiết `(i)`:
+
+<p align="center">
+  <img src="./assets/preview-brainpower.svg" alt="Báo cáo Năng lực trí não và giải thích 5 hạng mục" width="100%" />
+</p>
+
+| Hạng mục | Điểm tối đa | Ý nghĩa cốt lõi |
+| :--- | :---: | :--- |
+| **Độ chính xác** | **30** | Tỉ lệ & số lượng ván thắng hoàn hảo (`0` lỗi, không gợi ý, không hoàn tác) |
+| **Tốc độ** | **25** | Thời gian hoàn thành nhanh so với mốc chuẩn độ khó (Dễ `300s`, Vừa `600s`, Khó `900s`, Cực khó `1500s`) |
+| **Cường độ** | **20** | Độ khó trung bình của các câu đố đã giải trong tuần |
+| **Sức bền** | **15** | Số ngày hoạt động hoàn thành câu đố trong tuần (tối đa `7/7` ngày) |
+| **Bùng nổ** | **10** | Kỷ lục số câu đố hoàn thành nhiều nhất trong một ngày của tuần |
+
+---
+
+## Giao diện chơi Sudoku
 
 <p align="center">
   <img src="./assets/preview-gameplay.svg" alt="Giao diện chơi Godoki" width="100%" />
 </p>
 
----
-
-## Tính năng nổi bật
+### Tính năng nổi bật
 
 - **4 mức độ khó chuẩn kiểu người**: **Dễ**, **Vừa**, **Khó**, **Cực khó** — bộ sinh đề và chấm độ khó đánh giá theo kỹ thuật suy luận của người chơi, đảm bảo mỗi đề có **duy nhất 1 nghiệm**.
 - **Bút chì & Bút chì nhanh (Auto Notes)**: Ghi chú ứng viên theo từng ô, tự động xoá nháp khi điền số đúng, và điền nhanh toàn bộ nháp hợp lệ cho các ô trống (có tuỳ chọn giữ nháp cũ hoặc ghi đè).
 - **Chế độ Tia chớp (Lightning Mode)**: Chọn số trước rồi chạm nhanh liên tiếp vào các ô cần điền.
 - **Gợi ý hai bước & Tự hoàn thành**: Giải thích kỹ thuật và vùng liên quan trước khi điền giúp; tự hoàn thành bảng khi chỉ còn các bước đơn giản.
-- **Tính điểm, Combo & Giới hạn lỗi**: Tuỳ chọn bật/tắt giới hạn 3 lỗi, lưu tự động ván đang chơi dở khi đóng ứng dụng.
+- **Tính điểm, Combo & Giới hạn lỗi**: Tuỳ chọn bật/tắt giới hạn 3 lỗi, lưu tự động ván đang chơi dở khi đóng ứng dụng hoặc quay về Dashboard.
 
 ---
 
-## Bộ sưu tập 8 Giao diện (Theme)
+## Bộ sưu tập 11 Giao diện (Theme)
 
-Godoki hỗ trợ chuyển đổi trực tiếp giữa **8 theme** sáng/tối ngay trong mục **Cài đặt**, với thẻ xem trước trực quan cho từng theme:
+Godoki hỗ trợ chuyển đổi trực tiếp giữa **11 theme** sáng/tối ngay trong mục **Cài đặt**, với thẻ xem trước trực quan cho từng theme — đặc biệt theme **Winter Noel** đi kèm **hiệu ứng tuyết rơi, icon bông tuyết Noel xoay nhẹ** và pháo giấy chiến thắng sắc màu Giáng sinh:
 
 <p align="center">
-  <img src="./assets/themes-showcase.svg" alt="Bộ sưu tập 8 theme của Godoki" width="100%" />
+  <img src="./assets/themes-showcase.svg" alt="Bộ sưu tập 11 theme của Godoki" width="100%" />
 </p>
 
 | Theme | Mã (`data-theme`) | Phong cách | Màu nền | Màu nhấn |
@@ -57,6 +87,9 @@ Godoki hỗ trợ chuyển đổi trực tiếp giữa **8 theme** sáng/tối n
 | **Xanh lục nhạt** | `mint` | Nhẹ nhàng, thư giãn | `#eaf6ec` | `#2d8a4e` |
 | **Đen tím** | `purple-dark` | Tối huyền bí, điểm nhấn tím | `#110c1c` | `#9333ea` |
 | **Tím nhạt** | `lavender` | Sáng dịu, tông oải hương | `#f3ecff` | `#7c3aed` |
+| **Đỏ** | `red` | Đỏ ruby trầm ấm, cá tính | `#1a0b0e` | `#e11d48` |
+| **Hồng** | `pink` | Hồng phấn ngọt ngào, nhẹ mắt | `#fff0f6` | `#ec4899` |
+| **Winter Noel** ❄️ | `winter` | Đêm đông Giáng sinh kèm hiệu ứng & bông tuyết rơi | `#0b192c` | `#dc2626` |
 
 ---
 
@@ -107,22 +140,29 @@ cd frontend && npm run dev
 ```text
 godoki/
 ├── .github/workflows/build.yml   # GitHub Actions CI/CD build đa nền tảng
-├── assets/                       # Hình ảnh minh hoạ cho README
+├── assets/                       # Hình ảnh minh hoạ SVG cho README
+│   ├── preview-dashboard.svg     # Minh hoạ Dashboard & Chuỗi ngày
+│   ├── preview-brainpower.svg    # Minh hoạ Báo cáo Năng lực trí não
+│   ├── preview-gameplay.svg      # Minh hoạ giao diện chơi Sudoku
+│   └── themes-showcase.svg       # Bộ sưu tập 11 giao diện
 ├── build/appicon.png             # Biểu tượng ứng dụng Wails (sinh từ logo.svg)
 ├── frontend/                     # Giao diện HTML/CSS/JS thuần (Vite)
+│   ├── assets/icons/             # Bộ biểu tượng SVG đơn sắc (bông tuyết, bộ não, ngọn lửa...)
 │   ├── public/logo.svg           # Favicon ứng dụng
 │   └── src/
 │       ├── api.js                # Cầu nối duy nhất gọi Go (có mock khi dev)
+│       ├── dashboard.js          # Dashboard chính, Chuỗi & Báo cáo Năng lực trí não
 │       ├── board.js              # Bảng 9x9, highlight & điều khiển bàn phím
 │       ├── numpad.js             # Bàn phím số 1-9 & thanh công cụ
+│       ├── effects.js            # Hoạt ảnh điểm, confetti & hiệu ứng tuyết rơi Winter Noel
 │       ├── main.js               # Khởi tạo, đồng hồ, modal Cài đặt & Thống kê
 │       └── styles/
-│           ├── theme.css         # Toàn bộ biến màu của 8 theme
+│           ├── theme.css         # Toàn bộ biến màu của 11 theme
 │           └── app.css           # Bố cục responsive & kiểu dáng
 ├── internal/
 │   ├── sudoku/                   # Sinh đề, giải, chấm độ khó & gợi ý
-│   ├── game/                     # Quản lý ván chơi, undo/redo, tính điểm
-│   └── storage/                  # Lưu/tải/đặt lại cài đặt, ván dở & thống kê
+│   ├── game/                     # Quản lý ván chơi, undo/redo, tính điểm & perfect win
+│   └── storage/                  # Lưu cài đặt, ván dở, thống kê, lịch sử, chuỗi & Brain Power
 ├── app.go                        # Binding các phương thức Go sang JS
 ├── main.go                       # Điểm vào Wails & cấu hình cửa sổ
 ├── logo.svg                      # Logo gốc dạng vector của Godoki

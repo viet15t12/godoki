@@ -23,11 +23,14 @@ export const THEMES = [
 ];
 
 export const state = {
+  screen: 'dashboard', // 'dashboard' | 'game'
+  dashboard: null,
   view: null,
   selected: -1,
   mode: 'pen',
   quickDigit: 0,
   modal: null,
+  modalData: null,
   hint: null,
   settings: {
     highlightAreas: true,

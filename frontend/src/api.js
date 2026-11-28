@@ -186,6 +186,81 @@ export const finishGame = (elapsedSec) =>
   );
 export const getStats = () =>
   call('GetStats', () => ({ version: mockStats.version, byDiff: { ...mockStats.byDiff } }));
+export const getDashboard = () =>
+  call('GetDashboard', () => ({
+    hasSavedGame: false,
+    streak: {
+      currentStreak: 0,
+      bestStreak: 0,
+      playedToday: false,
+      todayCount: 0,
+      weekDays: ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map((label, idx) => ({
+        label,
+        date: '',
+        count: 0,
+        active: false,
+        isToday: idx === (new Date().getDay() + 6) % 7,
+      })),
+    },
+    currentWeek: {
+      weekStart: '11.23',
+      weekEnd: '11.29',
+      dateRange: '11.23-11.29',
+      nextUpdateDate: '11/30/2026',
+      gamesCompleted: 0,
+      perfectWins: 0,
+      activeDays: 0,
+      maxInOneDay: 0,
+      total: 0,
+      accuracy: 0,
+      speed: 0,
+      intensity: 0,
+      endurance: 0,
+      burst: 0,
+    },
+    lastWeek: {
+      weekStart: '11.16',
+      weekEnd: '11.22',
+      dateRange: '11.16-11.22',
+      nextUpdateDate: '11/30/2026',
+      gamesCompleted: 0,
+      perfectWins: 0,
+      activeDays: 0,
+      maxInOneDay: 0,
+      total: 0,
+      accuracy: 0,
+      speed: 0,
+      intensity: 0,
+      endurance: 0,
+      burst: 0,
+    },
+    totalPlayed: 0,
+    totalWon: 0,
+    totalPerfect: 0,
+    bestScore: 0,
+    stats: { version: mockStats.version, byDiff: { ...mockStats.byDiff } },
+  }));
+export const getBrainPowerReport = (weekOffset = -1) =>
+  call(
+    'GetBrainPowerReport',
+    () => ({
+      weekStart: weekOffset === 0 ? '11.23' : '11.16',
+      weekEnd: weekOffset === 0 ? '11.29' : '11.22',
+      dateRange: weekOffset === 0 ? '11.23-11.29' : '11.16-11.22',
+      nextUpdateDate: '11/30/2026',
+      gamesCompleted: 0,
+      perfectWins: 0,
+      activeDays: 0,
+      maxInOneDay: 0,
+      total: 0,
+      accuracy: 0,
+      speed: 0,
+      intensity: 0,
+      endurance: 0,
+      burst: 0,
+    }),
+    weekOffset
+  );
 export const resetStats = () =>
   call('ResetStats', () => {
     mockStats = { version: 1, byDiff: {} };

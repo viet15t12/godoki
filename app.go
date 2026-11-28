@@ -6,6 +6,7 @@ package main
 
 import (
 	"context"
+	"time"
 
 	"sudoku/internal/game"
 	"sudoku/internal/storage"
@@ -124,6 +125,17 @@ func (a *App) FinishGame(elapsedSec int) (game.FinishResult, error) {
 
 // GetStats trả về thống kê theo độ khó.
 func (a *App) GetStats() storage.Stats { return storage.LoadStats() }
+
+// GetDashboard trả về dữ liệu tổng quan cho Dashboard quản lý chính (chuỗi, báo cáo tuần, thống kê).
+func (a *App) GetDashboard() storage.DashboardData {
+	return storage.BuildDashboard(game.HasSavedGame(), time.Now())
+}
+
+// GetBrainPowerReport trả về báo cáo Năng lực trí não theo tuần (0 = tuần này, -1 = tuần trước).
+func (a *App) GetBrainPowerReport(weekOffset int) storage.BrainPowerReport {
+	h := storage.LoadHistory()
+	return storage.CalculateWeeklyBrainPower(h.Games, time.Now(), weekOffset)
+}
 
 // ResetStats xoá toàn bộ dữ liệu thống kê.
 func (a *App) ResetStats() error { return storage.ResetStats() }

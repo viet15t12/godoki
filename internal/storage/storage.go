@@ -208,7 +208,10 @@ func SaveStats(st Stats) error {
 	return WriteJSON("stats.json", st)
 }
 
-// ResetStats xoá toàn bộ dữ liệu thống kê đã lưu.
+// ResetStats xoá toàn bộ dữ liệu thống kê và lịch sử đã lưu.
 func ResetStats() error {
-	return Remove("stats.json")
+	if err := Remove("stats.json"); err != nil {
+		return err
+	}
+	return ResetHistory()
 }

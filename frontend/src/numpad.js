@@ -401,9 +401,10 @@ export function mountNumpad(numpadRoot, toolbarRoot) {
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       if (state.modal) {
-        if (state.view) state.set({ modal: null });
+        if (state.view || state.screen === 'dashboard') state.set({ modal: null });
         return;
       }
+      if (state.screen !== 'game') return;
       if (state.settings?.lightningMode) {
         toggleLightningMode();
       } else if (state.quickDigit > 0) {
@@ -411,7 +412,7 @@ export function mountNumpad(numpadRoot, toolbarRoot) {
       }
       return;
     }
-    if (state.modal) return;
+    if (state.screen !== 'game' || state.modal) return;
     if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
 
     const mod = e.ctrlKey || e.metaKey;
