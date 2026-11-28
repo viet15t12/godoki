@@ -70,13 +70,6 @@ Godoki hỗ trợ chuyển đổi trực tiếp giữa **8 theme** sáng/tối n
 
 Bạn có thể tải bản build mới nhất tại mục [Releases](https://github.com/viet15t12/godoki/releases) hoặc tab [Actions](https://github.com/viet15t12/godoki/actions).
 
-Để tạo bản phát hành mới từ Git:
-
-```bash
-git tag v1.0.0
-git push origin v1.0.0
-```
-
 ---
 
 ## Tự build & phát triển
