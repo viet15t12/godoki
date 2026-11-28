@@ -13,11 +13,15 @@
   --accent-text: #ffffff;
   --given: #e8eaf0;       /* số đề cho sẵn */
   --user: #7fb2ff;        /* số người chơi điền */
+  --note-text: #9aa2b8;   /* số ghi chú */
   --wrong: #ff6b6b;
   --wrong-bg: rgba(255, 107, 107, 0.14);
   --hl-area: rgba(108, 140, 255, 0.10);   /* hàng/cột/khối */
   --hl-same: rgba(108, 140, 255, 0.28);   /* cùng số */
   --hl-selected: rgba(108, 140, 255, 0.45);
+  --hl-note-bg: rgba(108, 140, 255, 0.30);
+  --hl-note-text: #ffffff;
+  --quick-glow: 0 0 0 2px var(--accent);
   --grid-thin: #323748;
   --grid-thick: #5a6180;
   --overlay-bg: rgba(10, 12, 18, 0.72);
@@ -41,11 +45,15 @@
   --accent-text: #ffffff;
   --given: #1b1e27;
   --user: #2f5bd0;
+  --note-text: #5b6275;
   --wrong: #d64545;
   --wrong-bg: rgba(214, 69, 69, 0.12);
   --hl-area: rgba(63, 91, 214, 0.08);
   --hl-same: rgba(63, 91, 214, 0.22);
   --hl-selected: rgba(63, 91, 214, 0.38);
+  --hl-note-bg: rgba(63, 91, 214, 0.22);
+  --hl-note-text: #1b1e27;
+  --quick-glow: 0 0 0 2px var(--accent);
   --grid-thin: #d5d8e4;
   --grid-thick: #8890ab;
   --overlay-bg: rgba(27, 30, 39, 0.45);

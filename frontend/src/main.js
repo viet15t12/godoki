@@ -52,7 +52,13 @@ function mountTopbar(root) {
 function mountOverlay(root) {
   async function startNewGame(diff) {
     const view = await newGame(diff);
-    state.set({ view: { ...view, elapsedSec: 0 }, selected: -1, modal: null });
+    state.set({
+      view: { ...view, elapsedSec: 0 },
+      selected: -1,
+      quickDigit: 0,
+      mode: 'pen',
+      modal: null,
+    });
   }
 
   function renderNewGameModal() {

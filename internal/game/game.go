@@ -53,6 +53,12 @@ type HintView struct {
 	Reason    string `json:"reason"`
 }
 
+type cellDelta struct {
+	idx    int
+	before CellView
+	after  CellView
+}
+
 // Game là một ván đang chơi.
 type Game struct {
 	mu          sync.Mutex
@@ -65,7 +71,8 @@ type Game struct {
 	score       int
 	combo       int
 	status      string
-	// TODO (giai đoạn 3): ngăn xếp undo/redo.
+	undoStack   [][]cellDelta
+	redoStack   [][]cellDelta
 }
 
 // New tạo ván mới theo độ khó ("easy" | "medium" | "hard" | "expert").
@@ -118,6 +125,7 @@ func (g *Game) View() View {
 		}
 	}
 
+	playing := g.status == "playing"
 	return View{
 		Cells:      cells,
 		Remaining:  remaining,
@@ -127,6 +135,8 @@ func (g *Game) View() View {
 		Combo:      g.combo,
 		Difficulty: g.difficulty.String(),
 		Status:     g.status,
+		CanUndo:    playing && len(g.undoStack) > 0,
+		CanRedo:    playing && len(g.redoStack) > 0,
 	}
 }
 
@@ -144,8 +154,16 @@ func validateDigit(n int) error {
 	return nil
 }
 
+func (g *Game) pushCommand(deltas []cellDelta) {
+	if len(deltas) == 0 {
+		return
+	}
+	g.undoStack = append(g.undoStack, deltas)
+	g.redoStack = nil
+}
+
 // Place điền số n (1-9) vào ô idx. Sai so với đáp án -> tăng lỗi, mất combo.
-// Đúng -> xoá đánh dấu sai, kiểm tra thắng ván.
+// Đúng -> tự xoá ghi chú n ở các ô cùng hàng/cột/khối, kiểm tra thắng ván.
 func (g *Game) Place(idx, n int) error {
 	if err := validateCellIndex(idx); err != nil {
 		return err
@@ -168,10 +186,25 @@ func (g *Game) Place(idx, n int) error {
 		return nil
 	}
 
+	before := *cell
 	cell.Value = n
 	cell.Notes = 0
+
+	var deltas []cellDelta
 	if n == int(g.solution[idx]) {
 		cell.Wrong = false
+		deltas = append(deltas, cellDelta{idx: idx, before: before, after: *cell})
+
+		// Tự xoá ghi chú số n ở các ô cùng hàng, cột, khối 3x3.
+		bit := 1 << n
+		for _, p := range sudoku.Peers(idx) {
+			if g.cells[p].Notes&bit != 0 {
+				pBefore := g.cells[p]
+				g.cells[p].Notes &^= bit
+				deltas = append(deltas, cellDelta{idx: p, before: pBefore, after: g.cells[p]})
+			}
+		}
+
 		if g.isBoardSolved() {
 			g.status = "won"
 		}
@@ -179,7 +212,10 @@ func (g *Game) Place(idx, n int) error {
 		cell.Wrong = true
 		g.mistakes++
 		g.combo = 0
+		deltas = append(deltas, cellDelta{idx: idx, before: before, after: *cell})
 	}
+
+	g.pushCommand(deltas)
 	return nil
 }
 
@@ -192,8 +228,34 @@ func (g *Game) isBoardSolved() bool {
 	return true
 }
 
-// ToggleNote bật/tắt ghi chú n trong ô idx.
-func (g *Game) ToggleNote(idx, n int) error { return ErrNotImplemented }
+// ToggleNote bật/tắt ghi chú n (1-9) trong ô trống idx.
+func (g *Game) ToggleNote(idx, n int) error {
+	if err := validateCellIndex(idx); err != nil {
+		return err
+	}
+	if err := validateDigit(n); err != nil {
+		return err
+	}
+
+	g.mu.Lock()
+	defer g.mu.Unlock()
+
+	if g.status != "playing" {
+		return ErrGameFinished
+	}
+	cell := &g.cells[idx]
+	if cell.Given {
+		return ErrGivenCell
+	}
+	if cell.Value != 0 {
+		return nil
+	}
+
+	before := *cell
+	cell.Notes ^= 1 << n
+	g.pushCommand([]cellDelta{{idx: idx, before: before, after: *cell}})
+	return nil
+}
 
 // Erase xoá số/ghi chú của ô idx (không xoá ô đề cho sẵn).
 func (g *Game) Erase(idx int) error {
@@ -211,14 +273,51 @@ func (g *Game) Erase(idx int) error {
 	if cell.Given {
 		return ErrGivenCell
 	}
+	if cell.Value == 0 && cell.Notes == 0 && !cell.Wrong {
+		return nil
+	}
+
+	before := *cell
 	cell.Value = 0
 	cell.Notes = 0
 	cell.Wrong = false
+	g.pushCommand([]cellDelta{{idx: idx, before: before, after: *cell}})
 	return nil
 }
 
-func (g *Game) Undo() {}
-func (g *Game) Redo() {}
+// Undo hoàn tác thao tác gần nhất (không hoàn lại mistakes, score, combo).
+func (g *Game) Undo() {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+
+	if g.status != "playing" || len(g.undoStack) == 0 {
+		return
+	}
+	cmd := g.undoStack[len(g.undoStack)-1]
+	g.undoStack = g.undoStack[:len(g.undoStack)-1]
+
+	for i := len(cmd) - 1; i >= 0; i-- {
+		g.cells[cmd[i].idx] = cmd[i].before
+	}
+	g.redoStack = append(g.redoStack, cmd)
+}
+
+// Redo làm lại thao tác vừa hoàn tác.
+func (g *Game) Redo() {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+
+	if g.status != "playing" || len(g.redoStack) == 0 {
+		return
+	}
+	cmd := g.redoStack[len(g.redoStack)-1]
+	g.redoStack = g.redoStack[:len(g.redoStack)-1]
+
+	for _, d := range cmd {
+		g.cells[d.idx] = d.after
+	}
+	g.undoStack = append(g.undoStack, cmd)
+}
 
 // Hint trả về gợi ý từng bước dựa trên sudoku.NextStep.
 func (g *Game) Hint() (HintView, error) { return HintView{}, ErrNotImplemented }

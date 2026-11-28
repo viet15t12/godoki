@@ -126,6 +126,108 @@ func TestErase(t *testing.T) {
 	}
 }
 
+func TestToggleNoteAndAutoClear(t *testing.T) {
+	g := newTestGame(t)
+
+	// Bật ghi chú số 4 và 2 ở ô idx 3 (cùng hàng với ô idx 2).
+	if err := g.ToggleNote(3, 4); err != nil {
+		t.Fatalf("ToggleNote(3, 4) lỗi: %v", err)
+	}
+	if err := g.ToggleNote(3, 2); err != nil {
+		t.Fatalf("ToggleNote(3, 2) lỗi: %v", err)
+	}
+	wantNotes := (1 << 4) | (1 << 2)
+	if got := g.View().Cells[3].Notes; got != wantNotes {
+		t.Fatalf("Notes = %b, muốn %b", got, wantNotes)
+	}
+
+	// Tắt ghi chú số 2 ở ô 3.
+	if err := g.ToggleNote(3, 2); err != nil {
+		t.Fatalf("ToggleNote tắt lỗi: %v", err)
+	}
+	if got := g.View().Cells[3].Notes; got != (1 << 4) {
+		t.Fatalf("Notes sau khi tắt = %b, muốn %b", got, 1<<4)
+	}
+
+	// Điền sai (1) vào ô 2 -> không tự xoá ghi chú ở ô 3.
+	_ = g.ToggleNote(3, 1)
+	_ = g.Place(2, 1)
+	if g.View().Cells[3].Notes&(1<<1) == 0 {
+		t.Fatalf("điền sai không được xoá ghi chú ở ô peer")
+	}
+
+	// Điền đúng (4) vào ô 2 -> tự xoá ghi chú số 4 ở ô 3, giữ ghi chú số 1.
+	_ = g.Place(2, 4)
+	notesAfter := g.View().Cells[3].Notes
+	if notesAfter&(1<<4) != 0 {
+		t.Fatalf("điền đúng phải tự xoá ghi chú số 4 ở ô peer")
+	}
+	if notesAfter&(1<<1) == 0 {
+		t.Fatalf("không được xoá nhầm ghi chú khác ở ô peer")
+	}
+
+	// Ô đã có số thì ToggleNote bỏ qua.
+	if err := g.ToggleNote(2, 5); err != nil {
+		t.Fatalf("ToggleNote ô đã có số không được trả lỗi: %v", err)
+	}
+	if g.View().Cells[2].Notes != 0 {
+		t.Fatalf("ô đã có số không được có ghi chú")
+	}
+}
+
+func TestUndoRedoRestoresNotesAndKeepsMistakes(t *testing.T) {
+	g := newTestGame(t)
+
+	// Ghi chú 4 ở ô 3 (peer của ô 2) và ô 10 (peer cùng khối với ô 2).
+	_ = g.ToggleNote(3, 4)
+	_ = g.ToggleNote(10, 4)
+
+	// Điền sai ở ô 2 -> mistakes = 1, sau đó điền đúng 4 ở ô 2 -> tự xoá ghi chú 4 ở ô 3 và 10.
+	_ = g.Place(2, 1)
+	_ = g.Place(2, 4)
+
+	v := g.View()
+	if !v.CanUndo || v.CanRedo {
+		t.Fatalf("trạng thái CanUndo=%v CanRedo=%v không đúng", v.CanUndo, v.CanRedo)
+	}
+	if v.Cells[3].Notes != 0 || v.Cells[10].Notes != 0 {
+		t.Fatalf("ghi chú 4 ở peers phải đã bị xoá")
+	}
+
+	// Undo lần 1: khôi phục ô 2 về (1, Wrong=true) VÀ khôi phục ghi chú 4 ở ô 3 và 10.
+	g.Undo()
+	v = g.View()
+	if v.Cells[2].Value != 1 || !v.Cells[2].Wrong {
+		t.Fatalf("Undo phải khôi phục ô 2 về trạng thái trước")
+	}
+	if v.Cells[3].Notes != (1<<4) || v.Cells[10].Notes != (1<<4) {
+		t.Fatalf("Undo phải khôi phục ghi chú đã bị tự xoá ở peers: got %d, %d", v.Cells[3].Notes, v.Cells[10].Notes)
+	}
+	if v.Mistakes != 1 {
+		t.Fatalf("Undo không được hoàn lại Mistakes")
+	}
+	if !v.CanRedo {
+		t.Fatalf("sau Undo thì CanRedo phải true")
+	}
+
+	// Redo: áp dụng lại nước đi đúng 4 ở ô 2 và tự xoá ghi chú ở peers.
+	g.Redo()
+	v = g.View()
+	if v.Cells[2].Value != 4 || v.Cells[2].Wrong {
+		t.Fatalf("Redo phải khôi phục ô 2 = 4")
+	}
+	if v.Cells[3].Notes != 0 || v.Cells[10].Notes != 0 {
+		t.Fatalf("Redo phải tự xoá lại ghi chú ở peers")
+	}
+
+	// Undo rồi làm thao tác mới -> xoá ngăn xếp Redo.
+	g.Undo()
+	_ = g.Erase(2)
+	if g.View().CanRedo {
+		t.Fatalf("thao tác mới sau Undo phải xoá Redo")
+	}
+}
+
 func TestWinGame(t *testing.T) {
 	g := newTestGame(t)
 	sol, _ := sudoku.Parse(testSolutionStr)

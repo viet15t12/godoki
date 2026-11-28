@@ -1,18 +1,83 @@
-// board.js — vẽ bảng 9x9 và xử lý chuột.
+// board.js — vẽ bảng 9x9, ghi chú 3x3 trong ô và xử lý chuột (kể cả bút nhanh).
 import { state } from './state.js';
+import { placeNumber, toggleNote } from './api.js';
+
+function nextQuickDigit(remaining, current) {
+  if (!remaining || !current || remaining[current] > 0) return current;
+  for (let step = 1; step <= 9; step++) {
+    const candidate = ((current - 1 + step) % 9) + 1;
+    if (remaining[candidate] > 0) return candidate;
+  }
+  return 0;
+}
 
 export function mountBoard(root) {
   root.textContent = '';
   root.setAttribute('role', 'grid');
   root.setAttribute('aria-label', 'Bảng Sudoku');
 
-  const cellEls = [];
+  const cellRefs = [];
   let prevSelected = -1;
+  let prevHighlightAreas = null;
+  let prevHighlightSame = null;
+  let prevSameDigit = 0;
   let prevCells = null;
+  let prevConflicts = new Uint8Array(81);
+
+  function computeConflicts(cells) {
+    const conflicts = new Uint8Array(81);
+    for (let i = 0; i < 81; i++) {
+      const val = cells[i].value;
+      if (!val) continue;
+      const r = Math.floor(i / 9);
+      const c = i % 9;
+      const br = Math.floor(r / 3) * 3;
+      const bc = Math.floor(c / 3) * 3;
+
+      for (let k = 0; k < 9; k++) {
+        const rowIdx = r * 9 + k;
+        if (rowIdx !== i && cells[rowIdx].value === val) {
+          conflicts[i] = 1;
+          break;
+        }
+        const colIdx = k * 9 + c;
+        if (colIdx !== i && cells[colIdx].value === val) {
+          conflicts[i] = 1;
+          break;
+        }
+        const boxIdx = (br + Math.floor(k / 3)) * 9 + (bc + (k % 3));
+        if (boxIdx !== i && cells[boxIdx].value === val) {
+          conflicts[i] = 1;
+          break;
+        }
+      }
+    }
+    return conflicts;
+  }
+
+  async function applyQuickDigit(idx) {
+    const digit = state.quickDigit;
+    if (!digit || state.view?.status !== 'playing') return;
+    try {
+      const elapsed = state.view.elapsedSec || 0;
+      const view =
+        state.mode === 'note'
+          ? await toggleNote(idx, digit)
+          : await placeNumber(idx, digit);
+      const nextQuick = nextQuickDigit(view.remaining, digit);
+      state.set({
+        view: { ...view, elapsedSec: elapsed },
+        quickDigit: nextQuick,
+      });
+    } catch {
+      // Bỏ qua lỗi thao tác không hợp lệ (vd: ô đề cho sẵn).
+    }
+  }
 
   for (let i = 0; i < 81; i++) {
     const row = Math.floor(i / 9);
     const col = i % 9;
+
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'cell';
@@ -24,52 +89,173 @@ export function mountBoard(root) {
     btn.setAttribute('aria-label', `Hàng ${row + 1} cột ${col + 1}, trống`);
     btn.dataset.idx = String(i);
 
+    const valueEl = document.createElement('span');
+    valueEl.className = 'cell-value';
+
+    const notesEl = document.createElement('span');
+    notesEl.className = 'cell-notes hidden';
+    const noteEls = [];
+    for (let n = 1; n <= 9; n++) {
+      const nEl = document.createElement('span');
+      nEl.className = 'note-digit';
+      nEl.textContent = String(n);
+      notesEl.appendChild(nEl);
+      noteEls.push(nEl);
+    }
+
+    btn.append(valueEl, notesEl);
+
     btn.addEventListener('click', () => {
       state.set({ selected: i });
+      if (state.quickDigit > 0) {
+        applyQuickDigit(i);
+      }
     });
 
     root.appendChild(btn);
-    cellEls.push(btn);
+    cellRefs.push({ btn, valueEl, notesEl, noteEls });
   }
 
-  function updateCell(idx, cell, isSelected) {
-    const el = cellEls[idx];
+  function updateCellContent(idx, cell, hasConflict) {
+    const { btn, valueEl, notesEl, noteEls } = cellRefs[idx];
     const row = Math.floor(idx / 9) + 1;
     const col = (idx % 9) + 1;
 
-    el.textContent = cell.value ? String(cell.value) : '';
-    el.classList.toggle('given', Boolean(cell.given));
-    el.classList.toggle('user', !cell.given && cell.value > 0);
-    el.classList.toggle('wrong', Boolean(cell.wrong));
-    el.classList.toggle('selected', isSelected);
-    el.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+    if (cell.value > 0) {
+      valueEl.textContent = String(cell.value);
+      notesEl.classList.add('hidden');
+      for (let n = 1; n <= 9; n++) {
+        noteEls[n - 1].classList.remove('active', 'hl-note');
+      }
+    } else {
+      valueEl.textContent = '';
+      const hasNotes = cell.notes > 0;
+      notesEl.classList.toggle('hidden', !hasNotes);
+      for (let n = 1; n <= 9; n++) {
+        noteEls[n - 1].classList.toggle('active', hasNotes && (cell.notes & (1 << n)) !== 0);
+      }
+    }
 
-    const desc = cell.value ? `số ${cell.value}${cell.wrong ? ' (sai)' : ''}` : 'trống';
-    el.setAttribute('aria-label', `Hàng ${row} cột ${col}, ${desc}`);
+    btn.classList.toggle('given', Boolean(cell.given));
+    btn.classList.toggle('user', !cell.given && cell.value > 0);
+    btn.classList.toggle('wrong', Boolean(cell.wrong));
+    btn.classList.toggle('conflict', Boolean(hasConflict));
+
+    const desc = cell.value
+      ? `số ${cell.value}${cell.wrong ? ' (sai)' : hasConflict ? ' (xung đột)' : ''}`
+      : 'trống';
+    btn.setAttribute('aria-label', `Hàng ${row} cột ${col}, ${desc}`);
+  }
+
+  function updateHighlights(cells, selected, hlAreas, hlSame) {
+    const hasSel = selected >= 0 && selected < 81;
+    const selRow = hasSel ? Math.floor(selected / 9) : -1;
+    const selCol = hasSel ? selected % 9 : -1;
+    const selBoxRow = hasSel ? Math.floor(selRow / 3) : -1;
+    const selBoxCol = hasSel ? Math.floor(selCol / 3) : -1;
+    const sameDigit =
+      hlSame && hasSel && cells[selected]?.value > 0 ? cells[selected].value : 0;
+
+    for (let i = 0; i < 81; i++) {
+      const { btn, noteEls } = cellRefs[i];
+      const isSelected = i === selected;
+      let isArea = false;
+      if (hlAreas && hasSel && !isSelected) {
+        const r = Math.floor(i / 9);
+        const c = i % 9;
+        isArea =
+          r === selRow ||
+          c === selCol ||
+          (Math.floor(r / 3) === selBoxRow && Math.floor(c / 3) === selBoxCol);
+      }
+
+      const cell = cells[i];
+      const isSame = sameDigit > 0 && !isSelected && cell.value === sameDigit;
+
+      btn.classList.toggle('selected', isSelected);
+      btn.classList.toggle('hl-area', isArea);
+      btn.classList.toggle('hl-same', isSame);
+      btn.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+
+      if (prevSameDigit > 0 && prevSameDigit !== sameDigit) {
+        noteEls[prevSameDigit - 1].classList.remove('hl-note');
+      }
+      if (sameDigit > 0 && cell.value === 0 && (cell.notes & (1 << sameDigit)) !== 0) {
+        noteEls[sameDigit - 1].classList.add('hl-note');
+      } else if (sameDigit > 0) {
+        noteEls[sameDigit - 1].classList.remove('hl-note');
+      }
+    }
+    prevSameDigit = sameDigit;
   }
 
   state.subscribe((s) => {
     const cells = s.view?.cells;
     if (!cells) return;
 
-    if (prevSelected !== s.selected) {
-      if (prevSelected >= 0 && cells[prevSelected]) {
-        updateCell(prevSelected, cells[prevSelected], false);
+    const hlAreas = Boolean(s.settings?.highlightAreas);
+    const hlSame = Boolean(s.settings?.highlightSame);
+
+    let cellsChanged = !prevCells;
+    let conflicts = prevConflicts;
+
+    if (!prevCells) {
+      conflicts = computeConflicts(cells);
+      for (let i = 0; i < 81; i++) {
+        updateCellContent(i, cells[i], conflicts[i]);
       }
-      if (s.selected >= 0 && cells[s.selected]) {
-        updateCell(s.selected, cells[s.selected], true);
+    } else {
+      for (let i = 0; i < 81; i++) {
+        const c = cells[i];
+        const p = prevCells[i];
+        if (
+          p.value !== c.value ||
+          p.given !== c.given ||
+          p.wrong !== c.wrong ||
+          p.notes !== c.notes
+        ) {
+          cellsChanged = true;
+          break;
+        }
       }
+      if (cellsChanged) {
+        conflicts = computeConflicts(cells);
+        for (let i = 0; i < 81; i++) {
+          const c = cells[i];
+          const p = prevCells[i];
+          if (
+            p.value !== c.value ||
+            p.given !== c.given ||
+            p.wrong !== c.wrong ||
+            p.notes !== c.notes ||
+            prevConflicts[i] !== conflicts[i]
+          ) {
+            updateCellContent(i, c, conflicts[i]);
+          }
+        }
+      }
+    }
+
+    if (
+      cellsChanged ||
+      prevSelected !== s.selected ||
+      prevHighlightAreas !== hlAreas ||
+      prevHighlightSame !== hlSame
+    ) {
+      updateHighlights(cells, s.selected, hlAreas, hlSame);
       prevSelected = s.selected;
+      prevHighlightAreas = hlAreas;
+      prevHighlightSame = hlSame;
     }
 
-    for (let i = 0; i < 81; i++) {
-      const c = cells[i];
-      const p = prevCells?.[i];
-      if (!p || p.value !== c.value || p.given !== c.given || p.wrong !== c.wrong) {
-        updateCell(i, c, i === s.selected);
-      }
+    if (cellsChanged) {
+      prevConflicts = conflicts;
+      prevCells = cells.map((c) => ({
+        value: c.value,
+        given: c.given,
+        wrong: c.wrong,
+        notes: c.notes,
+      }));
     }
-
-    prevCells = cells.map((c) => ({ value: c.value, given: c.given, wrong: c.wrong }));
   });
 }

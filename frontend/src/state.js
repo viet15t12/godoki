@@ -13,7 +13,13 @@ export const state = {
   selected: -1,
   mode: 'pen',
   quickDigit: 0,
-  settings: { highlightAreas: true, highlightSame: true, animations: true, theme: 'dark' },
+  settings: {
+    highlightAreas: true,
+    highlightSame: true,
+    showRemaining: true,
+    animations: true,
+    theme: 'dark',
+  },
   _subs: new Set(),
   set(patch) {
     Object.assign(this, patch);

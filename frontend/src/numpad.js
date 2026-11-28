@@ -1,10 +1,26 @@
-// numpad.js — bàn phím số 1-9, thanh công cụ và phím tắt cơ bản.
+// numpad.js — bàn phím số 1-9, bút nháp, bút nhanh, undo/redo và phím tắt đầy đủ.
 import { state } from './state.js';
-import { placeNumber, erase } from './api.js';
+import { placeNumber, toggleNote, erase, undo, redo } from './api.js';
+
+function nextQuickDigit(remaining, current) {
+  if (!remaining || !current || remaining[current] > 0) return current;
+  for (let step = 1; step <= 9; step++) {
+    const candidate = ((current - 1 + step) % 9) + 1;
+    if (remaining[candidate] > 0) return candidate;
+  }
+  return 0;
+}
 
 export function mountNumpad(numpadRoot, toolbarRoot) {
   numpadRoot.textContent = '';
   toolbarRoot.textContent = '';
+
+  const noteBtn = document.createElement('button');
+  noteBtn.type = 'button';
+  noteBtn.className = 'tool-btn';
+  noteBtn.textContent = 'Ghi chú';
+  noteBtn.setAttribute('aria-label', 'Bật hoặc tắt chế độ ghi chú');
+  noteBtn.addEventListener('click', toggleMode);
 
   const eraseBtn = document.createElement('button');
   eraseBtn.type = 'button';
@@ -12,6 +28,20 @@ export function mountNumpad(numpadRoot, toolbarRoot) {
   eraseBtn.textContent = 'Xoá';
   eraseBtn.setAttribute('aria-label', 'Xoá ô đang chọn');
   eraseBtn.addEventListener('click', handleErase);
+
+  const undoBtn = document.createElement('button');
+  undoBtn.type = 'button';
+  undoBtn.className = 'tool-btn';
+  undoBtn.textContent = 'Hoàn tác';
+  undoBtn.setAttribute('aria-label', 'Hoàn tác thao tác vừa rồi');
+  undoBtn.addEventListener('click', handleUndo);
+
+  const redoBtn = document.createElement('button');
+  redoBtn.type = 'button';
+  redoBtn.className = 'tool-btn';
+  redoBtn.textContent = 'Làm lại';
+  redoBtn.setAttribute('aria-label', 'Làm lại thao tác');
+  redoBtn.addEventListener('click', handleRedo);
 
   const newGameBtn = document.createElement('button');
   newGameBtn.type = 'button';
@@ -22,28 +52,146 @@ export function mountNumpad(numpadRoot, toolbarRoot) {
     state.set({ modal: 'new-game' });
   });
 
-  toolbarRoot.append(eraseBtn, newGameBtn);
+  let settingsOpen = false;
+  const settingsBtn = document.createElement('button');
+  settingsBtn.type = 'button';
+  settingsBtn.className = 'tool-btn';
+  settingsBtn.textContent = 'Cài đặt';
+  settingsBtn.setAttribute('aria-label', 'Mở hoặc đóng bảng cài đặt');
+  settingsBtn.setAttribute('aria-expanded', 'false');
+
+  toolbarRoot.append(noteBtn, eraseBtn, undoBtn, redoBtn, newGameBtn, settingsBtn);
+
+  const settingsPanel = document.createElement('div');
+  settingsPanel.className = 'settings-panel hidden';
+  settingsPanel.setAttribute('role', 'region');
+  settingsPanel.setAttribute('aria-label', 'Cài đặt hỗ trợ trực quan');
+
+  const SETTING_ITEMS = [
+    { key: 'highlightAreas', label: 'Highlight vùng' },
+    { key: 'highlightSame', label: 'Highlight số giống nhau' },
+    { key: 'showRemaining', label: 'Hiện số còn lại' },
+  ];
+  const settingInputs = {};
+
+  for (const item of SETTING_ITEMS) {
+    const row = document.createElement('label');
+    row.className = 'setting-row';
+
+    const text = document.createElement('span');
+    text.textContent = item.label;
+
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.className = 'setting-toggle';
+    input.checked = Boolean(state.settings?.[item.key]);
+    input.addEventListener('change', () => {
+      state.set({
+        settings: {
+          ...state.settings,
+          [item.key]: input.checked,
+        },
+      });
+    });
+
+    row.append(text, input);
+    settingsPanel.appendChild(row);
+    settingInputs[item.key] = input;
+  }
+
+  toolbarRoot.after(settingsPanel);
+
+  function setSettingsOpen(open) {
+    settingsOpen = open;
+    settingsPanel.classList.toggle('hidden', !open);
+    settingsBtn.classList.toggle('active', open);
+    settingsBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+
+  settingsBtn.addEventListener('click', () => setSettingsOpen(!settingsOpen));
 
   const numBtns = [];
+  const remEls = [];
   for (let n = 1; n <= 9; n++) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'num-btn';
-    btn.textContent = String(n);
-    btn.setAttribute('aria-label', `Điền số ${n}`);
-    btn.addEventListener('click', () => handlePlace(n));
+    btn.setAttribute('aria-label', `Số ${n}`);
+
+    const digitEl = document.createElement('span');
+    digitEl.className = 'num-digit';
+    digitEl.textContent = String(n);
+
+    const remEl = document.createElement('span');
+    remEl.className = 'num-rem';
+
+    btn.append(digitEl, remEl);
+
+    let holdTimer = null;
+    let heldTriggered = false;
+
+    const clearHold = () => {
+      if (holdTimer) {
+        clearTimeout(holdTimer);
+        holdTimer = null;
+      }
+    };
+
+    btn.addEventListener('pointerdown', () => {
+      if (btn.disabled) return;
+      heldTriggered = false;
+      clearHold();
+      holdTimer = setTimeout(() => {
+        heldTriggered = true;
+        state.set({ quickDigit: state.quickDigit === n ? 0 : n });
+      }, 350);
+    });
+
+    btn.addEventListener('pointerup', clearHold);
+    btn.addEventListener('pointerleave', clearHold);
+    btn.addEventListener('pointercancel', clearHold);
+
+    btn.addEventListener('dblclick', (e) => {
+      e.preventDefault();
+      if (btn.disabled) return;
+      state.set({ quickDigit: state.quickDigit === n ? 0 : n });
+    });
+
+    btn.addEventListener('click', () => {
+      if (heldTriggered) {
+        heldTriggered = false;
+        return;
+      }
+      if (state.quickDigit === n) {
+        state.set({ quickDigit: 0 });
+        return;
+      }
+      handleDigit(n, state.mode === 'note');
+    });
+
     numpadRoot.appendChild(btn);
     numBtns.push(btn);
+    remEls.push(remEl);
   }
 
-  async function handlePlace(n) {
+  function toggleMode() {
+    state.set({ mode: state.mode === 'pen' ? 'note' : 'pen' });
+  }
+
+  async function handleDigit(n, asNote) {
     if (state.selected < 0 || state.view?.status !== 'playing') return;
     try {
       const elapsed = state.view.elapsedSec || 0;
-      const view = await placeNumber(state.selected, n);
-      state.set({ view: { ...view, elapsedSec: elapsed } });
+      const view = asNote
+        ? await toggleNote(state.selected, n)
+        : await placeNumber(state.selected, n);
+      const nextQuick = nextQuickDigit(view.remaining, state.quickDigit);
+      state.set({
+        view: { ...view, elapsedSec: elapsed },
+        quickDigit: nextQuick,
+      });
     } catch {
-      // Bỏ qua lỗi thao tác không hợp lệ (vd: ô đề cho sẵn).
+      // Bỏ qua lỗi thao tác không hợp lệ.
     }
   }
 
@@ -58,6 +206,20 @@ export function mountNumpad(numpadRoot, toolbarRoot) {
     }
   }
 
+  async function handleUndo() {
+    if (state.view?.status !== 'playing' || !state.view?.canUndo) return;
+    const elapsed = state.view.elapsedSec || 0;
+    const view = await undo();
+    state.set({ view: { ...view, elapsedSec: elapsed } });
+  }
+
+  async function handleRedo() {
+    if (state.view?.status !== 'playing' || !state.view?.canRedo) return;
+    const elapsed = state.view.elapsedSec || 0;
+    const view = await redo();
+    state.set({ view: { ...view, elapsedSec: elapsed } });
+  }
+
   function moveSelection(dr, dc) {
     const cur = state.selected < 0 ? 0 : state.selected;
     const r = Math.max(0, Math.min(8, Math.floor(cur / 9) + dr));
@@ -66,16 +228,56 @@ export function mountNumpad(numpadRoot, toolbarRoot) {
   }
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && state.modal) {
-      if (state.view) state.set({ modal: null });
+    if (e.key === 'Escape') {
+      if (state.modal) {
+        if (state.view) state.set({ modal: null });
+        return;
+      }
+      if (settingsOpen) {
+        setSettingsOpen(false);
+        return;
+      }
+      if (state.quickDigit > 0) {
+        state.set({ quickDigit: 0 });
+      }
       return;
     }
     if (state.modal) return;
     if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
 
-    if (e.key >= '1' && e.key <= '9' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    const mod = e.ctrlKey || e.metaKey;
+    if (mod && !e.altKey) {
+      const k = e.key.toLowerCase();
+      if (k === 'z' && !e.shiftKey) {
+        e.preventDefault();
+        handleUndo();
+        return;
+      }
+      if (k === 'y' || (k === 'z' && e.shiftKey)) {
+        e.preventDefault();
+        handleRedo();
+        return;
+      }
+    }
+
+    if (e.shiftKey && !mod && !e.altKey) {
+      const m = /^Digit([1-9])$/.exec(e.code) || /^Numpad([1-9])$/.exec(e.code);
+      if (m) {
+        e.preventDefault();
+        handleDigit(Number(m[1]), true);
+        return;
+      }
+    }
+
+    if (!e.shiftKey && !mod && !e.altKey && e.key >= '1' && e.key <= '9') {
       e.preventDefault();
-      handlePlace(Number(e.key));
+      handleDigit(Number(e.key), state.mode === 'note');
+      return;
+    }
+
+    if ((e.key === 'n' || e.key === 'N' || e.key === ' ') && !mod && !e.altKey) {
+      e.preventDefault();
+      toggleMode();
       return;
     }
 
@@ -108,10 +310,31 @@ export function mountNumpad(numpadRoot, toolbarRoot) {
   state.subscribe((s) => {
     const playing = s.view?.status === 'playing';
     const rem = s.view?.remaining;
+    const noteActive = s.mode === 'note';
+
+    noteBtn.classList.toggle('active', noteActive);
+    noteBtn.textContent = noteActive ? 'Ghi chú: BẬT' : 'Ghi chú';
+    noteBtn.setAttribute('aria-pressed', noteActive ? 'true' : 'false');
+
     eraseBtn.disabled = !playing || s.selected < 0;
+    undoBtn.disabled = !playing || !s.view?.canUndo;
+    redoBtn.disabled = !playing || !s.view?.canRedo;
+
+    const showRem = Boolean(s.settings?.showRemaining);
+    for (const item of SETTING_ITEMS) {
+      settingInputs[item.key].checked = Boolean(s.settings?.[item.key]);
+    }
+
     for (let n = 1; n <= 9; n++) {
-      const done = rem && rem[n] === 0;
-      numBtns[n - 1].disabled = !playing || done;
+      const count = rem ? rem[n] : 0;
+      const done = rem && count === 0;
+      const btn = numBtns[n - 1];
+      const remEl = remEls[n - 1];
+      btn.disabled = !playing || done;
+      btn.classList.toggle('quick', playing && !done && s.quickDigit === n);
+      btn.setAttribute('aria-pressed', s.quickDigit === n ? 'true' : 'false');
+      remEl.textContent = rem ? String(count) : '';
+      remEl.classList.toggle('hidden', !showRem || !rem);
     }
   });
 }
