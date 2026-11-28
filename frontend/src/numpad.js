@@ -441,7 +441,14 @@ export function mountNumpad(numpadRoot, toolbarRoot) {
 
     if (!e.shiftKey && !mod && !e.altKey && e.key >= '1' && e.key <= '9') {
       e.preventDefault();
-      handleDigit(Number(e.key), state.mode === 'note');
+      const n = Number(e.key);
+      if (state.settings?.lightningMode) {
+        if ((state.view?.remaining?.[n] ?? 1) > 0) {
+          state.set({ quickDigit: n });
+        }
+        return;
+      }
+      handleDigit(n, state.mode === 'note');
       return;
     }
 

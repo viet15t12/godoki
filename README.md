@@ -63,7 +63,8 @@ Mỗi tuần (Thứ Hai – Chủ Nhật), Godoki tổng hợp lịch sử các 
 
 - **4 mức độ khó chuẩn kiểu người**: **Dễ**, **Vừa**, **Khó**, **Cực khó** — bộ sinh đề và chấm độ khó đánh giá theo kỹ thuật suy luận của người chơi, đảm bảo mỗi đề có **duy nhất 1 nghiệm**.
 - **Bút chì & Bút chì nhanh (Auto Notes)**: Ghi chú ứng viên theo từng ô, tự động xoá nháp khi điền số đúng, và điền nhanh toàn bộ nháp hợp lệ cho các ô trống (có tuỳ chọn giữ nháp cũ hoặc ghi đè).
-- **Chế độ Tia chớp (Lightning Mode)**: Chọn số trước rồi chạm nhanh liên tiếp vào các ô cần điền.
+- **Chế độ Tia chớp (Lightning Mode)**: Chọn số trước trên bảng chọn số hoặc nhấn phím `1–9` để tự động làm nổi bật các số trùng và ghi chú nháp tương ứng, sau đó chạm nhanh liên tiếp vào các ô cần điền.
+- **Chia sẻ đề bằng mã ngắn Base62 & ảnh PNG thành tích**: Mỗi ván chơi gắn với một mã ngắn **13 ký tự** (`0-9`, `a-z`, `A-Z`) kết hợp độ khó và seed sinh đề. Khi thắng, bạn có thể copy mã hoặc xuất **ảnh PNG thành tích** kèm **ma trận đề gốc chưa giải** và mã ngắn để người khác nhập lại và giải đúng cùng một đề.
 - **Gợi ý hai bước & Tự hoàn thành**: Giải thích kỹ thuật và vùng liên quan trước khi điền giúp; tự hoàn thành bảng khi chỉ còn các bước đơn giản.
 - **Tính điểm, Combo & Giới hạn lỗi**: Tuỳ chọn bật/tắt giới hạn 3 lỗi, lưu tự động ván đang chơi dở khi đóng ứng dụng hoặc quay về Dashboard.
 
@@ -155,6 +156,7 @@ godoki/
 │       ├── board.js              # Bảng 9x9, highlight & điều khiển bàn phím
 │       ├── numpad.js             # Bàn phím số 1-9 & thanh công cụ
 │       ├── effects.js            # Hoạt ảnh điểm, confetti & hiệu ứng tuyết rơi Winter Noel
+│       ├── shareCard.js          # Vẽ ảnh PNG thành tích kèm đề gốc chưa giải & mã chia sẻ
 │       ├── main.js               # Khởi tạo, đồng hồ, modal Cài đặt & Thống kê
 │       └── styles/
 │           ├── theme.css         # Toàn bộ biến màu của 11 theme

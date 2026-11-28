@@ -42,6 +42,7 @@ type View struct {
 	Combo           int        `json:"combo"`
 	ElapsedSec      int        `json:"elapsedSec"`
 	Difficulty      string     `json:"difficulty"`
+	ShareCode       string     `json:"shareCode"`
 	Status          string     `json:"status"` // "playing" | "won" | "lost"
 	CanUndo         bool       `json:"canUndo"`
 	CanRedo         bool       `json:"canRedo"`
@@ -70,6 +71,7 @@ type Game struct {
 	solution       sudoku.Grid // đáp án
 	cells          [81]CellView
 	difficulty     sudoku.Difficulty
+	shareCode      string
 	mistakes       int
 	maxMistakes    int
 	hintsUsed      int
@@ -103,11 +105,32 @@ func NewWithMaxMistakes(difficulty string, maxMistakes int) (*Game, error) {
 	if err != nil {
 		return nil, err
 	}
-	puzzle, solution, err := sudoku.Generate(d)
+	puzzle, solution, seed, err := sudoku.GenerateSeeded(d)
 	if err != nil {
 		return nil, err
 	}
+	code, _ := sudoku.EncodeShareCode(d, seed)
 	g := newFromGrids(puzzle, solution, d)
+	g.shareCode = code
+	if maxMistakes >= 0 {
+		g.maxMistakes = maxMistakes
+	}
+	return g, nil
+}
+
+// NewFromCode tạo ván chơi từ mã chia sẻ Base62 (13 ký tự).
+func NewFromCode(code string, maxMistakes int) (*Game, error) {
+	d, seed, err := sudoku.DecodeShareCode(code)
+	if err != nil {
+		return nil, err
+	}
+	puzzle, solution, err := sudoku.GenerateWithSeed(d, seed)
+	if err != nil {
+		return nil, err
+	}
+	canonical, _ := sudoku.EncodeShareCode(d, seed)
+	g := newFromGrids(puzzle, solution, d)
+	g.shareCode = canonical
 	if maxMistakes >= 0 {
 		g.maxMistakes = maxMistakes
 	}
@@ -169,6 +192,7 @@ func (g *Game) View() View {
 		Combo:           g.combo,
 		ElapsedSec:      g.elapsedSec,
 		Difficulty:      g.difficulty.String(),
+		ShareCode:       g.shareCode,
 		Status:          g.status,
 		CanUndo:         playing && len(g.undoStack) > 0,
 		CanRedo:         playing && len(g.redoStack) > 0,
@@ -591,6 +615,7 @@ type savedGame struct {
 	Solution    [81]uint8    `json:"solution"`
 	Cells       [81]CellView `json:"cells"`
 	Difficulty  string       `json:"difficulty"`
+	ShareCode   string       `json:"shareCode,omitempty"`
 	Mistakes    int          `json:"mistakes"`
 	MaxMistakes int          `json:"maxMistakes"`
 	HintsUsed   int          `json:"hintsUsed"`
@@ -689,6 +714,7 @@ func (g *Game) Save(elapsedSec int) error {
 		Solution:    g.solution,
 		Cells:       g.cells,
 		Difficulty:  g.difficulty.String(),
+		ShareCode:   g.shareCode,
 		Mistakes:    g.mistakes,
 		MaxMistakes: g.maxMistakes,
 		HintsUsed:   g.hintsUsed,
@@ -728,6 +754,7 @@ func Load() (*Game, error) {
 		solution:       sg.Solution,
 		cells:          sg.Cells,
 		difficulty:     d,
+		shareCode:      sg.ShareCode,
 		mistakes:       sg.Mistakes,
 		maxMistakes:    sg.MaxMistakes,
 		hintsUsed:      sg.HintsUsed,

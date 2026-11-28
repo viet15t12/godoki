@@ -2,6 +2,8 @@
 import { state, THEMES } from './state.js';
 import {
   newGame,
+  newGameFromCode,
+  saveShareImage,
   autoNotes,
   saveGame,
   loadGame,
@@ -18,6 +20,7 @@ import { mountNumpad } from './numpad.js';
 import { mountDashboard, renderBrainPowerModal } from './dashboard.js';
 import { createIcon, createThemePreviewSvg } from './icons.js';
 import { syncThemeEffects } from './effects.js';
+import { renderShareCardDataURL } from './shareCard.js';
 
 const DIFFICULTIES = [
   { id: 'easy', label: 'Dễ' },
@@ -176,6 +179,23 @@ function mountOverlay(root, { onRefreshDashboard, onGoHome }) {
     });
   }
 
+  async function startNewGameFromCode(code) {
+    const view = await newGameFromCode(code);
+    hasSaved = false;
+    finishInfo = null;
+    finishingForView = null;
+    const quick = state.settings?.lightningMode ? firstAvailableDigit(view.remaining) : 0;
+    state.set({
+      screen: 'game',
+      view: { ...view, elapsedSec: 0 },
+      selected: -1,
+      quickDigit: quick,
+      mode: 'pen',
+      hint: null,
+      modal: null,
+    });
+  }
+
   async function continueSavedGame() {
     try {
       const view = await loadGame();
@@ -254,6 +274,60 @@ function mountOverlay(root, { onRefreshDashboard, onGoHome }) {
     }
 
     modal.appendChild(list);
+
+    const codeSection = document.createElement('div');
+    codeSection.className = 'code-join-section';
+    const codeLabel = document.createElement('div');
+    codeLabel.className = 'modal-section-title';
+    codeLabel.textContent = 'Hoặc nhập mã chia sẻ (13 ký tự)';
+
+    const codeRow = document.createElement('div');
+    codeRow.className = 'code-join-row';
+    const codeInput = document.createElement('input');
+    codeInput.type = 'text';
+    codeInput.className = 'code-input';
+    codeInput.maxLength = 13;
+    codeInput.placeholder = 'VD: 1E00000000042';
+    codeInput.setAttribute('aria-label', 'Nhập mã chia sẻ');
+
+    const codeBtn = document.createElement('button');
+    codeBtn.type = 'button';
+    codeBtn.className = 'tool-btn primary';
+    codeBtn.textContent = 'Chơi mã';
+
+    const codeErr = document.createElement('div');
+    codeErr.className = 'code-error';
+    codeErr.hidden = true;
+
+    const submitCode = async () => {
+      const val = codeInput.value.trim();
+      if (!val) {
+        codeErr.textContent = 'Vui lòng nhập mã chia sẻ.';
+        codeErr.hidden = false;
+        return;
+      }
+      codeBtn.disabled = true;
+      codeErr.hidden = true;
+      try {
+        await startNewGameFromCode(val);
+      } catch (err) {
+        codeErr.textContent = String(err?.message || err || 'Mã không hợp lệ');
+        codeErr.hidden = false;
+        codeBtn.disabled = false;
+      }
+    };
+
+    codeBtn.addEventListener('click', submitCode);
+    codeInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        submitCode();
+      }
+    });
+
+    codeRow.append(codeInput, codeBtn);
+    codeSection.append(codeLabel, codeRow, codeErr);
+    modal.appendChild(codeSection);
 
     if (state.view) {
       const actions = document.createElement('div');
@@ -530,6 +604,76 @@ function mountOverlay(root, { onRefreshDashboard, onGoHome }) {
       recText.textContent = parts.join(' ');
       rec.appendChild(recText);
       modal.appendChild(rec);
+    }
+
+    if (v.shareCode) {
+      const shareBox = document.createElement('div');
+      shareBox.className = 'share-code-box';
+
+      const shareTop = document.createElement('div');
+      shareTop.className = 'share-code-row';
+      const shareLabel = document.createElement('span');
+      shareLabel.className = 'share-code-label';
+      shareLabel.textContent = 'Mã đề:';
+      const shareVal = document.createElement('code');
+      shareVal.className = 'share-code-value';
+      shareVal.textContent = v.shareCode;
+
+      const copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.className = 'tool-btn share-mini-btn';
+      copyBtn.textContent = 'Copy mã';
+      copyBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(v.shareCode);
+          copyBtn.textContent = 'Đã chép!';
+          setTimeout(() => {
+            copyBtn.textContent = 'Copy mã';
+          }, 1600);
+        } catch {
+          copyBtn.textContent = 'Lỗi copy';
+        }
+      });
+
+      shareTop.append(shareLabel, shareVal, copyBtn);
+
+      const pngBtn = document.createElement('button');
+      pngBtn.type = 'button';
+      pngBtn.className = 'tool-btn share-png-btn';
+      pngBtn.textContent = 'Lưu ảnh PNG chia sẻ (kèm đề gốc)';
+      pngBtn.addEventListener('click', async () => {
+        pngBtn.disabled = true;
+        const origText = pngBtn.textContent;
+        try {
+          const dataURL = renderShareCardDataURL({
+            cells: v.cells,
+            difficultyLabel: diffLabel(v.difficulty),
+            elapsedText: formatTime(v.elapsedSec || 0),
+            score,
+            mistakes: v.mistakes ?? 0,
+            shareCode: v.shareCode,
+            isNewBestScore: Boolean(finishInfo?.newBestScore),
+            isNewBestTime: Boolean(finishInfo?.newBestTime),
+          });
+          const savedPath = await saveShareImage(dataURL, `godoki-${v.shareCode}.png`);
+          pngBtn.textContent = savedPath ? 'Đã lưu ảnh PNG!' : origText;
+          if (savedPath) {
+            setTimeout(() => {
+              pngBtn.textContent = origText;
+            }, 2000);
+          }
+        } catch {
+          pngBtn.textContent = 'Không thể lưu ảnh';
+          setTimeout(() => {
+            pngBtn.textContent = origText;
+          }, 2000);
+        } finally {
+          pngBtn.disabled = false;
+        }
+      });
+
+      shareBox.append(shareTop, pngBtn);
+      modal.appendChild(shareBox);
     }
 
     const actions = document.createElement('div');

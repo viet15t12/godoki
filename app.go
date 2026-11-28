@@ -6,7 +6,12 @@ package main
 
 import (
 	"context"
+	"encoding/base64"
+	"os"
+	"strings"
 	"time"
+
+	"github.com/wailsapp/wails/v2/pkg/runtime"
 
 	"sudoku/internal/game"
 	"sudoku/internal/storage"
@@ -38,6 +43,45 @@ func (a *App) NewGame(difficulty string) (game.View, error) {
 	_ = game.DeleteSave()
 	a.game = g
 	return g.View(), nil
+}
+
+// NewGameFromCode tạo ván mới từ mã chia sẻ Base62 (13 ký tự).
+func (a *App) NewGameFromCode(code string) (game.View, error) {
+	settings := storage.LoadSettings()
+	g, err := game.NewFromCode(code, settings.MaxMistakes)
+	if err != nil {
+		return game.View{}, err
+	}
+	g.SetAutoClearNotes(settings.AutoClearNotes)
+	_ = game.DeleteSave()
+	a.game = g
+	return g.View(), nil
+}
+
+// SaveShareImage mở hộp thoại lưu ảnh PNG thành tích ra đĩa. Trả về đường dẫn đã lưu (hoặc rỗng nếu người dùng huỷ).
+func (a *App) SaveShareImage(dataURL string, defaultName string) (string, error) {
+	raw := strings.TrimPrefix(dataURL, "data:image/png;base64,")
+	imgBytes, err := base64.StdEncoding.DecodeString(raw)
+	if err != nil {
+		return "", err
+	}
+	if defaultName == "" {
+		defaultName = "godoki-share.png"
+	}
+	savePath, err := runtime.SaveFileDialog(a.ctx, runtime.SaveDialogOptions{
+		Title:           "Lưu ảnh chia sẻ thành tích",
+		DefaultFilename: defaultName,
+		Filters: []runtime.FileFilter{
+			{DisplayName: "PNG Image (*.png)", Pattern: "*.png"},
+		},
+	})
+	if err != nil || savePath == "" {
+		return "", err
+	}
+	if err := os.WriteFile(savePath, imgBytes, 0o644); err != nil {
+		return "", err
+	}
+	return savePath, nil
 }
 
 // PlaceNumber điền số n (1-9) vào ô idx (0-80).

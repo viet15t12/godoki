@@ -51,6 +51,7 @@ function mockView() {
     combo: 0,
     elapsedSec: 0,
     difficulty: 'easy',
+    shareCode: '1E00000000042',
     status: 'playing',
     canUndo: mockUndo.length > 0,
     canRedo: mockRedo.length > 0,
@@ -91,6 +92,25 @@ export const newGame = (difficulty) =>
     initMockCells();
     return { ...mockView(), difficulty: difficulty || 'easy' };
   }, difficulty);
+
+export const newGameFromCode = (code) =>
+  call('NewGameFromCode', () => {
+    const trimmed = String(code || '').trim();
+    if (trimmed.length !== 13) {
+      throw new Error('Mã chia sẻ phải gồm đúng 13 ký tự');
+    }
+    initMockCells();
+    return { ...mockView(), shareCode: trimmed };
+  }, code);
+
+export const saveShareImage = (dataURL, defaultName) =>
+  call('SaveShareImage', () => {
+    const a = document.createElement('a');
+    a.href = dataURL;
+    a.download = defaultName || 'godoki-share.png';
+    a.click();
+    return defaultName || 'godoki-share.png';
+  }, dataURL, defaultName);
 
 export const placeNumber = (idx, n) =>
   call('PlaceNumber', () => {

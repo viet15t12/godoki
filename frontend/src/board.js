@@ -19,6 +19,7 @@ export function mountBoard(root) {
 
   const cellRefs = [];
   let prevSelected = -1;
+  let prevQuickDigit = 0;
   let prevHighlightAreas = null;
   let prevHighlightSame = null;
   let prevSameDigit = 0;
@@ -158,14 +159,18 @@ export function mountBoard(root) {
     btn.setAttribute('aria-label', `Hàng ${row} cột ${col}, ${desc}`);
   }
 
-  function updateHighlights(cells, selected, hlAreas, hlSame) {
+  function updateHighlights(cells, selected, hlAreas, hlSame, quickDigit) {
     const hasSel = selected >= 0 && selected < 81;
     const selRow = hasSel ? Math.floor(selected / 9) : -1;
     const selCol = hasSel ? selected % 9 : -1;
     const selBoxRow = hasSel ? Math.floor(selRow / 3) : -1;
     const selBoxCol = hasSel ? Math.floor(selCol / 3) : -1;
     const sameDigit =
-      hlSame && hasSel && cells[selected]?.value > 0 ? cells[selected].value : 0;
+      quickDigit > 0
+        ? quickDigit
+        : hlSame && hasSel && cells[selected]?.value > 0
+          ? cells[selected].value
+          : 0;
 
     for (let i = 0; i < 81; i++) {
       const { btn, noteEls } = cellRefs[i];
@@ -317,11 +322,13 @@ export function mountBoard(root) {
     if (
       cellsChanged ||
       prevSelected !== s.selected ||
+      prevQuickDigit !== s.quickDigit ||
       prevHighlightAreas !== hlAreas ||
       prevHighlightSame !== hlSame
     ) {
-      updateHighlights(cells, s.selected, hlAreas, hlSame);
+      updateHighlights(cells, s.selected, hlAreas, hlSame, s.quickDigit);
       prevSelected = s.selected;
+      prevQuickDigit = s.quickDigit;
       prevHighlightAreas = hlAreas;
       prevHighlightSame = hlSame;
     }
