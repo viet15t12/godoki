@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Godoki
+Comment=Offline Sudoku desktop app built with Go & Wails
+Exec=godoki
+Icon=godoki
+Terminal=false
+Type=Application
+Categories=Game;LogicGame;
+StartupWMClass=godoki

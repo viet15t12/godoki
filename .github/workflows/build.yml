@@ -35,11 +35,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: Linux amd64
+          - name: Linux amd64 (deb, rpm, AppImage)
             os: ubuntu-24.04
             platform: linux
             artifact_name: godoki-linux-amd64
-            file_name: godoki-linux-amd64.tar.gz
           - name: Windows amd64
             os: windows-latest
             platform: windows
@@ -71,17 +70,48 @@ jobs:
         if: matrix.platform == 'linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev
+          sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev file
 
       - name: Install Wails CLI
         run: go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.1
 
-      - name: Build Linux executable
+      - name: Build Linux packages (.deb, .rpm, .AppImage)
         if: matrix.platform == 'linux'
         run: |
           wails build -tags webkit2_41 -clean
           mkdir -p release
-          tar -czf release/${{ matrix.file_name }} -C build/bin godoki
+
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            export VERSION="${GITHUB_REF#refs/tags/v}"
+          else
+            export VERSION="0.1.0"
+          fi
+
+          # 1. Build .deb & .rpm via nFPM
+          go install github.com/goreleaser/nfpm/v2/cmd/nfpm@v2.41.2
+          nfpm package --config build/linux/nfpm.yaml --packager deb --target release/godoki-linux-amd64.deb
+          nfpm package --config build/linux/nfpm.yaml --packager rpm --target release/godoki-linux-amd64.rpm
+
+          # 2. Build .AppImage via appimagetool
+          mkdir -p AppDir/usr/bin AppDir/usr/share/applications AppDir/usr/share/icons/hicolor/512x512/apps AppDir/usr/share/icons/hicolor/scalable/apps
+          cp build/bin/godoki AppDir/usr/bin/godoki
+          chmod +x AppDir/usr/bin/godoki
+          cp build/linux/godoki.desktop AppDir/godoki.desktop
+          cp build/linux/godoki.desktop AppDir/usr/share/applications/godoki.desktop
+          cp build/appicon.png AppDir/godoki.png
+          cp build/appicon.png AppDir/.DirIcon
+          cp build/appicon.png AppDir/usr/share/icons/hicolor/512x512/apps/godoki.png
+          cp logo.svg AppDir/usr/share/icons/hicolor/scalable/apps/godoki.svg
+          cat <<'EOF' > AppDir/AppRun
+          #!/bin/sh
+          HERE="$(dirname "$(readlink -f "${0}")")"
+          exec "${HERE}/usr/bin/godoki" "$@"
+          EOF
+          chmod +x AppDir/AppRun
+
+          curl -fsSL -o appimagetool https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x appimagetool
+          ARCH=x86_64 ./appimagetool --appimage-extract-and-run AppDir release/godoki-linux-amd64.AppImage
 
       - name: Build Windows executable
         if: matrix.platform == 'windows'
@@ -102,7 +132,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact_name }}
-          path: release/${{ matrix.file_name }}
+          path: release/*
           retention-days: 30
 
   release:
@@ -122,3 +152,4 @@ jobs:
         with:
           generate_release_notes: true
           files: release-assets/*
+

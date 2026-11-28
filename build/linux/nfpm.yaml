@@ -1,0 +1,37 @@
+name: godoki
+arch: amd64
+platform: linux
+version: ${VERSION}
+section: games
+priority: optional
+maintainer: viet15t12 <viet15t12@users.noreply.github.com>
+description: |
+  Godoki — Offline Sudoku desktop app built with Go & Wails.
+  No ads, 8 built-in themes, smart hints, notes, and statistics.
+homepage: https://github.com/viet15t12/godoki
+contents:
+  - src: ./build/bin/godoki
+    dst: /usr/bin/godoki
+    file_info:
+      mode: 0755
+  - src: ./build/linux/godoki.desktop
+    dst: /usr/share/applications/godoki.desktop
+    file_info:
+      mode: 0644
+  - src: ./logo.svg
+    dst: /usr/share/icons/hicolor/scalable/apps/godoki.svg
+    file_info:
+      mode: 0644
+  - src: ./build/appicon.png
+    dst: /usr/share/icons/hicolor/512x512/apps/godoki.png
+    file_info:
+      mode: 0644
+overrides:
+  deb:
+    depends:
+      - libgtk-3-0t64 | libgtk-3-0
+      - libwebkit2gtk-4.1-0
+  rpm:
+    depends:
+      - gtk3
+      - webkit2gtk4.1

@@ -64,7 +64,7 @@ Godoki hỗ trợ chuyển đổi trực tiếp giữa **8 theme** sáng/tối n
 
 ## Tải file thực thi
 
-- **Linux (amd64)**: `godoki-linux-amd64.tar.gz`
+- **Linux (amd64)**: `godoki-linux-amd64.deb`, `godoki-linux-amd64.rpm`, `godoki-linux-amd64.AppImage`
 - **Windows (amd64)**: `godoki-windows-amd64.exe`
 - **macOS (Universal — Apple Silicon & Intel)**: `godoki-macos-universal.zip`
 
