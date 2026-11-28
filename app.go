@@ -125,6 +125,9 @@ func (a *App) FinishGame(elapsedSec int) (game.FinishResult, error) {
 // GetStats trả về thống kê theo độ khó.
 func (a *App) GetStats() storage.Stats { return storage.LoadStats() }
 
+// ResetStats xoá toàn bộ dữ liệu thống kê.
+func (a *App) ResetStats() error { return storage.ResetStats() }
+
 // GetSettings trả về cài đặt người dùng.
 func (a *App) GetSettings() storage.Settings { return storage.LoadSettings() }
 

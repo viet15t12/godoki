@@ -81,3 +81,28 @@ func TestNormalizeTheme(t *testing.T) {
 		}
 	}
 }
+
+func TestResetStats(t *testing.T) {
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+
+	st := NewStats()
+	st.ByDiff["easy"] = DiffStats{Played: 5, Won: 4, BestTime: 120, BestScore: 1500}
+	if err := SaveStats(st); err != nil {
+		t.Fatalf("SaveStats lỗi: %v", err)
+	}
+	if got := LoadStats(); got.ByDiff["easy"].Played != 5 {
+		t.Fatalf("mong muốn Played=5, nhận %d", got.ByDiff["easy"].Played)
+	}
+
+	if err := ResetStats(); err != nil {
+		t.Fatalf("ResetStats lỗi: %v", err)
+	}
+	if got := LoadStats(); len(got.ByDiff) != 0 {
+		t.Fatalf("mong muốn thống kê rỗng sau ResetStats, nhận %+v", got.ByDiff)
+	}
+
+	// Gọi lại lần nữa khi file không tồn tại cũng không được lỗi.
+	if err := ResetStats(); err != nil {
+		t.Fatalf("ResetStats lần 2 không được lỗi: %v", err)
+	}
+}

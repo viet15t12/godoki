@@ -207,3 +207,8 @@ func SaveStats(st Stats) error {
 	st.Version = CurrentVersion
 	return WriteJSON("stats.json", st)
 }
+
+// ResetStats xoá toàn bộ dữ liệu thống kê đã lưu.
+func ResetStats() error {
+	return Remove("stats.json")
+}

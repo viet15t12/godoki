@@ -381,6 +381,28 @@ button:focus-visible {
   background: var(--accent);
 }
 
+.tool-btn.danger {
+  color: var(--error);
+  border-color: var(--error);
+  background: transparent;
+}
+
+.tool-btn.danger:hover:not(:disabled) {
+  background: var(--error-bg);
+  border-color: var(--error);
+}
+
+.tool-btn.danger-solid {
+  background: var(--error);
+  color: #ffffff;
+  border-color: transparent;
+}
+
+.tool-btn.danger-solid:hover:not(:disabled) {
+  filter: brightness(1.06);
+  background: var(--error);
+}
+
 /* Bàn phím số 1-9 dạng lưới 3x3 */
 #numpad {
   display: grid;
@@ -634,6 +656,55 @@ button:focus-visible {
 .setting-toggle:checked::after {
   transform: translateX(16px);
   background: var(--accent-text);
+}
+
+.setting-reset-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--grid-line);
+  border-radius: var(--radius-sm);
+  flex-wrap: wrap;
+}
+
+.setting-reset-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 180px;
+}
+
+.setting-reset-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.setting-reset-status {
+  font-size: 0.78rem;
+  color: var(--text-dim);
+}
+
+.setting-reset-status.is-success {
+  color: var(--success);
+  font-weight: 600;
+}
+
+.setting-reset-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.setting-reset-actions .tool-btn {
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 0.82rem;
 }
 
 /* Modal Chiến thắng & Thống kê */

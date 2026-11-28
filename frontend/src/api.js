@@ -13,6 +13,7 @@ const MOCK_PUZZLE =
 let mockCells = null;
 let mockUndo = [];
 let mockRedo = [];
+let mockStats = { version: 1, byDiff: {} };
 let mockSettings = {
   theme: 'dark',
   highlightAreas: true,
@@ -180,7 +181,13 @@ export const finishGame = (elapsedSec) =>
     () => ({ score: 0, elapsedSec, newBestTime: false, newBestScore: false }),
     elapsedSec
   );
-export const getStats = () => call('GetStats', () => ({ version: 1, byDiff: {} }));
+export const getStats = () =>
+  call('GetStats', () => ({ version: mockStats.version, byDiff: { ...mockStats.byDiff } }));
+export const resetStats = () =>
+  call('ResetStats', () => {
+    mockStats = { version: 1, byDiff: {} };
+    return null;
+  });
 export const getSettings = () => call('GetSettings', () => ({ ...mockSettings }));
 export const saveSettings = (settings) =>
   call('SaveSettings', () => {

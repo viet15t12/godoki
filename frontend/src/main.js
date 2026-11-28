@@ -8,6 +8,7 @@ import {
   hasSavedGame,
   finishGame,
   getStats,
+  resetStats,
   getSettings,
   saveSettings,
 } from './api.js';
@@ -378,6 +379,67 @@ function mountOverlay(root) {
     limitRow.append(limitText, limitInput);
     list.appendChild(limitRow);
 
+    const dataHeading = document.createElement('div');
+    dataHeading.className = 'modal-section-title';
+    dataHeading.textContent = 'Dữ liệu';
+
+    const resetRow = document.createElement('div');
+    resetRow.className = 'setting-reset-row';
+
+    const resetInfo = document.createElement('div');
+    resetInfo.className = 'setting-reset-info';
+    const resetLabel = document.createElement('span');
+    resetLabel.className = 'setting-reset-label';
+    resetLabel.textContent = 'Thống kê ván chơi';
+    const resetStatus = document.createElement('span');
+    resetStatus.className = 'setting-reset-status';
+    resetStatus.textContent = 'Xoá toàn bộ số ván, kỷ lục thời gian và điểm cao';
+    resetInfo.append(resetLabel, resetStatus);
+
+    const resetActions = document.createElement('div');
+    resetActions.className = 'setting-reset-actions';
+
+    const renderResetIdle = () => {
+      resetActions.textContent = '';
+      const resetBtn = document.createElement('button');
+      resetBtn.type = 'button';
+      resetBtn.className = 'tool-btn danger';
+      resetBtn.textContent = 'Đặt lại thống kê';
+      resetBtn.addEventListener('click', renderResetConfirm);
+      resetActions.appendChild(resetBtn);
+    };
+
+    const renderResetConfirm = () => {
+      resetActions.textContent = '';
+      const cancelBtn = document.createElement('button');
+      cancelBtn.type = 'button';
+      cancelBtn.className = 'tool-btn';
+      cancelBtn.textContent = 'Huỷ';
+      cancelBtn.addEventListener('click', renderResetIdle);
+
+      const confirmBtn = document.createElement('button');
+      confirmBtn.type = 'button';
+      confirmBtn.className = 'tool-btn danger-solid';
+      confirmBtn.textContent = 'Xác nhận xoá';
+      confirmBtn.addEventListener('click', async () => {
+        confirmBtn.disabled = true;
+        try {
+          await resetStats();
+          resetStatus.textContent = 'Đã đặt lại toàn bộ thống kê.';
+          resetStatus.classList.add('is-success');
+          renderResetIdle();
+        } catch {
+          resetStatus.textContent = 'Không thể đặt lại thống kê.';
+          renderResetIdle();
+        }
+      });
+
+      resetActions.append(cancelBtn, confirmBtn);
+    };
+
+    renderResetIdle();
+    resetRow.append(resetInfo, resetActions);
+
     const actions = document.createElement('div');
     actions.className = 'modal-actions';
     const closeBtn = document.createElement('button');
@@ -387,7 +449,7 @@ function mountOverlay(root) {
     closeBtn.addEventListener('click', () => state.set({ modal: null }));
     actions.appendChild(closeBtn);
 
-    modal.append(title, themeHeading, themeGrid, optHeading, list, actions);
+    modal.append(title, themeHeading, themeGrid, optHeading, list, dataHeading, resetRow, actions);
     return modal;
   }
 
