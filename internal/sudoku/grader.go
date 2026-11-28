@@ -35,8 +35,59 @@ func ParseDifficulty(s string) (Difficulty, error) {
 	return Easy, fmt.Errorf("độ khó không hợp lệ: %q", s)
 }
 
-// Grade trả về độ khó của đề.
+func difficultyForTechnique(tech string) Difficulty {
+	switch tech {
+	case "naked_single", "hidden_single":
+		return Easy
+	case "naked_pair", "pointing_pair":
+		return Medium
+	case "x_wing":
+		return Hard
+	default:
+		return Expert
+	}
+}
+
+// Grade trả về độ khó của đề dựa trên kỹ thuật khó nhất mà bộ giải kiểu người phải dùng.
 func Grade(puzzle Grid) (Difficulty, error) {
-	// TODO (giai đoạn 5)
-	return Easy, ErrNotImplemented
+	g := puzzle
+	cands := InitCandidates(g)
+	maxDiff := Easy
+
+	for {
+		solved := true
+		for i := 0; i < 81; i++ {
+			if g[i] == 0 {
+				solved = false
+				break
+			}
+		}
+		if solved {
+			return maxDiff, nil
+		}
+
+		step, ok := NextStepWithCandidates(g, cands)
+		if !ok {
+			return Expert, nil
+		}
+
+		if d := difficultyForTechnique(step.Technique); d > maxDiff {
+			maxDiff = d
+		}
+
+		if step.Cell >= 0 {
+			g[step.Cell] = uint8(step.Value)
+			cands[step.Cell] = 0
+			bit := uint16(1 << step.Value)
+			for _, p := range peersTable[step.Cell] {
+				cands[p] &^= bit
+			}
+		} else {
+			for idx, digits := range step.Eliminate {
+				for _, d := range digits {
+					cands[idx] &^= uint16(1 << d)
+				}
+			}
+		}
+	}
 }

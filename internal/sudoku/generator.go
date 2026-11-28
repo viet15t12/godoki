@@ -55,23 +55,17 @@ func targetCluesFor(d Difficulty) (int, error) {
 	case Easy:
 		return 40, nil
 	case Medium:
-		return 34, nil
+		return 32, nil
 	case Hard:
-		return 28, nil
+		return 26, nil
 	case Expert:
-		return 24, nil
+		return 22, nil
 	default:
 		return 0, fmt.Errorf("độ khó không hợp lệ: %d", d)
 	}
 }
 
-// Generate trả về (đề, đáp án) theo độ khó yêu cầu.
-func Generate(d Difficulty) (puzzle Grid, solution Grid, err error) {
-	target, err := targetCluesFor(d)
-	if err != nil {
-		return Grid{}, Grid{}, err
-	}
-
+func generateCandidate(target int) (puzzle Grid, solution Grid) {
 	solution = GenerateFull()
 	puzzle = solution
 	clues := 81
@@ -88,5 +82,38 @@ func Generate(d Difficulty) (puzzle Grid, solution Grid, err error) {
 		}
 		clues--
 	}
-	return puzzle, solution, nil
+	return puzzle, solution
+}
+
+// Generate trả về (đề, đáp án) khớp độ khó yêu cầu (thử tối đa maxAttempts lần).
+func Generate(d Difficulty) (puzzle Grid, solution Grid, err error) {
+	target, err := targetCluesFor(d)
+	if err != nil {
+		return Grid{}, Grid{}, err
+	}
+
+	const maxAttempts = 40
+	var bestPuzzle, bestSolution Grid
+	bestDist := 99
+
+	for attempt := 0; attempt < maxAttempts; attempt++ {
+		p, s := generateCandidate(target)
+		g, gErr := Grade(p)
+		if gErr != nil {
+			continue
+		}
+		if g == d {
+			return p, s, nil
+		}
+		dist := int(g) - int(d)
+		if dist < 0 {
+			dist = -dist
+		}
+		if dist < bestDist {
+			bestDist = dist
+			bestPuzzle = p
+			bestSolution = s
+		}
+	}
+	return bestPuzzle, bestSolution, nil
 }
