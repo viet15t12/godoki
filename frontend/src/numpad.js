@@ -10,6 +10,7 @@ import {
   hint,
   applyHint,
   autoComplete,
+  saveSettings,
 } from './api.js';
 import { createIcon } from './icons.js';
 
@@ -115,12 +116,22 @@ export function mountNumpad(numpadRoot, toolbarRoot) {
     onClick: handleRedo,
   });
 
-  // Nhóm 2: Hỗ trợ (Gợi ý, Hoàn thành)
+  // Nhóm 2: Hỗ trợ (Tia chớp, Gợi ý, Hoàn thành)
+  const lightningBtn = makeToolButton({
+    icon: 'bolt',
+    label: 'Tia chớp',
+    tooltip: 'Chế độ Tia chớp — Chọn số trước rồi chạm nhanh các ô (L)',
+    ariaLabel: 'Bật hoặc tắt chế độ Tia chớp (L)',
+    className: 'tool-btn stacked',
+    onClick: toggleLightningMode,
+  });
+
   const hintBtn = makeToolButton({
     icon: 'lightbulb',
     label: 'Gợi ý',
     tooltip: 'Gợi ý bước tiếp theo (H)',
     ariaLabel: 'Gợi ý bước tiếp theo',
+    className: 'tool-btn stacked',
     onClick: handleHint,
   });
 
@@ -129,6 +140,7 @@ export function mountNumpad(numpadRoot, toolbarRoot) {
     label: 'Hoàn thành',
     tooltip: 'Tự hoàn thành các ô còn lại',
     ariaLabel: 'Tự hoàn thành các ô còn lại',
+    className: 'tool-btn stacked',
     onClick: handleAutoComplete,
   });
 
@@ -152,7 +164,7 @@ export function mountNumpad(numpadRoot, toolbarRoot) {
 
   toolbarRoot.append(
     makeToolGroup('Chỉnh sửa', 'cols-5', [noteBtn, autoNotesBtn, eraseBtn, undoBtn, redoBtn]),
-    makeToolGroup('Hỗ trợ', 'cols-2', [hintBtn, autoBtn]),
+    makeToolGroup('Hỗ trợ', 'cols-3', [lightningBtn, hintBtn, autoBtn]),
     makeToolGroup('Ván chơi', 'cols-2', [newGameBtn, settingsBtn])
   );
 
@@ -222,6 +234,10 @@ export function mountNumpad(numpadRoot, toolbarRoot) {
         heldTriggered = false;
         return;
       }
+      if (state.settings?.lightningMode) {
+        state.set({ quickDigit: n });
+        return;
+      }
       if (state.quickDigit === n) {
         state.set({ quickDigit: 0 });
         return;
@@ -236,6 +252,32 @@ export function mountNumpad(numpadRoot, toolbarRoot) {
 
   function toggleMode() {
     state.set({ mode: state.mode === 'pen' ? 'note' : 'pen' });
+  }
+
+  function firstAvailableDigit(remaining) {
+    if (!remaining) return 0;
+    for (let d = 1; d <= 9; d++) {
+      if (remaining[d] > 0) return d;
+    }
+    return 0;
+  }
+
+  function toggleLightningMode() {
+    const enabled = !Boolean(state.settings?.lightningMode);
+    const nextSettings = { ...state.settings, lightningMode: enabled };
+    let nextQuick = 0;
+    if (enabled) {
+      const rem = state.view?.remaining;
+      const selVal =
+        state.selected >= 0 ? state.view?.cells?.[state.selected]?.value || 0 : 0;
+      if (selVal >= 1 && selVal <= 9 && rem && rem[selVal] > 0) {
+        nextQuick = selVal;
+      } else {
+        nextQuick = firstAvailableDigit(rem);
+      }
+    }
+    state.set({ settings: nextSettings, quickDigit: nextQuick });
+    saveSettings(nextSettings).catch(() => {});
   }
 
   async function handleAutoNotesTrigger() {
@@ -362,7 +404,9 @@ export function mountNumpad(numpadRoot, toolbarRoot) {
         if (state.view) state.set({ modal: null });
         return;
       }
-      if (state.quickDigit > 0) {
+      if (state.settings?.lightningMode) {
+        toggleLightningMode();
+      } else if (state.quickDigit > 0) {
         state.set({ quickDigit: 0 });
       }
       return;
@@ -406,6 +450,12 @@ export function mountNumpad(numpadRoot, toolbarRoot) {
       return;
     }
 
+    if ((e.key === 'l' || e.key === 'L') && !mod && !e.altKey) {
+      e.preventDefault();
+      toggleLightningMode();
+      return;
+    }
+
     if (
       (e.key === 'p' || e.key === 'P' || e.key === 'n' || e.key === 'N' || e.key === ' ') &&
       !mod &&
@@ -446,13 +496,22 @@ export function mountNumpad(numpadRoot, toolbarRoot) {
     const playing = s.view?.status === 'playing';
     const rem = s.view?.remaining;
     const noteActive = s.mode === 'note';
+    const lightningActive = Boolean(s.settings?.lightningMode);
+    const selCell = s.selected >= 0 ? s.view?.cells?.[s.selected] : null;
+    const selLocked = Boolean(selCell && (selCell.given || (selCell.value > 0 && !selCell.wrong)));
 
     noteBtn.classList.toggle('active', noteActive);
     noteBtn.setAttribute('aria-pressed', noteActive ? 'true' : 'false');
     noteBtn.title = noteActive ? 'Bút chì: ĐANG BẬT (P)' : 'Bút chì (P)';
 
+    lightningBtn.classList.toggle('active', lightningActive);
+    lightningBtn.setAttribute('aria-pressed', lightningActive ? 'true' : 'false');
+    lightningBtn.title = lightningActive
+      ? 'Chế độ Tia chớp: ĐANG BẬT (L)'
+      : 'Chế độ Tia chớp — Chọn số trước rồi chạm nhanh các ô (L)';
+
     autoNotesBtn.disabled = !playing;
-    eraseBtn.disabled = !playing || s.selected < 0;
+    eraseBtn.disabled = !playing || s.selected < 0 || selLocked;
     undoBtn.disabled = !playing || !s.view?.canUndo;
     redoBtn.disabled = !playing || !s.view?.canRedo;
     hintBtn.disabled = !playing;

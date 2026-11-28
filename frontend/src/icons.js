@@ -5,6 +5,7 @@ import eraserSvg from '../assets/icons/eraser.svg?raw';
 import undoSvg from '../assets/icons/undo.svg?raw';
 import redoSvg from '../assets/icons/redo.svg?raw';
 import lightbulbSvg from '../assets/icons/lightbulb.svg?raw';
+import boltSvg from '../assets/icons/bolt.svg?raw';
 import checkSvg from '../assets/icons/check.svg?raw';
 import plusSvg from '../assets/icons/plus.svg?raw';
 import settingsSvg from '../assets/icons/settings.svg?raw';
@@ -23,6 +24,7 @@ const ICONS = {
   undo: undoSvg,
   redo: redoSvg,
   lightbulb: lightbulbSvg,
+  bolt: boltSvg,
   check: checkSvg,
   plus: plusSvg,
   settings: settingsSvg,

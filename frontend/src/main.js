@@ -339,7 +339,6 @@ function mountOverlay(root) {
       { key: 'highlightSame', label: 'Highlight số giống nhau' },
       { key: 'showRemaining', label: 'Hiện số lượng còn lại' },
       { key: 'animations', label: 'Hoạt ảnh' },
-      { key: 'lightningMode', label: 'Chế độ Tia chớp' },
     ];
 
     for (const item of SETTING_ITEMS) {
