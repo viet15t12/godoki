@@ -17,6 +17,9 @@ export const THEMES = [
   { id: 'mint', label: 'Xanh lục nhạt' },
   { id: 'purple-dark', label: 'Đen tím' },
   { id: 'lavender', label: 'Tím nhạt' },
+  { id: 'red', label: 'Đỏ' },
+  { id: 'pink', label: 'Hồng' },
+  { id: 'winter', label: 'Winter Noel', icon: 'snowflake' },
 ];
 
 export const state = {

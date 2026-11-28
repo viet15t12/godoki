@@ -605,10 +605,21 @@ button:focus-visible {
 }
 
 .theme-card-name {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
   font-size: 0.78rem;
   font-weight: 600;
   color: var(--text);
   text-align: center;
+}
+
+.theme-card-icon {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  color: var(--text-user);
 }
 
 .settings-list {
@@ -807,6 +818,113 @@ button:focus-visible {
   width: 8px;
   height: 12px;
   border-radius: 2px;
+}
+
+/* =========================================================================
+   Hiệu ứng riêng cho theme Winter Noel (nền đêm tuyết, bông tuyết rơi)
+   ========================================================================= */
+[data-theme='winter'] body {
+  background:
+    radial-gradient(circle at 18% 12%, rgba(125, 211, 252, 0.14), transparent 45%),
+    radial-gradient(circle at 82% 88%, rgba(220, 38, 38, 0.12), transparent 48%),
+    linear-gradient(180deg, #091526 0%, #0e2038 55%, #0a182b 100%);
+}
+
+[data-theme='winter'] #board {
+  box-shadow:
+    0 14px 38px rgba(4, 12, 24, 0.55),
+    0 0 0 1px rgba(186, 230, 253, 0.22),
+    0 0 26px rgba(125, 211, 252, 0.12);
+}
+
+.winter-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: rgba(125, 211, 252, 0.14);
+  border: 1px solid rgba(186, 230, 253, 0.3);
+  color: #bae6fd;
+  animation: winterSpin 14s linear infinite;
+}
+
+#winter-snow-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 25;
+}
+
+.snowflake {
+  position: fixed;
+  top: -28px;
+  color: #e0f2fe;
+  opacity: var(--flake-opacity, 0.65);
+  will-change: transform;
+  animation:
+    snowFall var(--fall-dur, 11s) linear var(--delay, 0s) infinite,
+    snowSway var(--sway-dur, 4s) ease-in-out var(--delay, 0s) infinite alternate;
+}
+
+.snowflake-dot {
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffff 20%, rgba(186, 230, 253, 0.5) 75%, transparent 100%);
+  box-shadow: 0 0 6px rgba(186, 230, 253, 0.6);
+}
+
+.snowflake-spin {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: winterSpin var(--spin-dur, 9s) linear infinite;
+}
+
+.snowflake-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 0 4px rgba(186, 230, 253, 0.55));
+}
+
+@keyframes snowFall {
+  0% {
+    transform: translate3d(0, -10vh, 0);
+  }
+  100% {
+    transform: translate3d(var(--drift, 24px), 112vh, 0);
+  }
+}
+
+@keyframes snowSway {
+  0% {
+    margin-left: 0;
+  }
+  100% {
+    margin-left: var(--drift, 20px);
+  }
+}
+
+@keyframes winterSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .winter-badge,
+  .snowflake,
+  .snowflake-spin {
+    animation: none;
+  }
+  #winter-snow-layer {
+    display: none;
+  }
 }
 
 /* =========================================================================

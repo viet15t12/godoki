@@ -15,6 +15,7 @@ import {
 import { mountBoard } from './board.js';
 import { mountNumpad } from './numpad.js';
 import { createIcon, createThemePreviewSvg } from './icons.js';
+import { syncThemeEffects } from './effects.js';
 
 const DIFFICULTIES = [
   { id: 'easy', label: 'Dễ' },
@@ -50,6 +51,12 @@ function mountTopbar(root) {
   const diffEl = document.createElement('span');
   diffEl.className = 'badge';
 
+  const winterBadge = document.createElement('span');
+  winterBadge.className = 'winter-badge hidden';
+  winterBadge.title = 'Winter Noel';
+  winterBadge.setAttribute('aria-hidden', 'true');
+  winterBadge.appendChild(createIcon('snowflake', 'icon icon-sm'));
+
   const mistakeEl = document.createElement('span');
   mistakeEl.className = 'stat-pill';
   mistakeEl.appendChild(createIcon('mistake', 'icon icon-sm'));
@@ -62,7 +69,7 @@ function mountTopbar(root) {
   const scoreText = document.createElement('span');
   scoreEl.appendChild(scoreText);
 
-  left.append(diffEl, mistakeEl, scoreEl);
+  left.append(diffEl, winterBadge, mistakeEl, scoreEl);
 
   const right = document.createElement('div');
   right.className = 'topbar-group';
@@ -89,6 +96,7 @@ function mountTopbar(root) {
   root.append(left, right);
 
   state.subscribe((s) => {
+    winterBadge.classList.toggle('hidden', s.settings?.theme !== 'winter');
     const v = s.view;
     if (!v) return;
     diffEl.textContent = diffLabel(v.difficulty);
@@ -307,7 +315,12 @@ function mountOverlay(root) {
 
       const name = document.createElement('span');
       name.className = 'theme-card-name';
-      name.textContent = t.label;
+      if (t.icon) {
+        name.appendChild(createIcon(t.icon, 'theme-card-icon'));
+      }
+      const nameText = document.createElement('span');
+      nameText.textContent = t.label;
+      name.appendChild(nameText);
       card.appendChild(name);
 
       card.addEventListener('click', () => {
@@ -664,12 +677,17 @@ async function start() {
   mountNumpad(document.getElementById('numpad'), document.getElementById('toolbar'));
   const overlay = mountOverlay(document.getElementById('overlay'));
 
+  state.subscribe(() => {
+    syncThemeEffects();
+  });
+
   try {
     const loadedSettings = await getSettings();
     document.documentElement.dataset.theme = loadedSettings.theme || 'dark';
     state.set({ settings: { ...state.settings, ...loadedSettings } });
   } catch {
     document.documentElement.dataset.theme = state.settings.theme;
+    syncThemeEffects();
   }
 
   try {

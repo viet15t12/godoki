@@ -244,3 +244,90 @@
   --shadow: 0 12px 32px rgba(68, 36, 118, 0.13);
   --quick-glow: 0 0 0 2px var(--accent);
 }
+
+/* 9. Đỏ — Đỏ ruby trầm ấm, nổi bật */
+[data-theme='red'] {
+  --bg: #1a0b0e;
+  --surface: #261116;
+  --surface-alt: #31171d;
+  --surface-2: #361920;
+  --surface-hover: #452029;
+  --grid-line: #4d242e;
+  --grid-line-strong: #994657;
+  --text: #fcecee;
+  --text-dim: #c99aa3;
+  --text-user: #ff9eaa;
+  --text-note: #d4a3ac;
+  --accent: #e11d48;
+  --accent-text: #ffffff;
+  --highlight: rgba(225, 29, 72, 0.14);
+  --same-number: rgba(244, 63, 94, 0.30);
+  --hl-selected: rgba(225, 29, 72, 0.46);
+  --hl-note-bg: rgba(225, 29, 72, 0.36);
+  --hl-note-text: #ffffff;
+  --error: #ffcf56;
+  --error-bg: rgba(255, 207, 86, 0.18);
+  --success: #4ade80;
+  --success-bg: rgba(74, 222, 128, 0.15);
+  --overlay-bg: rgba(16, 6, 8, 0.76);
+  --shadow: 0 14px 36px rgba(0, 0, 0, 0.50);
+  --quick-glow: 0 0 0 2px var(--accent);
+}
+
+/* 10. Hồng — Hồng phấn ngọt ngào, dịu mắt */
+[data-theme='pink'] {
+  --bg: #fff0f6;
+  --surface: #ffffff;
+  --surface-alt: #ffe2ee;
+  --surface-2: #ffe8f2;
+  --surface-hover: #ffd6e7;
+  --grid-line: #f5bfd6;
+  --grid-line-strong: #be5a85;
+  --text: #3d1226;
+  --text-dim: #7d4560;
+  --text-user: #be185d;
+  --text-note: #753e59;
+  --accent: #ec4899;
+  --accent-text: #ffffff;
+  --highlight: rgba(236, 72, 153, 0.10);
+  --same-number: rgba(236, 72, 153, 0.22);
+  --hl-selected: rgba(236, 72, 153, 0.34);
+  --hl-note-bg: rgba(236, 72, 153, 0.25);
+  --hl-note-text: #3d1226;
+  --error: #c81e1e;
+  --error-bg: rgba(200, 30, 30, 0.13);
+  --success: #15803d;
+  --success-bg: rgba(21, 128, 61, 0.12);
+  --overlay-bg: rgba(61, 18, 38, 0.44);
+  --shadow: 0 12px 32px rgba(157, 23, 77, 0.13);
+  --quick-glow: 0 0 0 2px var(--accent);
+}
+
+/* 11. Winter Noel — Đêm đông tuyết rơi, không khí Giáng sinh */
+[data-theme='winter'] {
+  --bg: #0b192c;
+  --surface: #122640;
+  --surface-alt: #183254;
+  --surface-2: #1b385e;
+  --surface-hover: #234673;
+  --grid-line: #294c78;
+  --grid-line-strong: #6fa3d6;
+  --text: #f0f7ff;
+  --text-dim: #9ec0e0;
+  --text-user: #7dd3fc;
+  --text-note: #a9cbe8;
+  --accent: #dc2626;
+  --accent-text: #ffffff;
+  --highlight: rgba(125, 211, 252, 0.12);
+  --same-number: rgba(125, 211, 252, 0.28);
+  --hl-selected: rgba(220, 38, 38, 0.38);
+  --hl-note-bg: rgba(125, 211, 252, 0.32);
+  --hl-note-text: #ffffff;
+  --error: #ff7b89;
+  --error-bg: rgba(255, 123, 137, 0.18);
+  --success: #22c55e;
+  --success-bg: rgba(34, 197, 94, 0.16);
+  --overlay-bg: rgba(6, 15, 28, 0.74);
+  --shadow: 0 14px 38px rgba(4, 12, 24, 0.52);
+  --quick-glow: 0 0 0 2px #7dd3fc;
+}

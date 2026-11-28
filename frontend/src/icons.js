@@ -16,6 +16,7 @@ import trophySvg from '../assets/icons/trophy.svg?raw';
 import starSvg from '../assets/icons/star.svg?raw';
 import trophyHeroSvg from '../assets/icons/trophy-hero.svg?raw';
 import emptyStatsSvg from '../assets/icons/empty-stats.svg?raw';
+import snowflakeSvg from '../assets/icons/snowflake.svg?raw';
 
 const ICONS = {
   pencil: pencilSvg,
@@ -35,6 +36,7 @@ const ICONS = {
   star: starSvg,
   'trophy-hero': trophyHeroSvg,
   'empty-stats': emptyStatsSvg,
+  snowflake: snowflakeSvg,
 };
 
 const parser = new DOMParser();
@@ -204,6 +206,29 @@ export function createThemePreviewSvg(themeId) {
       'stroke-width': 0.8,
     })
   );
+
+  // Trang trí bông tuyết nhỏ cho theme Winter Noel
+  if (themeId === 'winter') {
+    const drawMiniFlake = (cx, cy, r) => {
+      const g = svgEl('g', {
+        stroke: '#e0f2fe',
+        'stroke-width': 0.9,
+        'stroke-linecap': 'round',
+        opacity: 0.9,
+      });
+      const dx = r * 0.866;
+      const dy = r * 0.5;
+      g.appendChild(svgEl('line', { x1: cx, y1: cy - r, x2: cx, y2: cy + r }));
+      g.appendChild(svgEl('line', { x1: cx - dx, y1: cy - dy, x2: cx + dx, y2: cy + dy }));
+      g.appendChild(svgEl('line', { x1: cx + dx, y1: cy - dy, x2: cx - dx, y2: cy + dy }));
+      svg.appendChild(g);
+    };
+    drawMiniFlake(56.5, 37.5, 3.8);
+    drawMiniFlake(10, 4.5, 2.2);
+    svg.appendChild(svgEl('circle', { cx: 34, cy: 4.5, r: 1.1, fill: '#ffffff', opacity: 0.85 }));
+    svg.appendChild(svgEl('circle', { cx: 64, cy: 4.8, r: 1.3, fill: '#bae6fd', opacity: 0.9 }));
+    svg.appendChild(svgEl('circle', { cx: 44, cy: 49, r: 1.2, fill: '#ffffff', opacity: 0.75 }));
+  }
 
   return svg;
 }
