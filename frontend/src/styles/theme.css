@@ -1,0 +1,53 @@
+/* theme.css — TOÀN BỘ màu, cỡ chữ, bo góc, đổ bóng nằm ở đây dưới dạng biến CSS.
+   Muốn đổi diện mạo app: chỉ sửa file này. Các file khác chỉ dùng var(--...).
+   Chế độ sáng/tối đổi bằng thuộc tính data-theme trên <html>. */
+:root,
+:root[data-theme='dark'] {
+  --bg: #12141a;
+  --surface: #1b1e27;
+  --surface-2: #232734;
+  --surface-hover: #2b3040;
+  --text: #e8eaf0;
+  --text-dim: #8b91a3;
+  --accent: #6c8cff;
+  --accent-text: #ffffff;
+  --given: #e8eaf0;       /* số đề cho sẵn */
+  --user: #7fb2ff;        /* số người chơi điền */
+  --wrong: #ff6b6b;
+  --wrong-bg: rgba(255, 107, 107, 0.14);
+  --hl-area: rgba(108, 140, 255, 0.10);   /* hàng/cột/khối */
+  --hl-same: rgba(108, 140, 255, 0.28);   /* cùng số */
+  --hl-selected: rgba(108, 140, 255, 0.45);
+  --grid-thin: #323748;
+  --grid-thick: #5a6180;
+  --overlay-bg: rgba(10, 12, 18, 0.72);
+  --shadow: 0 14px 36px rgba(0, 0, 0, 0.4);
+  --radius: 14px;
+  --radius-sm: 10px;
+  --dur-fast: 100ms;
+  --dur-base: 180ms;
+  --font-ui: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --font-num: 'Inter', system-ui, sans-serif;
+}
+
+:root[data-theme='light'] {
+  --bg: #f4f5f9;
+  --surface: #ffffff;
+  --surface-2: #eceef5;
+  --surface-hover: #e1e4ef;
+  --text: #1b1e27;
+  --text-dim: #6b7183;
+  --accent: #3f5bd6;
+  --accent-text: #ffffff;
+  --given: #1b1e27;
+  --user: #2f5bd0;
+  --wrong: #d64545;
+  --wrong-bg: rgba(214, 69, 69, 0.12);
+  --hl-area: rgba(63, 91, 214, 0.08);
+  --hl-same: rgba(63, 91, 214, 0.22);
+  --hl-selected: rgba(63, 91, 214, 0.38);
+  --grid-thin: #d5d8e4;
+  --grid-thick: #8890ab;
+  --overlay-bg: rgba(27, 30, 39, 0.45);
+  --shadow: 0 14px 36px rgba(27, 30, 39, 0.14);
+}
