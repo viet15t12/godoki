@@ -20,6 +20,7 @@ type Settings struct {
 	Animations     bool   `json:"animations"`
 	MaxMistakes    int    `json:"maxMistakes"`
 	LightningMode  bool   `json:"lightningMode"`
+	AutoClearNotes bool   `json:"autoClearNotes"`
 }
 
 // DefaultSettings trả về cấu hình mặc định theo FEATURES.md.
@@ -32,6 +33,19 @@ func DefaultSettings() Settings {
 		Animations:     true,
 		MaxMistakes:    3,
 		LightningMode:  false,
+		AutoClearNotes: true,
+	}
+}
+
+// NormalizeTheme chuẩn hoá tên theme hợp lệ.
+func NormalizeTheme(theme string) string {
+	switch theme {
+	case "dark", "mono", "cream", "sky", "navy", "mint", "purple-dark", "lavender":
+		return theme
+	case "light":
+		return "sky"
+	default:
+		return "dark"
 	}
 }
 
@@ -169,14 +183,13 @@ func Exists(name string) bool {
 func LoadSettings() Settings {
 	s := DefaultSettings()
 	_ = ReadJSON("settings.json", &s)
-	if s.Theme != "light" && s.Theme != "dark" {
-		s.Theme = "dark"
-	}
+	s.Theme = NormalizeTheme(s.Theme)
 	return s
 }
 
 // SaveSettings lưu cài đặt xuống đĩa.
 func SaveSettings(s Settings) error {
+	s.Theme = NormalizeTheme(s.Theme)
 	return WriteJSON("settings.json", s)
 }
 

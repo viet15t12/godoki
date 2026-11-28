@@ -33,6 +33,7 @@ func (a *App) NewGame(difficulty string) (game.View, error) {
 	if err != nil {
 		return game.View{}, err
 	}
+	g.SetAutoClearNotes(settings.AutoClearNotes)
 	_ = game.DeleteSave()
 	a.game = g
 	return g.View(), nil
@@ -49,6 +50,14 @@ func (a *App) PlaceNumber(idx int, n int) (game.View, error) {
 // ToggleNote bật/tắt ghi chú n (1-9) trong ô idx.
 func (a *App) ToggleNote(idx int, n int) (game.View, error) {
 	if err := a.game.ToggleNote(idx, n); err != nil {
+		return a.game.View(), err
+	}
+	return a.game.View(), nil
+}
+
+// AutoNotes tự động điền ghi chú nháp cho mọi ô trống.
+func (a *App) AutoNotes(overwrite bool) (game.View, error) {
+	if err := a.game.AutoNotes(overwrite); err != nil {
 		return a.game.View(), err
 	}
 	return a.game.View(), nil
@@ -97,6 +106,7 @@ func (a *App) LoadGame() (game.View, error) {
 	if err != nil {
 		return game.View{}, err
 	}
+	g.SetAutoClearNotes(storage.LoadSettings().AutoClearNotes)
 	a.game = g
 	return g.View(), nil
 }
@@ -119,4 +129,9 @@ func (a *App) GetStats() storage.Stats { return storage.LoadStats() }
 func (a *App) GetSettings() storage.Settings { return storage.LoadSettings() }
 
 // SaveSettings lưu cài đặt người dùng.
-func (a *App) SaveSettings(s storage.Settings) error { return storage.SaveSettings(s) }
+func (a *App) SaveSettings(s storage.Settings) error {
+	if a.game != nil {
+		a.game.SetAutoClearNotes(s.AutoClearNotes)
+	}
+	return storage.SaveSettings(s)
+}

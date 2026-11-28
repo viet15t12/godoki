@@ -1,16 +1,17 @@
-// numpad.js — bàn phím số 1-9, bút nháp, bút nhanh, undo/redo và phím tắt đầy đủ.
+// numpad.js — bàn phím số 1-9, thanh công cụ 3 nhóm dùng biểu tượng SVG, bút chì & bút chì nhanh, phím tắt.
 import { state } from './state.js';
 import {
   placeNumber,
   toggleNote,
+  autoNotes,
   erase,
   undo,
   redo,
   hint,
   applyHint,
   autoComplete,
-  saveSettings,
 } from './api.js';
+import { createIcon } from './icons.js';
 
 const TECH_LABELS = {
   naked_single: 'Ô chỉ còn 1 ứng viên (Naked Single)',
@@ -31,80 +32,131 @@ function nextQuickDigit(remaining, current) {
   return 0;
 }
 
+function makeToolButton({ icon, label, tooltip, ariaLabel, className = 'tool-btn', onClick }) {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = className;
+  btn.title = tooltip || label;
+  btn.setAttribute('aria-label', ariaLabel || tooltip || label);
+
+  btn.appendChild(createIcon(icon, 'icon'));
+  const span = document.createElement('span');
+  span.className = 'tool-label';
+  span.textContent = label;
+  btn.appendChild(span);
+
+  if (onClick) btn.addEventListener('click', onClick);
+  return btn;
+}
+
+function makeToolGroup(title, colsClass, buttons) {
+  const group = document.createElement('div');
+  group.className = 'tool-group';
+
+  const heading = document.createElement('div');
+  heading.className = 'tool-group-title';
+  heading.textContent = title;
+
+  const grid = document.createElement('div');
+  grid.className = `tool-group-grid ${colsClass}`;
+  grid.append(...buttons);
+
+  group.append(heading, grid);
+  return group;
+}
+
 export function mountNumpad(numpadRoot, toolbarRoot) {
   numpadRoot.textContent = '';
   toolbarRoot.textContent = '';
 
-  const noteBtn = document.createElement('button');
-  noteBtn.type = 'button';
-  noteBtn.className = 'tool-btn';
-  noteBtn.textContent = 'Ghi chú';
-  noteBtn.setAttribute('aria-label', 'Bật hoặc tắt chế độ ghi chú');
-  noteBtn.addEventListener('click', toggleMode);
-
-  const eraseBtn = document.createElement('button');
-  eraseBtn.type = 'button';
-  eraseBtn.className = 'tool-btn';
-  eraseBtn.textContent = 'Xoá';
-  eraseBtn.setAttribute('aria-label', 'Xoá ô đang chọn');
-  eraseBtn.addEventListener('click', handleErase);
-
-  const undoBtn = document.createElement('button');
-  undoBtn.type = 'button';
-  undoBtn.className = 'tool-btn';
-  undoBtn.textContent = 'Hoàn tác';
-  undoBtn.setAttribute('aria-label', 'Hoàn tác thao tác vừa rồi');
-  undoBtn.addEventListener('click', handleUndo);
-
-  const redoBtn = document.createElement('button');
-  redoBtn.type = 'button';
-  redoBtn.className = 'tool-btn';
-  redoBtn.textContent = 'Làm lại';
-  redoBtn.setAttribute('aria-label', 'Làm lại thao tác');
-  redoBtn.addEventListener('click', handleRedo);
-
-  const hintBtn = document.createElement('button');
-  hintBtn.type = 'button';
-  hintBtn.className = 'tool-btn';
-  hintBtn.textContent = 'Gợi ý';
-  hintBtn.setAttribute('aria-label', 'Gợi ý bước tiếp theo');
-  hintBtn.addEventListener('click', handleHint);
-
-  const autoBtn = document.createElement('button');
-  autoBtn.type = 'button';
-  autoBtn.className = 'tool-btn';
-  autoBtn.textContent = 'Hoàn thành';
-  autoBtn.setAttribute('aria-label', 'Tự hoàn thành các ô còn lại');
-  autoBtn.addEventListener('click', handleAutoComplete);
-
-  const newGameBtn = document.createElement('button');
-  newGameBtn.type = 'button';
-  newGameBtn.className = 'tool-btn primary';
-  newGameBtn.textContent = 'Ván mới';
-  newGameBtn.setAttribute('aria-label', 'Chọn ván mới');
-  newGameBtn.addEventListener('click', () => {
-    state.set({ modal: 'new-game' });
+  // Nhóm 1: Chỉnh sửa (Bút chì, Bút chì nhanh, Xoá, Hoàn tác, Làm lại)
+  const noteBtn = makeToolButton({
+    icon: 'pencil',
+    label: 'Bút chì',
+    tooltip: 'Bút chì (P)',
+    ariaLabel: 'Bật hoặc tắt chế độ bút chì (P)',
+    className: 'tool-btn stacked',
+    onClick: toggleMode,
   });
 
-  let settingsOpen = false;
-  const settingsBtn = document.createElement('button');
-  settingsBtn.type = 'button';
-  settingsBtn.className = 'tool-btn';
-  settingsBtn.textContent = 'Cài đặt';
-  settingsBtn.setAttribute('aria-label', 'Mở hoặc đóng bảng cài đặt');
-  settingsBtn.setAttribute('aria-expanded', 'false');
+  const autoNotesBtn = makeToolButton({
+    icon: 'pencil-sparkle',
+    label: 'Nháp nhanh',
+    tooltip: 'Bút chì nhanh — Tự điền ghi chú nháp cho mọi ô trống',
+    ariaLabel: 'Tự động điền ghi chú nháp cho tất cả các ô trống',
+    className: 'tool-btn stacked',
+    onClick: handleAutoNotesTrigger,
+  });
+
+  const eraseBtn = makeToolButton({
+    icon: 'eraser',
+    label: 'Xoá',
+    tooltip: 'Xoá ô đang chọn (Backspace)',
+    ariaLabel: 'Xoá ô đang chọn',
+    className: 'tool-btn stacked',
+    onClick: handleErase,
+  });
+
+  const undoBtn = makeToolButton({
+    icon: 'undo',
+    label: 'Hoàn tác',
+    tooltip: 'Hoàn tác (Ctrl+Z)',
+    ariaLabel: 'Hoàn tác thao tác vừa rồi',
+    className: 'tool-btn stacked',
+    onClick: handleUndo,
+  });
+
+  const redoBtn = makeToolButton({
+    icon: 'redo',
+    label: 'Làm lại',
+    tooltip: 'Làm lại (Ctrl+Y)',
+    ariaLabel: 'Làm lại thao tác',
+    className: 'tool-btn stacked',
+    onClick: handleRedo,
+  });
+
+  // Nhóm 2: Hỗ trợ (Gợi ý, Hoàn thành)
+  const hintBtn = makeToolButton({
+    icon: 'lightbulb',
+    label: 'Gợi ý',
+    tooltip: 'Gợi ý bước tiếp theo (H)',
+    ariaLabel: 'Gợi ý bước tiếp theo',
+    onClick: handleHint,
+  });
+
+  const autoBtn = makeToolButton({
+    icon: 'check',
+    label: 'Hoàn thành',
+    tooltip: 'Tự hoàn thành các ô còn lại',
+    ariaLabel: 'Tự hoàn thành các ô còn lại',
+    onClick: handleAutoComplete,
+  });
+
+  // Nhóm 3: Ván chơi (Ván mới, Cài đặt)
+  const newGameBtn = makeToolButton({
+    icon: 'plus',
+    label: 'Ván mới',
+    tooltip: 'Bắt đầu ván mới',
+    ariaLabel: 'Chọn ván mới',
+    className: 'tool-btn primary',
+    onClick: () => state.set({ modal: 'new-game' }),
+  });
+
+  const settingsBtn = makeToolButton({
+    icon: 'settings',
+    label: 'Cài đặt',
+    tooltip: 'Cài đặt và giao diện',
+    ariaLabel: 'Mở bảng cài đặt và chọn giao diện',
+    onClick: () => state.set({ modal: 'settings' }),
+  });
 
   toolbarRoot.append(
-    noteBtn,
-    eraseBtn,
-    undoBtn,
-    redoBtn,
-    hintBtn,
-    autoBtn,
-    newGameBtn,
-    settingsBtn
+    makeToolGroup('Chỉnh sửa', 'cols-5', [noteBtn, autoNotesBtn, eraseBtn, undoBtn, redoBtn]),
+    makeToolGroup('Hỗ trợ', 'cols-2', [hintBtn, autoBtn]),
+    makeToolGroup('Ván chơi', 'cols-2', [newGameBtn, settingsBtn])
   );
 
+  // Banner gợi ý
   const hintBanner = document.createElement('div');
   hintBanner.className = 'hint-banner hidden';
   const hintText = document.createElement('p');
@@ -117,93 +169,7 @@ export function mountNumpad(numpadRoot, toolbarRoot) {
   hintBanner.append(hintText, hintFillBtn);
   toolbarRoot.after(hintBanner);
 
-  const settingsPanel = document.createElement('div');
-  settingsPanel.className = 'settings-panel hidden';
-  settingsPanel.setAttribute('role', 'region');
-  settingsPanel.setAttribute('aria-label', 'Cài đặt hỗ trợ trực quan');
-
-  const SETTING_ITEMS = [
-    { key: 'highlightAreas', label: 'Highlight vùng' },
-    { key: 'highlightSame', label: 'Highlight số giống nhau' },
-    { key: 'showRemaining', label: 'Hiện số còn lại' },
-    { key: 'animations', label: 'Hoạt ảnh' },
-    { key: 'lightningMode', label: 'Chế độ Tia chớp' },
-  ];
-  const settingInputs = {};
-
-  for (const item of SETTING_ITEMS) {
-    const row = document.createElement('label');
-    row.className = 'setting-row';
-
-    const text = document.createElement('span');
-    text.textContent = item.label;
-
-    const input = document.createElement('input');
-    input.type = 'checkbox';
-    input.className = 'setting-toggle';
-    input.checked = Boolean(state.settings?.[item.key]);
-    input.addEventListener('change', () => {
-      const next = {
-        ...state.settings,
-        [item.key]: input.checked,
-      };
-      state.set({ settings: next });
-      saveSettings(next).catch(() => {});
-    });
-
-    row.append(text, input);
-    settingsPanel.appendChild(row);
-    settingInputs[item.key] = input;
-  }
-
-  const limitRow = document.createElement('label');
-  limitRow.className = 'setting-row';
-  const limitText = document.createElement('span');
-  limitText.textContent = 'Giới hạn 3 lỗi';
-  const limitInput = document.createElement('input');
-  limitInput.type = 'checkbox';
-  limitInput.className = 'setting-toggle';
-  limitInput.checked = (state.settings?.maxMistakes ?? 3) > 0;
-  limitInput.addEventListener('change', () => {
-    const next = {
-      ...state.settings,
-      maxMistakes: limitInput.checked ? 3 : 0,
-    };
-    state.set({ settings: next });
-    saveSettings(next).catch(() => {});
-  });
-  limitRow.append(limitText, limitInput);
-  settingsPanel.appendChild(limitRow);
-
-  const themeRow = document.createElement('label');
-  themeRow.className = 'setting-row';
-  const themeText = document.createElement('span');
-  themeText.textContent = 'Giao diện sáng';
-  const themeInput = document.createElement('input');
-  themeInput.type = 'checkbox';
-  themeInput.className = 'setting-toggle';
-  themeInput.checked = state.settings?.theme === 'light';
-  themeInput.addEventListener('change', () => {
-    const theme = themeInput.checked ? 'light' : 'dark';
-    document.documentElement.dataset.theme = theme;
-    const next = { ...state.settings, theme };
-    state.set({ settings: next });
-    saveSettings(next).catch(() => {});
-  });
-  themeRow.append(themeText, themeInput);
-  settingsPanel.appendChild(themeRow);
-
-  toolbarRoot.after(settingsPanel);
-
-  function setSettingsOpen(open) {
-    settingsOpen = open;
-    settingsPanel.classList.toggle('hidden', !open);
-    settingsBtn.classList.toggle('active', open);
-    settingsBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-  }
-
-  settingsBtn.addEventListener('click', () => setSettingsOpen(!settingsOpen));
-
+  // Bàn phím số 1-9 dạng lưới 3x3
   const numBtns = [];
   const remEls = [];
   for (let n = 1; n <= 9; n++) {
@@ -272,6 +238,22 @@ export function mountNumpad(numpadRoot, toolbarRoot) {
     state.set({ mode: state.mode === 'pen' ? 'note' : 'pen' });
   }
 
+  async function handleAutoNotesTrigger() {
+    if (state.view?.status !== 'playing') return;
+    const hasExistingNotes = state.view.cells?.some((c) => c.value === 0 && c.notes > 0);
+    if (hasExistingNotes) {
+      state.set({ modal: 'auto-notes-confirm' });
+      return;
+    }
+    try {
+      const elapsed = state.view.elapsedSec || 0;
+      const view = await autoNotes(true);
+      state.set({ view: { ...view, elapsedSec: elapsed }, hint: null });
+    } catch {
+      // Bỏ qua lỗi.
+    }
+  }
+
   async function handleDigit(n, asNote) {
     if (state.selected < 0 || state.view?.status !== 'playing') return;
     try {
@@ -333,7 +315,12 @@ export function mountNumpad(numpadRoot, toolbarRoot) {
   }
 
   async function handleApplyHint() {
-    if (state.view?.status !== 'playing' || !state.hint || state.hint.cell < 0 || !state.hint.value) {
+    if (
+      state.view?.status !== 'playing' ||
+      !state.hint ||
+      state.hint.cell < 0 ||
+      !state.hint.value
+    ) {
       return;
     }
     try {
@@ -373,10 +360,6 @@ export function mountNumpad(numpadRoot, toolbarRoot) {
     if (e.key === 'Escape') {
       if (state.modal) {
         if (state.view) state.set({ modal: null });
-        return;
-      }
-      if (settingsOpen) {
-        setSettingsOpen(false);
         return;
       }
       if (state.quickDigit > 0) {
@@ -423,7 +406,11 @@ export function mountNumpad(numpadRoot, toolbarRoot) {
       return;
     }
 
-    if ((e.key === 'n' || e.key === 'N' || e.key === ' ') && !mod && !e.altKey) {
+    if (
+      (e.key === 'p' || e.key === 'P' || e.key === 'n' || e.key === 'N' || e.key === ' ') &&
+      !mod &&
+      !e.altKey
+    ) {
       e.preventDefault();
       toggleMode();
       return;
@@ -461,14 +448,16 @@ export function mountNumpad(numpadRoot, toolbarRoot) {
     const noteActive = s.mode === 'note';
 
     noteBtn.classList.toggle('active', noteActive);
-    noteBtn.textContent = noteActive ? 'Ghi chú: BẬT' : 'Ghi chú';
     noteBtn.setAttribute('aria-pressed', noteActive ? 'true' : 'false');
+    noteBtn.title = noteActive ? 'Bút chì: ĐANG BẬT (P)' : 'Bút chì (P)';
 
+    autoNotesBtn.disabled = !playing;
     eraseBtn.disabled = !playing || s.selected < 0;
     undoBtn.disabled = !playing || !s.view?.canUndo;
     redoBtn.disabled = !playing || !s.view?.canRedo;
     hintBtn.disabled = !playing;
     autoBtn.disabled = !playing || !s.view?.canAutoComplete;
+    settingsBtn.classList.toggle('active', s.modal === 'settings');
 
     if (s.hint && playing) {
       hintBanner.classList.remove('hidden');
@@ -488,12 +477,6 @@ export function mountNumpad(numpadRoot, toolbarRoot) {
     }
 
     const showRem = Boolean(s.settings?.showRemaining);
-    for (const item of SETTING_ITEMS) {
-      settingInputs[item.key].checked = Boolean(s.settings?.[item.key]);
-    }
-    limitInput.checked = (s.settings?.maxMistakes ?? 3) > 0;
-    themeInput.checked = s.settings?.theme === 'light';
-
     for (let n = 1; n <= 9; n++) {
       const count = rem ? rem[n] : 0;
       const done = rem && count === 0;

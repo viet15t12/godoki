@@ -1,16 +1,19 @@
-// main.js — điểm vào của frontend: khởi tạo, ghép các component, chạy đồng hồ, lưu ván & thống kê.
-import { state } from './state.js';
+// main.js — điểm vào của frontend: khởi tạo, ghép các component, chạy đồng hồ, lưu ván, thống kê & cài đặt theme.
+import { state, THEMES } from './state.js';
 import {
   newGame,
+  autoNotes,
   saveGame,
   loadGame,
   hasSavedGame,
   finishGame,
   getStats,
   getSettings,
+  saveSettings,
 } from './api.js';
 import { mountBoard } from './board.js';
 import { mountNumpad } from './numpad.js';
+import { createIcon, createThemePreviewSvg } from './icons.js';
 
 const DIFFICULTIES = [
   { id: 'easy', label: 'Dễ' },
@@ -48,9 +51,15 @@ function mountTopbar(root) {
 
   const mistakeEl = document.createElement('span');
   mistakeEl.className = 'stat-pill';
+  mistakeEl.appendChild(createIcon('mistake', 'icon icon-sm'));
+  const mistakeText = document.createElement('span');
+  mistakeEl.appendChild(mistakeText);
 
   const scoreEl = document.createElement('span');
   scoreEl.className = 'stat-pill';
+  scoreEl.appendChild(createIcon('star', 'icon icon-sm'));
+  const scoreText = document.createElement('span');
+  scoreEl.appendChild(scoreText);
 
   left.append(diffEl, mistakeEl, scoreEl);
 
@@ -60,12 +69,20 @@ function mountTopbar(root) {
   const statsBtn = document.createElement('button');
   statsBtn.type = 'button';
   statsBtn.className = 'topbar-btn';
-  statsBtn.textContent = 'Thống kê';
+  statsBtn.title = 'Xem thống kê';
   statsBtn.setAttribute('aria-label', 'Xem thống kê');
+  statsBtn.appendChild(createIcon('chart', 'icon icon-sm'));
+  const statsLabel = document.createElement('span');
+  statsLabel.className = 'topbar-btn-label';
+  statsLabel.textContent = 'Thống kê';
+  statsBtn.appendChild(statsLabel);
   statsBtn.addEventListener('click', () => state.set({ modal: 'stats' }));
 
   const timerEl = document.createElement('span');
   timerEl.className = 'stat-pill';
+  timerEl.appendChild(createIcon('clock', 'icon icon-sm'));
+  const timerText = document.createElement('span');
+  timerEl.appendChild(timerText);
 
   right.append(statsBtn, timerEl);
   root.append(left, right);
@@ -74,10 +91,15 @@ function mountTopbar(root) {
     const v = s.view;
     if (!v) return;
     diffEl.textContent = diffLabel(v.difficulty);
-    mistakeEl.textContent =
+    mistakeText.textContent =
+      v.maxMistakes > 0 ? `${v.mistakes}/${v.maxMistakes}` : String(v.mistakes);
+    mistakeEl.classList.toggle('is-error', v.mistakes > 0);
+    mistakeEl.title =
       v.maxMistakes > 0 ? `Lỗi: ${v.mistakes}/${v.maxMistakes}` : `Lỗi: ${v.mistakes}`;
-    scoreEl.textContent = `Điểm: ${v.score || 0}`;
-    timerEl.textContent = formatTime(v.elapsedSec || 0);
+    scoreText.textContent = String(v.score || 0);
+    scoreEl.title = `Điểm: ${v.score || 0}`;
+    timerText.textContent = formatTime(v.elapsedSec || 0);
+    timerEl.title = `Thời gian: ${formatTime(v.elapsedSec || 0)}`;
   });
 }
 
@@ -85,6 +107,18 @@ function mountOverlay(root) {
   let hasSaved = false;
   let finishInfo = null;
   let finishingForView = null;
+
+  root.addEventListener('click', (e) => {
+    if (e.target !== root) return;
+    if (
+      state.modal === 'settings' ||
+      state.modal === 'stats' ||
+      state.modal === 'auto-notes-confirm' ||
+      (state.modal === 'new-game' && state.view)
+    ) {
+      state.set({ modal: null });
+    }
+  });
 
   async function startNewGame(diff) {
     const view = await newGame(diff);
@@ -97,6 +131,7 @@ function mountOverlay(root) {
       selected: -1,
       quickDigit: quick,
       mode: 'pen',
+      hint: null,
       modal: null,
     });
   }
@@ -113,11 +148,27 @@ function mountOverlay(root) {
         selected: -1,
         quickDigit: quick,
         mode: 'pen',
+        hint: null,
         modal: null,
       });
     } catch {
       hasSaved = false;
       state.set({ modal: 'new-game' });
+    }
+  }
+
+  async function runAutoNotes(overwrite) {
+    if (state.view?.status !== 'playing') return;
+    try {
+      const elapsed = state.view.elapsedSec || 0;
+      const view = await autoNotes(overwrite);
+      state.set({
+        view: { ...view, elapsedSec: elapsed },
+        hint: null,
+        modal: null,
+      });
+    } catch {
+      state.set({ modal: null });
     }
   }
 
@@ -129,7 +180,10 @@ function mountOverlay(root) {
     modal.setAttribute('aria-label', 'Chọn độ khó');
 
     const title = document.createElement('h2');
-    title.textContent = hasSaved ? 'Chào mừng trở lại' : 'Chọn độ khó';
+    title.appendChild(createIcon('plus', 'icon'));
+    const titleText = document.createElement('span');
+    titleText.textContent = hasSaved ? 'Chào mừng trở lại' : 'Chọn độ khó';
+    title.appendChild(titleText);
 
     const desc = document.createElement('p');
     desc.textContent = hasSaved
@@ -175,12 +229,178 @@ function mountOverlay(root) {
     return modal;
   }
 
+  function renderAutoNotesConfirmModal() {
+    const modal = document.createElement('div');
+    modal.className = 'modal';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', 'Bút chì nhanh');
+
+    const title = document.createElement('h2');
+    title.appendChild(createIcon('pencil-sparkle', 'icon'));
+    const titleText = document.createElement('span');
+    titleText.textContent = 'Bút chì nhanh';
+    title.appendChild(titleText);
+
+    const desc = document.createElement('p');
+    desc.textContent =
+      'Một số ô trống đã có ghi chú nháp. Bạn muốn giữ nháp cũ hay ghi đè toàn bộ các ô trống?';
+
+    const actions = document.createElement('div');
+    actions.className = 'modal-actions';
+
+    const cancelBtn = document.createElement('button');
+    cancelBtn.type = 'button';
+    cancelBtn.className = 'tool-btn';
+    cancelBtn.textContent = 'Huỷ';
+    cancelBtn.addEventListener('click', () => state.set({ modal: null }));
+
+    const keepBtn = document.createElement('button');
+    keepBtn.type = 'button';
+    keepBtn.className = 'tool-btn';
+    keepBtn.textContent = 'Giữ nháp cũ';
+    keepBtn.addEventListener('click', () => runAutoNotes(false));
+
+    const overwriteBtn = document.createElement('button');
+    overwriteBtn.type = 'button';
+    overwriteBtn.className = 'tool-btn primary';
+    overwriteBtn.textContent = 'Ghi đè';
+    overwriteBtn.addEventListener('click', () => runAutoNotes(true));
+
+    actions.append(cancelBtn, keepBtn, overwriteBtn);
+    modal.append(title, desc, actions);
+    return modal;
+  }
+
+  function renderSettingsModal() {
+    const modal = document.createElement('div');
+    modal.className = 'modal settings-modal';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', 'Cài đặt');
+
+    const title = document.createElement('h2');
+    title.appendChild(createIcon('settings', 'icon'));
+    const titleText = document.createElement('span');
+    titleText.textContent = 'Cài đặt';
+    title.appendChild(titleText);
+
+    const themeHeading = document.createElement('div');
+    themeHeading.className = 'modal-section-title';
+    themeHeading.textContent = 'Giao diện (Theme)';
+
+    const themeGrid = document.createElement('div');
+    themeGrid.className = 'theme-grid';
+    const currentTheme = state.settings?.theme || 'dark';
+    const themeCards = new Map();
+
+    for (const t of THEMES) {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'theme-card';
+      if (t.id === currentTheme) card.classList.add('active');
+      card.setAttribute('aria-pressed', t.id === currentTheme ? 'true' : 'false');
+      card.setAttribute('aria-label', `Chọn giao diện ${t.label}`);
+
+      card.appendChild(createThemePreviewSvg(t.id));
+
+      const name = document.createElement('span');
+      name.className = 'theme-card-name';
+      name.textContent = t.label;
+      card.appendChild(name);
+
+      card.addEventListener('click', () => {
+        document.documentElement.dataset.theme = t.id;
+        for (const [id, el] of themeCards) {
+          const isCur = id === t.id;
+          el.classList.toggle('active', isCur);
+          el.setAttribute('aria-pressed', isCur ? 'true' : 'false');
+        }
+        const next = { ...state.settings, theme: t.id };
+        state.set({ settings: next });
+        saveSettings(next).catch(() => {});
+      });
+
+      themeCards.set(t.id, card);
+      themeGrid.appendChild(card);
+    }
+
+    const optHeading = document.createElement('div');
+    optHeading.className = 'modal-section-title';
+    optHeading.textContent = 'Hỗ trợ & lối chơi';
+
+    const list = document.createElement('div');
+    list.className = 'settings-list';
+
+    const SETTING_ITEMS = [
+      { key: 'autoClearNotes', label: 'Tự xoá nháp khi điền số' },
+      { key: 'highlightAreas', label: 'Highlight hàng, cột, khối' },
+      { key: 'highlightSame', label: 'Highlight số giống nhau' },
+      { key: 'showRemaining', label: 'Hiện số lượng còn lại' },
+      { key: 'animations', label: 'Hoạt ảnh' },
+      { key: 'lightningMode', label: 'Chế độ Tia chớp' },
+    ];
+
+    for (const item of SETTING_ITEMS) {
+      const row = document.createElement('label');
+      row.className = 'setting-row';
+
+      const text = document.createElement('span');
+      text.textContent = item.label;
+
+      const input = document.createElement('input');
+      input.type = 'checkbox';
+      input.className = 'setting-toggle';
+      input.checked = Boolean(state.settings?.[item.key]);
+      input.addEventListener('change', () => {
+        const next = { ...state.settings, [item.key]: input.checked };
+        state.set({ settings: next });
+        saveSettings(next).catch(() => {});
+      });
+
+      row.append(text, input);
+      list.appendChild(row);
+    }
+
+    const limitRow = document.createElement('label');
+    limitRow.className = 'setting-row';
+    const limitText = document.createElement('span');
+    limitText.textContent = 'Giới hạn 3 lỗi';
+    const limitInput = document.createElement('input');
+    limitInput.type = 'checkbox';
+    limitInput.className = 'setting-toggle';
+    limitInput.checked = (state.settings?.maxMistakes ?? 3) > 0;
+    limitInput.addEventListener('change', () => {
+      const next = { ...state.settings, maxMistakes: limitInput.checked ? 3 : 0 };
+      state.set({ settings: next });
+      saveSettings(next).catch(() => {});
+    });
+    limitRow.append(limitText, limitInput);
+    list.appendChild(limitRow);
+
+    const actions = document.createElement('div');
+    actions.className = 'modal-actions';
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'tool-btn primary';
+    closeBtn.textContent = 'Đóng';
+    closeBtn.addEventListener('click', () => state.set({ modal: null }));
+    actions.appendChild(closeBtn);
+
+    modal.append(title, themeHeading, themeGrid, optHeading, list, actions);
+    return modal;
+  }
+
   function renderWonModal(v) {
     const modal = document.createElement('div');
     modal.className = 'modal';
     modal.setAttribute('role', 'dialog');
     modal.setAttribute('aria-modal', 'true');
     modal.setAttribute('aria-label', 'Hoàn thành ván chơi');
+
+    const hero = document.createElement('div');
+    hero.className = 'modal-hero';
+    hero.appendChild(createIcon('trophy-hero', 'hero-illustration won-illustration'));
 
     const title = document.createElement('h2');
     title.textContent = 'Chúc mừng, bạn đã thắng!';
@@ -189,15 +409,19 @@ function mountOverlay(root) {
     const desc = document.createElement('p');
     desc.textContent = `Độ khó: ${diffLabel(v.difficulty)} • Thời gian: ${formatTime(v.elapsedSec || 0)} • Điểm: ${score} • Lỗi: ${v.mistakes}`;
 
-    modal.append(title, desc);
+    hero.append(title, desc);
+    modal.appendChild(hero);
 
     if (finishInfo?.newBestScore || finishInfo?.newBestTime) {
       const rec = document.createElement('div');
       rec.className = 'record-badge';
+      rec.appendChild(createIcon('star', 'icon icon-sm'));
       const parts = [];
       if (finishInfo.newBestScore) parts.push('Kỷ lục điểm mới!');
       if (finishInfo.newBestTime) parts.push('Kỷ lục thời gian mới!');
-      rec.textContent = parts.join(' ');
+      const recText = document.createElement('span');
+      recText.textContent = parts.join(' ');
+      rec.appendChild(recText);
       modal.appendChild(rec);
     }
 
@@ -222,7 +446,10 @@ function mountOverlay(root) {
     modal.setAttribute('aria-label', 'Thua cuộc');
 
     const title = document.createElement('h2');
-    title.textContent = 'Hết lượt!';
+    title.appendChild(createIcon('mistake', 'icon'));
+    const titleText = document.createElement('span');
+    titleText.textContent = 'Hết lượt!';
+    title.appendChild(titleText);
 
     const desc = document.createElement('p');
     desc.textContent = `Bạn đã mắc ${v.mistakes}/${v.maxMistakes} lỗi ở mức ${diffLabel(v.difficulty)}. Điểm đạt được: ${v.score || 0}.`;
@@ -249,38 +476,60 @@ function mountOverlay(root) {
     modal.setAttribute('aria-label', 'Thống kê');
 
     const title = document.createElement('h2');
-    title.textContent = 'Thống kê';
+    title.appendChild(createIcon('chart', 'icon'));
+    const titleText = document.createElement('span');
+    titleText.textContent = 'Thống kê';
+    title.appendChild(titleText);
 
-    const table = document.createElement('table');
-    table.className = 'stats-table';
-    const thead = document.createElement('thead');
-    const hr = document.createElement('tr');
-    for (const col of ['Mức độ', 'Ván', 'Thắng', 'Tỉ lệ', 'Tốt nhất', 'Điểm cao']) {
-      const th = document.createElement('th');
-      th.textContent = col;
-      hr.appendChild(th);
-    }
-    thead.appendChild(hr);
-    table.appendChild(thead);
+    const totalPlayed = DIFFICULTIES.reduce(
+      (sum, d) => sum + (stats.byDiff?.[d.id]?.played || 0),
+      0
+    );
 
-    const tbody = document.createElement('tbody');
-    for (const d of DIFFICULTIES) {
-      const ds = stats.byDiff?.[d.id] || {};
-      const played = ds.played || 0;
-      const won = ds.won || 0;
-      const rate = played > 0 ? `${Math.round((won * 100) / played)}%` : '0%';
-      const bestTime = ds.bestTime > 0 ? formatTime(ds.bestTime) : '--:--';
-      const bestScore = ds.bestScore > 0 ? String(ds.bestScore) : '0';
+    modal.appendChild(title);
 
-      const tr = document.createElement('tr');
-      for (const val of [d.label, String(played), String(won), rate, bestTime, bestScore]) {
-        const td = document.createElement('td');
-        td.textContent = val;
-        tr.appendChild(td);
+    if (totalPlayed === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'modal-hero';
+      empty.appendChild(createIcon('empty-stats', 'hero-illustration'));
+      const msg = document.createElement('p');
+      msg.textContent =
+        'Chưa có dữ liệu thống kê. Hoàn thành ván đầu tiên để xem thành tích của bạn!';
+      empty.appendChild(msg);
+      modal.appendChild(empty);
+    } else {
+      const table = document.createElement('table');
+      table.className = 'stats-table';
+      const thead = document.createElement('thead');
+      const hr = document.createElement('tr');
+      for (const col of ['Mức độ', 'Ván', 'Thắng', 'Tỉ lệ', 'Tốt nhất', 'Điểm cao']) {
+        const th = document.createElement('th');
+        th.textContent = col;
+        hr.appendChild(th);
       }
-      tbody.appendChild(tr);
+      thead.appendChild(hr);
+      table.appendChild(thead);
+
+      const tbody = document.createElement('tbody');
+      for (const d of DIFFICULTIES) {
+        const ds = stats.byDiff?.[d.id] || {};
+        const played = ds.played || 0;
+        const won = ds.won || 0;
+        const rate = played > 0 ? `${Math.round((won * 100) / played)}%` : '0%';
+        const bestTime = ds.bestTime > 0 ? formatTime(ds.bestTime) : '--:--';
+        const bestScore = ds.bestScore > 0 ? String(ds.bestScore) : '0';
+
+        const tr = document.createElement('tr');
+        for (const val of [d.label, String(played), String(won), rate, bestTime, bestScore]) {
+          const td = document.createElement('td');
+          td.textContent = val;
+          tr.appendChild(td);
+        }
+        tbody.appendChild(tr);
+      }
+      table.appendChild(tbody);
+      modal.appendChild(table);
     }
-    table.appendChild(tbody);
 
     const actions = document.createElement('div');
     actions.className = 'modal-actions';
@@ -291,7 +540,7 @@ function mountOverlay(root) {
     closeBtn.addEventListener('click', () => state.set({ modal: state.view ? null : 'new-game' }));
     actions.appendChild(closeBtn);
 
-    modal.append(title, table, actions);
+    modal.appendChild(actions);
     container.textContent = '';
     container.appendChild(modal);
   }
@@ -327,6 +576,10 @@ function mountOverlay(root) {
     root.classList.remove('hidden');
     if (mode === 'new-game') {
       root.appendChild(renderNewGameModal());
+    } else if (mode === 'settings') {
+      root.appendChild(renderSettingsModal());
+    } else if (mode === 'auto-notes-confirm') {
+      root.appendChild(renderAutoNotesConfirmModal());
     } else if (mode === 'won' && v) {
       root.appendChild(renderWonModal(v));
     } else if (mode === 'lost' && v) {

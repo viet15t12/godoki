@@ -60,3 +60,24 @@ func TestReadCorruptJSON(t *testing.T) {
 		t.Fatal("mong muốn lỗi khi đọc JSON hỏng")
 	}
 }
+
+func TestNormalizeTheme(t *testing.T) {
+	cases := map[string]string{
+		"dark":        "dark",
+		"mono":        "mono",
+		"cream":       "cream",
+		"sky":         "sky",
+		"navy":        "navy",
+		"mint":        "mint",
+		"purple-dark": "purple-dark",
+		"lavender":    "lavender",
+		"light":       "sky",
+		"unknown":     "dark",
+		"":            "dark",
+	}
+	for in, want := range cases {
+		if got := NormalizeTheme(in); got != want {
+			t.Fatalf("NormalizeTheme(%q) = %q, muốn %q", in, got, want)
+		}
+	}
+}

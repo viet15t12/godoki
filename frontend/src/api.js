@@ -7,48 +7,183 @@
 
 const bridge = () => window.go?.main?.App;
 
-const mockView = () => ({
-  cells: Array.from({ length: 81 }, (_, i) => ({
-    value: i % 7 === 0 ? ((i % 9) + 1) : 0,
-    given: i % 7 === 0,
-    notes: 0,
-    wrong: false,
-  })),
-  remaining: [0, 9, 9, 9, 9, 9, 9, 9, 9, 9],
-  mistakes: 0, maxMistakes: 3, score: 0, combo: 0, elapsedSec: 0,
-  difficulty: 'easy', status: 'playing', canUndo: false, canRedo: false, canAutoComplete: false,
-});
+const MOCK_PUZZLE =
+  '530070000600195000098000060800060003400803001700020006060000280000419005000080079';
+
+let mockCells = null;
+let mockUndo = [];
+let mockRedo = [];
+let mockSettings = {
+  theme: 'dark',
+  highlightAreas: true,
+  highlightSame: true,
+  showRemaining: true,
+  animations: true,
+  maxMistakes: 3,
+  lightningMode: false,
+  autoClearNotes: true,
+};
+
+function initMockCells() {
+  mockCells = Array.from({ length: 81 }, (_, i) => {
+    const v = Number(MOCK_PUZZLE[i]);
+    return { value: v, given: v !== 0, notes: 0, wrong: false };
+  });
+  mockUndo = [];
+  mockRedo = [];
+}
+
+function mockView() {
+  if (!mockCells) initMockCells();
+  const remaining = [0, 9, 9, 9, 9, 9, 9, 9, 9, 9];
+  for (const c of mockCells) {
+    if (c.value >= 1 && c.value <= 9 && !c.wrong && remaining[c.value] > 0) {
+      remaining[c.value]--;
+    }
+  }
+  return {
+    cells: mockCells.map((c) => ({ ...c })),
+    remaining,
+    mistakes: 0,
+    maxMistakes: mockSettings.maxMistakes,
+    score: 0,
+    combo: 0,
+    elapsedSec: 0,
+    difficulty: 'easy',
+    status: 'playing',
+    canUndo: mockUndo.length > 0,
+    canRedo: mockRedo.length > 0,
+    canAutoComplete: false,
+  };
+}
+
+function mockCandidates(idx) {
+  const r = Math.floor(idx / 9);
+  const c = idx % 9;
+  const br = Math.floor(r / 3) * 3;
+  const bc = Math.floor(c / 3) * 3;
+  let used = 0;
+  for (let k = 0; k < 9; k++) {
+    const rv = mockCells[r * 9 + k].value;
+    const cv = mockCells[k * 9 + c].value;
+    const bv = mockCells[(br + Math.floor(k / 3)) * 9 + (bc + (k % 3))].value;
+    if (rv) used |= 1 << rv;
+    if (cv) used |= 1 << cv;
+    if (bv) used |= 1 << bv;
+  }
+  return 0b1111111110 & ~used;
+}
+
+function pushMockUndo(snapshot) {
+  mockUndo.push(snapshot);
+  mockRedo = [];
+}
 
 const call = async (name, mock, ...args) => {
   const b = bridge();
-  if (b) return b[name](...args);
-  return mock();
+  if (b && typeof b[name] === 'function') return b[name](...args);
+  return mock(...args);
 };
 
-export const newGame = (difficulty) => call('NewGame', mockView, difficulty);
-export const placeNumber = (idx, n) => call('PlaceNumber', mockView, idx, n);
-export const toggleNote = (idx, n) => call('ToggleNote', mockView, idx, n);
-export const erase = (idx) => call('Erase', mockView, idx);
-export const undo = () => call('Undo', mockView);
-export const redo = () => call('Redo', mockView);
-export const hint = () => call('Hint', () => ({ technique: 'mock', cell: -1, value: 0, highlight: [], reason: 'Gợi ý giả (chưa chạy trong Wails).' }));
+export const newGame = (difficulty) =>
+  call('NewGame', () => {
+    initMockCells();
+    return { ...mockView(), difficulty: difficulty || 'easy' };
+  }, difficulty);
+
+export const placeNumber = (idx, n) =>
+  call('PlaceNumber', () => {
+    if (!mockCells) initMockCells();
+    if (!mockCells[idx].given) {
+      pushMockUndo(mockCells.map((c) => ({ ...c })));
+      mockCells[idx].value = n;
+      mockCells[idx].notes = 0;
+    }
+    return mockView();
+  }, idx, n);
+
+export const toggleNote = (idx, n) =>
+  call('ToggleNote', () => {
+    if (!mockCells) initMockCells();
+    if (!mockCells[idx].given && mockCells[idx].value === 0) {
+      pushMockUndo(mockCells.map((c) => ({ ...c })));
+      mockCells[idx].notes ^= 1 << n;
+    }
+    return mockView();
+  }, idx, n);
+
+export const autoNotes = (overwrite) =>
+  call('AutoNotes', () => {
+    if (!mockCells) initMockCells();
+    const snap = mockCells.map((c) => ({ ...c }));
+    let changed = false;
+    for (let i = 0; i < 81; i++) {
+      if (mockCells[i].value !== 0) continue;
+      if (!overwrite && mockCells[i].notes !== 0) continue;
+      const cand = mockCandidates(i);
+      if (mockCells[i].notes !== cand) {
+        mockCells[i].notes = cand;
+        changed = true;
+      }
+    }
+    if (changed) pushMockUndo(snap);
+    return mockView();
+  }, overwrite);
+
+export const erase = (idx) =>
+  call('Erase', () => {
+    if (!mockCells) initMockCells();
+    if (!mockCells[idx].given) {
+      pushMockUndo(mockCells.map((c) => ({ ...c })));
+      mockCells[idx].value = 0;
+      mockCells[idx].notes = 0;
+      mockCells[idx].wrong = false;
+    }
+    return mockView();
+  }, idx);
+
+export const undo = () =>
+  call('Undo', () => {
+    if (mockUndo.length > 0) {
+      mockRedo.push(mockCells.map((c) => ({ ...c })));
+      mockCells = mockUndo.pop();
+    }
+    return mockView();
+  });
+
+export const redo = () =>
+  call('Redo', () => {
+    if (mockRedo.length > 0) {
+      mockUndo.push(mockCells.map((c) => ({ ...c })));
+      mockCells = mockRedo.pop();
+    }
+    return mockView();
+  });
+
+export const hint = () =>
+  call('Hint', () => ({
+    technique: 'mock',
+    cell: -1,
+    value: 0,
+    highlight: [],
+    reason: 'Gợi ý giả (chưa chạy trong Wails).',
+  }));
+
 export const applyHint = (idx, n) => call('ApplyHint', mockView, idx, n);
 export const autoComplete = () => call('AutoComplete', mockView);
 export const saveGame = (elapsedSec) => call('SaveGame', () => null, elapsedSec);
 export const loadGame = () => call('LoadGame', mockView);
 export const hasSavedGame = () => call('HasSavedGame', () => false);
 export const finishGame = (elapsedSec) =>
-  call('FinishGame', () => ({ score: 0, elapsedSec, newBestTime: false, newBestScore: false }), elapsedSec);
-export const getStats = () =>
-  call('GetStats', () => ({ version: 1, byDiff: {} }));
-export const getSettings = () =>
-  call('GetSettings', () => ({
-    theme: 'dark',
-    highlightAreas: true,
-    highlightSame: true,
-    showRemaining: true,
-    animations: true,
-    maxMistakes: 3,
-    lightningMode: false,
-  }));
-export const saveSettings = (settings) => call('SaveSettings', () => null, settings);
+  call(
+    'FinishGame',
+    () => ({ score: 0, elapsedSec, newBestTime: false, newBestScore: false }),
+    elapsedSec
+  );
+export const getStats = () => call('GetStats', () => ({ version: 1, byDiff: {} }));
+export const getSettings = () => call('GetSettings', () => ({ ...mockSettings }));
+export const saveSettings = (settings) =>
+  call('SaveSettings', () => {
+    mockSettings = { ...mockSettings, ...settings };
+    return null;
+  }, settings);

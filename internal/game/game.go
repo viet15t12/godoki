@@ -63,20 +63,21 @@ type cellDelta struct {
 
 // Game là một ván đang chơi.
 type Game struct {
-	mu          sync.Mutex
-	puzzle      sudoku.Grid // đề gốc
-	solution    sudoku.Grid // đáp án
-	cells       [81]CellView
-	difficulty  sudoku.Difficulty
-	mistakes    int
-	maxMistakes int
-	score       int
-	combo       int
-	elapsedSec  int
-	status      string
-	finished    bool
-	undoStack   [][]cellDelta
-	redoStack   [][]cellDelta
+	mu             sync.Mutex
+	puzzle         sudoku.Grid // đề gốc
+	solution       sudoku.Grid // đáp án
+	cells          [81]CellView
+	difficulty     sudoku.Difficulty
+	mistakes       int
+	maxMistakes    int
+	score          int
+	combo          int
+	elapsedSec     int
+	status         string
+	finished       bool
+	autoClearNotes bool
+	undoStack      [][]cellDelta
+	redoStack      [][]cellDelta
 }
 
 // FinishResult trả về kết quả khi ván kết thúc (thắng/thua).
@@ -111,11 +112,12 @@ func NewWithMaxMistakes(difficulty string, maxMistakes int) (*Game, error) {
 
 func newFromGrids(puzzle, solution sudoku.Grid, d sudoku.Difficulty) *Game {
 	g := &Game{
-		puzzle:      puzzle,
-		solution:    solution,
-		difficulty:  d,
-		maxMistakes: defaultMaxMistakes,
-		status:      "playing",
+		puzzle:         puzzle,
+		solution:       solution,
+		difficulty:     d,
+		maxMistakes:    defaultMaxMistakes,
+		status:         "playing",
+		autoClearNotes: true,
 	}
 	for i, v := range puzzle {
 		if v != 0 {
@@ -126,6 +128,13 @@ func newFromGrids(puzzle, solution sudoku.Grid, d sudoku.Difficulty) *Game {
 		}
 	}
 	return g
+}
+
+// SetAutoClearNotes bật hoặc tắt tính năng tự xoá ghi chú nháp cùng hàng/cột/khối khi điền đúng số.
+func (g *Game) SetAutoClearNotes(enabled bool) {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	g.autoClearNotes = enabled
 }
 
 // View dựng trạng thái để vẽ.
@@ -220,13 +229,15 @@ func (g *Game) Place(idx, n int) error {
 		g.score += placeScore(g.difficulty, g.combo)
 		deltas = append(deltas, cellDelta{idx: idx, before: before, after: *cell})
 
-		// Tự xoá ghi chú số n ở các ô cùng hàng, cột, khối 3x3.
-		bit := 1 << n
-		for _, p := range sudoku.Peers(idx) {
-			if g.cells[p].Notes&bit != 0 {
-				pBefore := g.cells[p]
-				g.cells[p].Notes &^= bit
-				deltas = append(deltas, cellDelta{idx: p, before: pBefore, after: g.cells[p]})
+		// Tự xoá ghi chú số n ở các ô cùng hàng, cột, khối 3x3 (nếu đang bật).
+		if g.autoClearNotes {
+			bit := 1 << n
+			for _, p := range sudoku.Peers(idx) {
+				if g.cells[p].Notes&bit != 0 {
+					pBefore := g.cells[p]
+					g.cells[p].Notes &^= bit
+					deltas = append(deltas, cellDelta{idx: p, before: pBefore, after: g.cells[p]})
+				}
 			}
 		}
 
@@ -282,6 +293,45 @@ func (g *Game) ToggleNote(idx, n int) error {
 	before := *cell
 	cell.Notes ^= 1 << n
 	g.pushCommand([]cellDelta{{idx: idx, before: before, after: *cell}})
+	return nil
+}
+
+// AutoNotes tự động điền ghi chú nháp hợp lệ cho mọi ô trống.
+// Nếu overwrite = false, giữ nguyên ghi chú của các ô đã có nháp.
+// Toàn bộ thay đổi được gộp thành 1 thao tác duy nhất trong lịch sử Hoàn tác.
+func (g *Game) AutoNotes(overwrite bool) error {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+
+	if g.status != "playing" {
+		return ErrGameFinished
+	}
+
+	var grid sudoku.Grid
+	for i, c := range g.cells {
+		if c.Value >= 1 && c.Value <= 9 && !c.Wrong {
+			grid[i] = uint8(c.Value)
+		}
+	}
+
+	var deltas []cellDelta
+	for i := 0; i < 81; i++ {
+		if g.cells[i].Value != 0 {
+			continue
+		}
+		if !overwrite && g.cells[i].Notes != 0 {
+			continue
+		}
+		cand := int(sudoku.Candidates(&grid, i))
+		if g.cells[i].Notes == cand {
+			continue
+		}
+		before := g.cells[i]
+		g.cells[i].Notes = cand
+		deltas = append(deltas, cellDelta{idx: i, before: before, after: g.cells[i]})
+	}
+
+	g.pushCommand(deltas)
 	return nil
 }
 
@@ -647,15 +697,16 @@ func Load() (*Game, error) {
 		return nil, err
 	}
 	return &Game{
-		puzzle:      sg.Puzzle,
-		solution:    sg.Solution,
-		cells:       sg.Cells,
-		difficulty:  d,
-		mistakes:    sg.Mistakes,
-		maxMistakes: sg.MaxMistakes,
-		score:       sg.Score,
-		combo:       sg.Combo,
-		elapsedSec:  sg.ElapsedSec,
-		status:      "playing",
+		puzzle:         sg.Puzzle,
+		solution:       sg.Solution,
+		cells:          sg.Cells,
+		difficulty:     d,
+		mistakes:       sg.Mistakes,
+		maxMistakes:    sg.MaxMistakes,
+		score:          sg.Score,
+		combo:          sg.Combo,
+		elapsedSec:     sg.ElapsedSec,
+		status:         "playing",
+		autoClearNotes: true,
 	}, nil
 }

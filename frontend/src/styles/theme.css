@@ -1,61 +1,246 @@
 /* theme.css — TOÀN BỘ màu, cỡ chữ, bo góc, đổ bóng nằm ở đây dưới dạng biến CSS.
    Muốn đổi diện mạo app: chỉ sửa file này. Các file khác chỉ dùng var(--...).
-   Chế độ sáng/tối đổi bằng thuộc tính data-theme trên <html>. */
-:root,
-:root[data-theme='dark'] {
-  --bg: #12141a;
-  --surface: #1b1e27;
-  --surface-2: #232734;
-  --surface-hover: #2b3040;
-  --text: #e8eaf0;
-  --text-dim: #8b91a3;
-  --accent: #6c8cff;
-  --accent-text: #ffffff;
-  --given: #e8eaf0;       /* số đề cho sẵn */
-  --user: #7fb2ff;        /* số người chơi điền */
-  --note-text: #9aa2b8;   /* số ghi chú */
-  --wrong: #ff6b6b;
-  --wrong-bg: rgba(255, 107, 107, 0.14);
-  --hl-area: rgba(108, 140, 255, 0.10);   /* hàng/cột/khối */
-  --hl-same: rgba(108, 140, 255, 0.28);   /* cùng số */
-  --hl-selected: rgba(108, 140, 255, 0.45);
-  --hl-note-bg: rgba(108, 140, 255, 0.30);
-  --hl-note-text: #ffffff;
-  --quick-glow: 0 0 0 2px var(--accent);
-  --grid-thin: #323748;
-  --grid-thick: #5a6180;
-  --overlay-bg: rgba(10, 12, 18, 0.72);
-  --shadow: 0 14px 36px rgba(0, 0, 0, 0.4);
+   Áp dụng bằng thuộc tính data-theme trên <html> (hoặc trên SVG xem trước). */
+
+:root {
   --radius: 14px;
   --radius-sm: 10px;
-  --dur-fast: 100ms;
-  --dur-base: 180ms;
+  --radius-xs: 6px;
+  --dur-fast: 110ms;
+  --dur-base: 190ms;
   --font-ui: system-ui, 'Segoe UI', Roboto, sans-serif;
   --font-num: 'Inter', system-ui, sans-serif;
 }
 
-:root[data-theme='light'] {
-  --bg: #f4f5f9;
-  --surface: #ffffff;
-  --surface-2: #eceef5;
-  --surface-hover: #e1e4ef;
-  --text: #1b1e27;
-  --text-dim: #6b7183;
-  --accent: #3f5bd6;
+/* 1. Tối mặc định (giữ lại từ bản gốc) */
+:root,
+[data-theme='dark'] {
+  --bg: #12141a;
+  --surface: #1b1e27;
+  --surface-alt: #222633;
+  --surface-2: #252a38;
+  --surface-hover: #2d3344;
+  --grid-line: #323748;
+  --grid-line-strong: #60688a;
+  --text: #e8eaf0;
+  --text-dim: #9aa1b5;
+  --text-user: #7fb2ff;
+  --text-note: #a6aec4;
+  --accent: #5575f0;
   --accent-text: #ffffff;
-  --given: #1b1e27;
-  --user: #2f5bd0;
-  --note-text: #5b6275;
-  --wrong: #d64545;
-  --wrong-bg: rgba(214, 69, 69, 0.12);
-  --hl-area: rgba(63, 91, 214, 0.08);
-  --hl-same: rgba(63, 91, 214, 0.22);
-  --hl-selected: rgba(63, 91, 214, 0.38);
-  --hl-note-bg: rgba(63, 91, 214, 0.22);
-  --hl-note-text: #1b1e27;
+  --highlight: rgba(108, 140, 255, 0.11);
+  --same-number: rgba(108, 140, 255, 0.28);
+  --hl-selected: rgba(108, 140, 255, 0.44);
+  --hl-note-bg: rgba(108, 140, 255, 0.34);
+  --hl-note-text: #ffffff;
+  --error: #ff6b6b;
+  --error-bg: rgba(255, 107, 107, 0.15);
+  --success: #4cd985;
+  --success-bg: rgba(76, 217, 133, 0.14);
+  --overlay-bg: rgba(10, 12, 18, 0.72);
+  --shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
   --quick-glow: 0 0 0 2px var(--accent);
-  --grid-thin: #d5d8e4;
-  --grid-thick: #8890ab;
-  --overlay-bg: rgba(27, 30, 39, 0.45);
-  --shadow: 0 14px 36px rgba(27, 30, 39, 0.14);
+}
+
+/* 2. Trắng đen — Tương phản cao, tối giản */
+[data-theme='mono'] {
+  --bg: #ffffff;
+  --surface: #f5f5f5;
+  --surface-alt: #e8e8e8;
+  --surface-2: #ebebeb;
+  --surface-hover: #dfdfdf;
+  --grid-line: #cccccc;
+  --grid-line-strong: #222222;
+  --text: #111111;
+  --text-dim: #525252;
+  --text-user: #0047ab;
+  --text-note: #4a4a4a;
+  --accent: #111111;
+  --accent-text: #ffffff;
+  --highlight: rgba(17, 17, 17, 0.07);
+  --same-number: rgba(0, 71, 171, 0.16);
+  --hl-selected: rgba(17, 17, 17, 0.18);
+  --hl-note-bg: rgba(17, 17, 17, 0.16);
+  --hl-note-text: #111111;
+  --error: #c61a1a;
+  --error-bg: rgba(198, 26, 26, 0.12);
+  --success: #157347;
+  --success-bg: rgba(21, 115, 71, 0.12);
+  --overlay-bg: rgba(17, 17, 17, 0.48);
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.10);
+  --quick-glow: 0 0 0 2px var(--accent);
+}
+
+/* 3. Vàng nhạt — Dịu mắt như giấy */
+[data-theme='cream'] {
+  --bg: #fbf4dc;
+  --surface: #fffbea;
+  --surface-alt: #f2e8c4;
+  --surface-2: #f4ebd0;
+  --surface-hover: #ece0ba;
+  --grid-line: #dfd2a8;
+  --grid-line-strong: #8a7748;
+  --text: #3b3220;
+  --text-dim: #6b5e42;
+  --text-user: #145b8f;
+  --text-note: #5e5136;
+  --accent: #d9a400;
+  --accent-text: #1f1809;
+  --highlight: rgba(217, 164, 0, 0.13);
+  --same-number: rgba(217, 164, 0, 0.28);
+  --hl-selected: rgba(217, 164, 0, 0.40);
+  --hl-note-bg: rgba(217, 164, 0, 0.32);
+  --hl-note-text: #2a2212;
+  --error: #c22828;
+  --error-bg: rgba(194, 40, 40, 0.13);
+  --success: #25733b;
+  --success-bg: rgba(37, 115, 59, 0.12);
+  --overlay-bg: rgba(59, 50, 32, 0.45);
+  --shadow: 0 12px 32px rgba(90, 74, 34, 0.14);
+  --quick-glow: 0 0 0 2px var(--accent);
+}
+
+/* 4. Xanh dương sáng — Sáng, tươi */
+[data-theme='sky'] {
+  --bg: #eaf3ff;
+  --surface: #ffffff;
+  --surface-alt: #ddeaff;
+  --surface-2: #e3eeff;
+  --surface-hover: #d5e5ff;
+  --grid-line: #c6daf7;
+  --grid-line-strong: #5c83bd;
+  --text: #12263f;
+  --text-dim: #4c6482;
+  --text-user: #1b5fd4;
+  --text-note: #405d80;
+  --accent: #2570e0;
+  --accent-text: #ffffff;
+  --highlight: rgba(47, 128, 237, 0.10);
+  --same-number: rgba(47, 128, 237, 0.22);
+  --hl-selected: rgba(47, 128, 237, 0.34);
+  --hl-note-bg: rgba(47, 128, 237, 0.24);
+  --hl-note-text: #12263f;
+  --error: #cc2929;
+  --error-bg: rgba(204, 41, 41, 0.12);
+  --success: #1a7a42;
+  --success-bg: rgba(26, 122, 66, 0.12);
+  --overlay-bg: rgba(18, 38, 63, 0.45);
+  --shadow: 0 12px 32px rgba(18, 38, 63, 0.12);
+  --quick-glow: 0 0 0 2px var(--accent);
+}
+
+/* 5. Xanh đen — Tối, tông xanh navy */
+[data-theme='navy'] {
+  --bg: #0b1626;
+  --surface: #13243b;
+  --surface-alt: #1a2f4d;
+  --surface-2: #1c3352;
+  --surface-hover: #243f66;
+  --grid-line: #274063;
+  --grid-line-strong: #5378a8;
+  --text: #e6eef8;
+  --text-dim: #94aec9;
+  --text-user: #78bfff;
+  --text-note: #9eb8d6;
+  --accent: #5aa9ff;
+  --accent-text: #081322;
+  --highlight: rgba(90, 169, 255, 0.12);
+  --same-number: rgba(90, 169, 255, 0.27);
+  --hl-selected: rgba(90, 169, 255, 0.40);
+  --hl-note-bg: rgba(90, 169, 255, 0.32);
+  --hl-note-text: #ffffff;
+  --error: #ff7373;
+  --error-bg: rgba(255, 115, 115, 0.16);
+  --success: #4cd985;
+  --success-bg: rgba(76, 217, 133, 0.15);
+  --overlay-bg: rgba(5, 11, 20, 0.74);
+  --shadow: 0 14px 36px rgba(0, 0, 0, 0.46);
+  --quick-glow: 0 0 0 2px var(--accent);
+}
+
+/* 6. Xanh lục nhạt — Nhẹ nhàng, thư giãn */
+[data-theme='mint'] {
+  --bg: #eaf6ec;
+  --surface: #f7fcf8;
+  --surface-alt: #dcf0e0;
+  --surface-2: #e0f2e4;
+  --surface-hover: #cfead5;
+  --grid-line: #bfd9c5;
+  --grid-line-strong: #578767;
+  --text: #1d3b28;
+  --text-dim: #466953;
+  --text-user: #155d87;
+  --text-note: #3d614a;
+  --accent: #2d8a4e;
+  --accent-text: #ffffff;
+  --highlight: rgba(63, 164, 91, 0.11);
+  --same-number: rgba(63, 164, 91, 0.23);
+  --hl-selected: rgba(63, 164, 91, 0.34);
+  --hl-note-bg: rgba(63, 164, 91, 0.25);
+  --hl-note-text: #1d3b28;
+  --error: #c52b2b;
+  --error-bg: rgba(197, 43, 43, 0.12);
+  --success: #1f7a3f;
+  --success-bg: rgba(31, 122, 63, 0.12);
+  --overlay-bg: rgba(29, 59, 40, 0.44);
+  --shadow: 0 12px 32px rgba(29, 59, 40, 0.12);
+  --quick-glow: 0 0 0 2px var(--accent);
+}
+
+/* 7. Đen tím — Tối, tông tím huyền bí */
+[data-theme='purple-dark'] {
+  --bg: #110c1c;
+  --surface: #1b132b;
+  --surface-alt: #241938;
+  --surface-2: #271b3d;
+  --surface-hover: #32234d;
+  --grid-line: #362754;
+  --grid-line-strong: #6d529e;
+  --text: #f0eafc;
+  --text-dim: #a99bc4;
+  --text-user: #c49cff;
+  --text-note: #b2a1d1;
+  --accent: #9333ea;
+  --accent-text: #ffffff;
+  --highlight: rgba(168, 85, 247, 0.13);
+  --same-number: rgba(168, 85, 247, 0.28);
+  --hl-selected: rgba(168, 85, 247, 0.42);
+  --hl-note-bg: rgba(168, 85, 247, 0.34);
+  --hl-note-text: #ffffff;
+  --error: #ff6e84;
+  --error-bg: rgba(255, 110, 132, 0.16);
+  --success: #4cd985;
+  --success-bg: rgba(76, 217, 133, 0.15);
+  --overlay-bg: rgba(10, 6, 18, 0.76);
+  --shadow: 0 14px 36px rgba(0, 0, 0, 0.48);
+  --quick-glow: 0 0 0 2px var(--accent);
+}
+
+/* 8. Tím nhạt — Sáng, dịu mắt tông oải hương */
+[data-theme='lavender'] {
+  --bg: #f3ecff;
+  --surface: #fcfaff;
+  --surface-alt: #e9ddfc;
+  --surface-2: #ede3fc;
+  --surface-hover: #e1d2fa;
+  --grid-line: #d2bff0;
+  --grid-line-strong: #7e5eb0;
+  --text: #271742;
+  --text-dim: #5e4b7d;
+  --text-user: #6b21a8;
+  --text-note: #584378;
+  --accent: #7c3aed;
+  --accent-text: #ffffff;
+  --highlight: rgba(124, 58, 237, 0.09);
+  --same-number: rgba(124, 58, 237, 0.22);
+  --hl-selected: rgba(124, 58, 237, 0.32);
+  --hl-note-bg: rgba(124, 58, 237, 0.24);
+  --hl-note-text: #271742;
+  --error: #c82348;
+  --error-bg: rgba(200, 35, 72, 0.12);
+  --success: #1b7a46;
+  --success-bg: rgba(27, 122, 70, 0.12);
+  --overlay-bg: rgba(39, 23, 66, 0.44);
+  --shadow: 0 12px 32px rgba(68, 36, 118, 0.13);
+  --quick-glow: 0 0 0 2px var(--accent);
 }

@@ -65,6 +65,7 @@ Mỗi method trả về `View` mới nhất để frontend vẽ lại. Chỉ s�
 | `newGame(difficulty)` | difficulty: `"easy" "medium" "hard" "expert"` | `View` |
 | `placeNumber(idx, n)` | Điền số 1–9; sai thì tăng lỗi, đúng thì cộng điểm và tự xoá ghi chú | `View` |
 | `toggleNote(idx, n)` | Bật/tắt ghi chú | `View` |
+| `autoNotes(overwrite)` | Tự điền ghi chú nháp hợp lệ cho mọi ô trống (1 bước Undo) | `View` |
 | `erase(idx)` | Xoá số/ghi chú (không xoá ô đề) | `View` |
 | `undo()` / `redo()` | Hoàn tác / làm lại | `View` |
 | `hint()` | Gợi ý từng bước (không điền hộ) | `HintView` |

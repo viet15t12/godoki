@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 96" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <circle cx="60" cy="48" r="36" opacity="0.12" fill="currentColor" stroke="none"/>
+  <path d="M42 22h36v20a18 18 0 0 1-36 0V22Z" stroke-width="2.4"/>
+  <path d="M42 28h-7a7 7 0 0 0 0 14h7" stroke-width="2.2"/>
+  <path d="M78 28h7a7 7 0 0 1 0 14h-7" stroke-width="2.2"/>
+  <path d="M60 60v12" stroke-width="2.4"/>
+  <path d="M46 78h28" stroke-width="2.6"/>
+  <path d="M50 72h20l2 6H48l2-6Z" stroke-width="2.2"/>
+  <path d="M22 20v6M19 23h6" opacity="0.7"/>
+  <path d="M98 18v8M94 22h8" opacity="0.7"/>
+  <path d="M96 58v6M93 61h6" opacity="0.55"/>
+  <circle cx="24" cy="54" r="2.2" fill="currentColor" stroke="none" opacity="0.5"/>
+  <polygon points="60 31 62.2 35.4 67 36.1 63.5 39.5 64.3 44.3 60 42 55.7 44.3 56.5 39.5 53 36.1 57.8 35.4 60 31" fill="currentColor" stroke="none" opacity="0.85"/>
+</svg>
+

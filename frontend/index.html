@@ -10,15 +10,19 @@
   <body>
     <!-- index.html chỉ là khung; mọi thứ được vẽ bởi src/main.js -->
     <div id="app">
-      <header id="topbar"></header>
-      <main id="game">
-        <section id="board" aria-label="Bảng Sudoku"></section>
-        <aside id="side">
-          <div id="toolbar"></div>
-          <div id="numpad"></div>
-        </aside>
-      </main>
-      <div id="overlay"></div>
+      <div id="shell">
+        <header id="topbar"></header>
+        <main id="game">
+          <div id="board-wrap">
+            <section id="board" aria-label="Bảng Sudoku"></section>
+          </div>
+          <aside id="side">
+            <div id="toolbar"></div>
+            <div id="numpad"></div>
+          </aside>
+        </main>
+      </div>
+      <div id="overlay" class="hidden"></div>
     </div>
     <script type="module" src="/src/main.js"></script>
   </body>

@@ -344,3 +344,67 @@ func TestHintAndAutoComplete(t *testing.T) {
 		t.Fatalf("sau AutoComplete Status = %q, muốn won", g.View().Status)
 	}
 }
+
+func TestAutoNotesAndUndo(t *testing.T) {
+	g := newTestGame(t)
+
+	// Ghi chú thủ công ở ô 2 (chỉ ghi chú số 1).
+	if err := g.ToggleNote(2, 1); err != nil {
+		t.Fatalf("ToggleNote lỗi: %v", err)
+	}
+
+	// AutoNotes với overwrite=false: giữ nguyên ô 2, điền nháp cho các ô trống khác.
+	if err := g.AutoNotes(false); err != nil {
+		t.Fatalf("AutoNotes(false) lỗi: %v", err)
+	}
+	v := g.View()
+	if v.Cells[2].Notes != (1 << 1) {
+		t.Fatalf("AutoNotes(false) không được ghi đè ô 2 đã có nháp: got %b", v.Cells[2].Notes)
+	}
+	// Ô 0 là given (5) không được có notes.
+	if v.Cells[0].Notes != 0 || v.Cells[0].Value != 5 {
+		t.Fatalf("AutoNotes không được đụng ô đã có số")
+	}
+	// Ô 3 trống (hàng 0 có 5,3,7; cột 3 có 1,8,4; khối 1 có 7,1,9,5) -> ứng viên hợp lệ là {2,6}.
+	wantCell3 := (1 << 2) | (1 << 6)
+	if v.Cells[3].Notes != wantCell3 {
+		t.Fatalf("ô 3 notes = %b, muốn %b", v.Cells[3].Notes, wantCell3)
+	}
+
+	// Undo 1 lần: khôi phục toàn bộ bảng về trạng thái chỉ có ghi chú ở ô 2.
+	g.Undo()
+	v = g.View()
+	if v.Cells[2].Notes != (1 << 1) {
+		t.Fatalf("sau Undo ô 2 phải còn ghi chú cũ: got %b", v.Cells[2].Notes)
+	}
+	if v.Cells[3].Notes != 0 {
+		t.Fatalf("sau Undo ô 3 phải về 0: got %b", v.Cells[3].Notes)
+	}
+
+	// AutoNotes với overwrite=true: ghi đè cả ô 2 (hàng 0 có 5,3,7; cột 2 có 8; khối 0 có 5,3,6,9,8 -> {1,2,4}).
+	if err := g.AutoNotes(true); err != nil {
+		t.Fatalf("AutoNotes(true) lỗi: %v", err)
+	}
+	wantCell2 := (1 << 1) | (1 << 2) | (1 << 4)
+	if got := g.View().Cells[2].Notes; got != wantCell2 {
+		t.Fatalf("AutoNotes(true) ô 2 = %b, muốn %b", got, wantCell2)
+	}
+
+	// Undo 1 lần: khôi phục ô 2 về (1<<1) và ô 3 về 0.
+	g.Undo()
+	v = g.View()
+	if v.Cells[2].Notes != (1<<1) || v.Cells[3].Notes != 0 {
+		t.Fatalf("Undo sau AutoNotes(true) không khôi phục đầy đủ: cell2=%b cell3=%b", v.Cells[2].Notes, v.Cells[3].Notes)
+	}
+}
+
+func TestAutoClearNotesToggle(t *testing.T) {
+	g := newTestGame(t)
+	g.SetAutoClearNotes(false)
+
+	_ = g.ToggleNote(3, 4)
+	_ = g.Place(2, 4) // điền đúng 4 ở ô 2 (peer của ô 3)
+	if g.View().Cells[3].Notes&(1<<4) == 0 {
+		t.Fatalf("khi tắt AutoClearNotes, ghi chú 4 ở ô peer phải được giữ lại")
+	}
+}

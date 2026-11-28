@@ -19,10 +19,10 @@ func main() {
 
 	err := wails.Run(&options.App{
 		Title:     "Sudoku",
-		Width:     1000,
-		Height:    740,
-		MinWidth:  760,
-		MinHeight: 620,
+		Width:     1040,
+		Height:    760,
+		MinWidth:  480,
+		MinHeight: 640,
 		AssetServer: &assetserver.Options{
 			Assets: assets,
 		},

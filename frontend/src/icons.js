@@ -1,0 +1,208 @@
+// icons.js — bộ biểu tượng SVG đơn sắc dùng currentColor và hình minh hoạ.
+import pencilSvg from '../assets/icons/pencil.svg?raw';
+import pencilSparkleSvg from '../assets/icons/pencil-sparkle.svg?raw';
+import eraserSvg from '../assets/icons/eraser.svg?raw';
+import undoSvg from '../assets/icons/undo.svg?raw';
+import redoSvg from '../assets/icons/redo.svg?raw';
+import lightbulbSvg from '../assets/icons/lightbulb.svg?raw';
+import checkSvg from '../assets/icons/check.svg?raw';
+import plusSvg from '../assets/icons/plus.svg?raw';
+import settingsSvg from '../assets/icons/settings.svg?raw';
+import chartSvg from '../assets/icons/chart.svg?raw';
+import clockSvg from '../assets/icons/clock.svg?raw';
+import mistakeSvg from '../assets/icons/mistake.svg?raw';
+import trophySvg from '../assets/icons/trophy.svg?raw';
+import starSvg from '../assets/icons/star.svg?raw';
+import trophyHeroSvg from '../assets/icons/trophy-hero.svg?raw';
+import emptyStatsSvg from '../assets/icons/empty-stats.svg?raw';
+
+const ICONS = {
+  pencil: pencilSvg,
+  'pencil-sparkle': pencilSparkleSvg,
+  eraser: eraserSvg,
+  undo: undoSvg,
+  redo: redoSvg,
+  lightbulb: lightbulbSvg,
+  check: checkSvg,
+  plus: plusSvg,
+  settings: settingsSvg,
+  chart: chartSvg,
+  clock: clockSvg,
+  mistake: mistakeSvg,
+  trophy: trophySvg,
+  star: starSvg,
+  'trophy-hero': trophyHeroSvg,
+  'empty-stats': emptyStatsSvg,
+};
+
+const parser = new DOMParser();
+
+/**
+ * Tạo phần tử SVG an toàn từ bộ icon tĩnh (không dùng innerHTML).
+ */
+export function createIcon(name, className = 'icon') {
+  const raw = ICONS[name];
+  if (!raw) {
+    const fallback = document.createElement('span');
+    fallback.className = className;
+    return fallback;
+  }
+  const doc = parser.parseFromString(raw, 'image/svg+xml');
+  const svg = document.importNode(doc.documentElement, true);
+  if (className) {
+    svg.classList.add(...className.split(' ').filter(Boolean));
+  }
+  return svg;
+}
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+function svgEl(tag, attrs = {}) {
+  const el = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    el.setAttribute(k, String(v));
+  }
+  return el;
+}
+
+/**
+ * Vẽ SVG bàn cờ thu nhỏ cho từng theme bằng đúng bảng màu của theme đó.
+ */
+export function createThemePreviewSvg(themeId) {
+  const svg = svgEl('svg', {
+    viewBox: '0 0 72 54',
+    class: 'theme-preview-svg',
+    'aria-hidden': 'true',
+  });
+  // Gán data-theme trực tiếp lên SVG để nó tự lấy đúng biến CSS của theme tương ứng!
+  svg.dataset.theme = themeId;
+
+  // Nền cửa sổ
+  svg.appendChild(svgEl('rect', { x: 0, y: 0, width: 72, height: 54, rx: 6, fill: 'var(--bg)' }));
+
+  // Bàn cờ 3x3 thu nhỏ bên trái (36x36 tại x=6, y=9)
+  const bx = 6;
+  const by = 9;
+  const size = 36;
+  const cell = size / 3;
+
+  svg.appendChild(
+    svgEl('rect', {
+      x: bx,
+      y: by,
+      width: size,
+      height: size,
+      rx: 3,
+      fill: 'var(--surface)',
+      stroke: 'var(--grid-line-strong)',
+      'stroke-width': 1.2,
+    })
+  );
+
+  // Ô nền xen kẽ (--surface-alt)
+  for (let r = 0; r < 3; r++) {
+    for (let c = 0; c < 3; c++) {
+      if ((r + c) % 2 === 1) {
+        svg.appendChild(
+          svgEl('rect', {
+            x: bx + c * cell + 0.5,
+            y: by + r * cell + 0.5,
+            width: cell - 1,
+            height: cell - 1,
+            fill: 'var(--surface-alt)',
+          })
+        );
+      }
+    }
+  }
+
+  // Ô highlight vùng & ô đang chọn
+  svg.appendChild(
+    svgEl('rect', {
+      x: bx + cell,
+      y: by,
+      width: cell,
+      height: size,
+      fill: 'var(--highlight)',
+    })
+  );
+  svg.appendChild(
+    svgEl('rect', {
+      x: bx + cell,
+      y: by + cell,
+      width: cell,
+      height: cell,
+      fill: 'var(--hl-selected)',
+    })
+  );
+
+  // Đường kẻ lưới
+  for (let i = 1; i < 3; i++) {
+    svg.appendChild(
+      svgEl('line', {
+        x1: bx + i * cell,
+        y1: by,
+        x2: bx + i * cell,
+        y2: by + size,
+        stroke: 'var(--grid-line-strong)',
+        'stroke-width': 1,
+      })
+    );
+    svg.appendChild(
+      svgEl('line', {
+        x1: bx,
+        y1: by + i * cell,
+        x2: bx + size,
+        y2: by + i * cell,
+        stroke: 'var(--grid-line-strong)',
+        'stroke-width': 1,
+      })
+    );
+  }
+
+  // Chấm tượng trưng số đề (--text), số người chơi (--text-user), số lỗi (--error)
+  svg.appendChild(svgEl('circle', { cx: bx + 6, cy: by + 6, r: 2.3, fill: 'var(--text)' }));
+  svg.appendChild(svgEl('circle', { cx: bx + 30, cy: by + 6, r: 2.3, fill: 'var(--text)' }));
+  svg.appendChild(svgEl('circle', { cx: bx + 18, cy: by + 18, r: 2.5, fill: 'var(--text-user)' }));
+  svg.appendChild(svgEl('circle', { cx: bx + 6, cy: by + 30, r: 2.3, fill: 'var(--text-user)' }));
+  svg.appendChild(svgEl('circle', { cx: bx + 30, cy: by + 30, r: 2.1, fill: 'var(--error)' }));
+
+  // Cụm nút thu nhỏ bên phải
+  svg.appendChild(
+    svgEl('rect', {
+      x: 47,
+      y: 9,
+      width: 19,
+      height: 8,
+      rx: 2.5,
+      fill: 'var(--accent)',
+    })
+  );
+  svg.appendChild(
+    svgEl('rect', {
+      x: 47,
+      y: 20,
+      width: 19,
+      height: 7,
+      rx: 2,
+      fill: 'var(--surface)',
+      stroke: 'var(--grid-line)',
+      'stroke-width': 0.8,
+    })
+  );
+  svg.appendChild(
+    svgEl('rect', {
+      x: 47,
+      y: 30,
+      width: 19,
+      height: 15,
+      rx: 2.5,
+      fill: 'var(--surface)',
+      stroke: 'var(--grid-line)',
+      'stroke-width': 0.8,
+    })
+  );
+
+  return svg;
+}
+

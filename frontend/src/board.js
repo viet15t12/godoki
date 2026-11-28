@@ -87,6 +87,9 @@ export function mountBoard(root) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'cell';
+    if ((Math.floor(row / 3) + Math.floor(col / 3)) % 2 === 1) {
+      btn.classList.add('alt-box');
+    }
     if (col === 2 || col === 5) btn.classList.add('box-right');
     if (row === 2 || row === 5) btn.classList.add('box-bottom');
 
