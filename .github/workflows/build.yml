@@ -1,0 +1,124 @@
+name: Build & Release Godoki
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    name: Go Unit Tests
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Run tests
+        run: go test -v ./internal/...
+
+  build:
+    name: Build (${{ matrix.name }})
+    needs: test
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux amd64
+            os: ubuntu-24.04
+            platform: linux
+            artifact_name: godoki-linux-amd64
+            file_name: godoki-linux-amd64.tar.gz
+          - name: Windows amd64
+            os: windows-latest
+            platform: windows
+            artifact_name: godoki-windows-amd64
+            file_name: godoki-windows-amd64.exe
+          - name: macOS Universal
+            os: macos-latest
+            platform: macos
+            artifact_name: godoki-macos-universal
+            file_name: godoki-macos-universal.zip
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install Linux dependencies
+        if: matrix.platform == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev
+
+      - name: Install Wails CLI
+        run: go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.1
+
+      - name: Build Linux executable
+        if: matrix.platform == 'linux'
+        run: |
+          wails build -tags webkit2_41 -clean
+          mkdir -p release
+          tar -czf release/${{ matrix.file_name }} -C build/bin godoki
+
+      - name: Build Windows executable
+        if: matrix.platform == 'windows'
+        shell: pwsh
+        run: |
+          wails build -clean
+          New-Item -ItemType Directory -Force -Path release | Out-Null
+          Copy-Item build/bin/godoki.exe release/${{ matrix.file_name }}
+
+      - name: Build macOS universal app
+        if: matrix.platform == 'macos'
+        run: |
+          wails build -platform darwin/universal -clean
+          mkdir -p release
+          ditto -c -k --sequesterRsrc --keepParent build/bin/godoki.app release/${{ matrix.file_name }}
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact_name }}
+          path: release/${{ matrix.file_name }}
+          retention-days: 30
+
+  release:
+    name: Create GitHub Release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Publish Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: release-assets/*
