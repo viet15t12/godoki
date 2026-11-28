@@ -34,3 +34,19 @@ export const redo = () => call('Redo', mockView);
 export const hint = () => call('Hint', () => ({ technique: 'mock', cell: -1, value: 0, highlight: [], reason: 'Gợi ý giả (chưa chạy trong Wails).' }));
 export const saveGame = (elapsedSec) => call('SaveGame', () => null, elapsedSec);
 export const loadGame = () => call('LoadGame', mockView);
+export const hasSavedGame = () => call('HasSavedGame', () => false);
+export const finishGame = (elapsedSec) =>
+  call('FinishGame', () => ({ score: 0, elapsedSec, newBestTime: false, newBestScore: false }), elapsedSec);
+export const getStats = () =>
+  call('GetStats', () => ({ version: 1, byDiff: {} }));
+export const getSettings = () =>
+  call('GetSettings', () => ({
+    theme: 'dark',
+    highlightAreas: true,
+    highlightSame: true,
+    showRemaining: true,
+    animations: true,
+    maxMistakes: 3,
+    lightningMode: false,
+  }));
+export const saveSettings = (settings) => call('SaveSettings', () => null, settings);

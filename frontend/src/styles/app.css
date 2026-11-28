@@ -65,6 +65,18 @@ button:focus-visible {
   font-weight: 600;
 }
 
+.topbar-btn {
+  padding: 6px 12px;
+  background: var(--surface);
+  border: 1px solid var(--grid-thin);
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text);
+  transition: background-color var(--dur-fast) ease;
+}
+.topbar-btn:hover { background: var(--surface-hover); }
+
 /* Khu vực chính */
 #game {
   flex: 1;
@@ -403,6 +415,46 @@ button:focus-visible {
   display: flex;
   justify-content: flex-end;
   gap: 10px;
+}
+
+.stats-modal {
+  max-width: 480px;
+}
+
+.stats-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.stats-table th,
+.stats-table td {
+  padding: 8px 6px;
+  text-align: center;
+  border-bottom: 1px solid var(--grid-thin);
+}
+
+.stats-table th:first-child,
+.stats-table td:first-child {
+  text-align: left;
+  font-weight: 600;
+}
+
+.stats-table th {
+  color: var(--text-dim);
+  font-weight: 600;
+  font-size: 0.8rem;
+}
+
+.record-badge {
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--hl-same);
+  color: var(--text);
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-align: center;
 }
 
 /* Cửa sổ hẹp */

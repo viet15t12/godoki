@@ -259,3 +259,41 @@ func TestWinGame(t *testing.T) {
 		t.Fatalf("Erase sau khi thắng phải trả lỗi")
 	}
 }
+
+func TestScoringComboAndLost(t *testing.T) {
+	g := newTestGame(t)
+
+	// Điền đúng 2 lần liên tiếp -> combo = 2, điểm = 10 + (10+2) = 22.
+	_ = g.Place(2, 4)
+	_ = g.Place(3, 6)
+	v := g.View()
+	if v.Combo != 2 || v.Score != 22 {
+		t.Fatalf("Combo=%d Score=%d, muốn Combo=2 Score=22", v.Combo, v.Score)
+	}
+
+	// Điền sai 3 lần -> mất combo, Status = "lost".
+	_ = g.Place(5, 1) // sai (đáp án 8)
+	if g.View().Combo != 0 {
+		t.Fatalf("sai phải reset combo về 0")
+	}
+	_ = g.Place(5, 2) // sai
+	_ = g.Place(5, 3) // sai lần 3 -> thua
+	v = g.View()
+	if v.Status != "lost" || v.Mistakes != 3 {
+		t.Fatalf("Status=%q Mistakes=%d, muốn lost và 3", v.Status, v.Mistakes)
+	}
+}
+
+func TestUnlimitedMistakes(t *testing.T) {
+	puz, _ := sudoku.Parse(testPuzzleStr)
+	sol, _ := sudoku.Parse(testSolutionStr)
+	g := newFromGrids(puz, sol, sudoku.Easy)
+	g.maxMistakes = 0
+
+	for i := 0; i < 5; i++ {
+		_ = g.Place(2, (i%3)+1) // 1,2,3 đều sai (đáp án 4)
+	}
+	if g.View().Status != "playing" {
+		t.Fatalf("maxMistakes=0 không được thua")
+	}
+}

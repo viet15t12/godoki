@@ -1,6 +1,6 @@
 // numpad.js — bàn phím số 1-9, bút nháp, bút nhanh, undo/redo và phím tắt đầy đủ.
 import { state } from './state.js';
-import { placeNumber, toggleNote, erase, undo, redo } from './api.js';
+import { placeNumber, toggleNote, erase, undo, redo, saveSettings } from './api.js';
 
 function nextQuickDigit(remaining, current) {
   if (!remaining || !current || remaining[current] > 0) return current;
@@ -71,6 +71,7 @@ export function mountNumpad(numpadRoot, toolbarRoot) {
     { key: 'highlightAreas', label: 'Highlight vùng' },
     { key: 'highlightSame', label: 'Highlight số giống nhau' },
     { key: 'showRemaining', label: 'Hiện số còn lại' },
+    { key: 'lightningMode', label: 'Chế độ Tia chớp' },
   ];
   const settingInputs = {};
 
@@ -86,18 +87,37 @@ export function mountNumpad(numpadRoot, toolbarRoot) {
     input.className = 'setting-toggle';
     input.checked = Boolean(state.settings?.[item.key]);
     input.addEventListener('change', () => {
-      state.set({
-        settings: {
-          ...state.settings,
-          [item.key]: input.checked,
-        },
-      });
+      const next = {
+        ...state.settings,
+        [item.key]: input.checked,
+      };
+      state.set({ settings: next });
+      saveSettings(next).catch(() => {});
     });
 
     row.append(text, input);
     settingsPanel.appendChild(row);
     settingInputs[item.key] = input;
   }
+
+  const limitRow = document.createElement('label');
+  limitRow.className = 'setting-row';
+  const limitText = document.createElement('span');
+  limitText.textContent = 'Giới hạn 3 lỗi';
+  const limitInput = document.createElement('input');
+  limitInput.type = 'checkbox';
+  limitInput.className = 'setting-toggle';
+  limitInput.checked = (state.settings?.maxMistakes ?? 3) > 0;
+  limitInput.addEventListener('change', () => {
+    const next = {
+      ...state.settings,
+      maxMistakes: limitInput.checked ? 3 : 0,
+    };
+    state.set({ settings: next });
+    saveSettings(next).catch(() => {});
+  });
+  limitRow.append(limitText, limitInput);
+  settingsPanel.appendChild(limitRow);
 
   toolbarRoot.after(settingsPanel);
 
@@ -324,6 +344,7 @@ export function mountNumpad(numpadRoot, toolbarRoot) {
     for (const item of SETTING_ITEMS) {
       settingInputs[item.key].checked = Boolean(s.settings?.[item.key]);
     }
+    limitInput.checked = (s.settings?.maxMistakes ?? 3) > 0;
 
     for (let n = 1; n <= 9; n++) {
       const count = rem ? rem[n] : 0;

@@ -19,6 +19,8 @@ export const state = {
     showRemaining: true,
     animations: true,
     theme: 'dark',
+    maxMistakes: 3,
+    lightningMode: false,
   },
   _subs: new Set(),
   set(patch) {

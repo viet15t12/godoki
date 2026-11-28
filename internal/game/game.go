@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"sync"
 
+	"sudoku/internal/storage"
 	"sudoku/internal/sudoku"
 )
 
@@ -70,13 +71,28 @@ type Game struct {
 	maxMistakes int
 	score       int
 	combo       int
+	elapsedSec  int
 	status      string
+	finished    bool
 	undoStack   [][]cellDelta
 	redoStack   [][]cellDelta
 }
 
+// FinishResult trả về kết quả khi ván kết thúc (thắng/thua).
+type FinishResult struct {
+	Score        int  `json:"score"`
+	ElapsedSec   int  `json:"elapsedSec"`
+	NewBestTime  bool `json:"newBestTime"`
+	NewBestScore bool `json:"newBestScore"`
+}
+
 // New tạo ván mới theo độ khó ("easy" | "medium" | "hard" | "expert").
 func New(difficulty string) (*Game, error) {
+	return NewWithMaxMistakes(difficulty, defaultMaxMistakes)
+}
+
+// NewWithMaxMistakes tạo ván mới với giới hạn lỗi tuỳ chọn (0 = không giới hạn).
+func NewWithMaxMistakes(difficulty string, maxMistakes int) (*Game, error) {
 	d, err := sudoku.ParseDifficulty(difficulty)
 	if err != nil {
 		return nil, err
@@ -85,7 +101,11 @@ func New(difficulty string) (*Game, error) {
 	if err != nil {
 		return nil, err
 	}
-	return newFromGrids(puzzle, solution, d), nil
+	g := newFromGrids(puzzle, solution, d)
+	if maxMistakes >= 0 {
+		g.maxMistakes = maxMistakes
+	}
+	return g, nil
 }
 
 func newFromGrids(puzzle, solution sudoku.Grid, d sudoku.Difficulty) *Game {
@@ -133,6 +153,7 @@ func (g *Game) View() View {
 		MaxMistake: g.maxMistakes,
 		Score:      g.score,
 		Combo:      g.combo,
+		ElapsedSec: g.elapsedSec,
 		Difficulty: g.difficulty.String(),
 		Status:     g.status,
 		CanUndo:    playing && len(g.undoStack) > 0,
@@ -193,6 +214,8 @@ func (g *Game) Place(idx, n int) error {
 	var deltas []cellDelta
 	if n == int(g.solution[idx]) {
 		cell.Wrong = false
+		g.combo++
+		g.score += placeScore(g.difficulty, g.combo)
 		deltas = append(deltas, cellDelta{idx: idx, before: before, after: *cell})
 
 		// Tự xoá ghi chú số n ở các ô cùng hàng, cột, khối 3x3.
@@ -212,6 +235,9 @@ func (g *Game) Place(idx, n int) error {
 		cell.Wrong = true
 		g.mistakes++
 		g.combo = 0
+		if g.maxMistakes > 0 && g.mistakes >= g.maxMistakes {
+			g.status = "lost"
+		}
 		deltas = append(deltas, cellDelta{idx: idx, before: before, after: *cell})
 	}
 
@@ -322,8 +348,142 @@ func (g *Game) Redo() {
 // Hint trả về gợi ý từng bước dựa trên sudoku.NextStep.
 func (g *Game) Hint() (HintView, error) { return HintView{}, ErrNotImplemented }
 
-// Save lưu ván dở xuống đĩa (giai đoạn 6, dùng package storage).
-func (g *Game) Save(elapsedSec int) error { return ErrNotImplemented }
+const saveFileName = "save.json"
+
+type savedGame struct {
+	Version     int          `json:"version"`
+	Puzzle      [81]uint8    `json:"puzzle"`
+	Solution    [81]uint8    `json:"solution"`
+	Cells       [81]CellView `json:"cells"`
+	Difficulty  string       `json:"difficulty"`
+	Mistakes    int          `json:"mistakes"`
+	MaxMistakes int          `json:"maxMistakes"`
+	Score       int          `json:"score"`
+	Combo       int          `json:"combo"`
+	ElapsedSec  int          `json:"elapsedSec"`
+}
+
+// Status trả về trạng thái hiện tại của ván ("playing" | "won" | "lost").
+func (g *Game) Status() string {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	return g.status
+}
+
+// ElapsedSec trả về số giây đã lưu gần nhất.
+func (g *Game) ElapsedSec() int {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	return g.elapsedSec
+}
+
+// Finish chốt điểm thưởng thắng, cập nhật thống kê và xoá file lưu ván dở.
+func (g *Game) Finish(elapsedSec int) (FinishResult, error) {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+
+	if elapsedSec < 0 {
+		elapsedSec = 0
+	}
+	if g.finished {
+		return FinishResult{Score: g.score, ElapsedSec: g.elapsedSec}, nil
+	}
+	g.elapsedSec = elapsedSec
+	if g.status == "won" {
+		g.score += winBonus(g.difficulty, elapsedSec)
+	}
+	g.finished = true
+
+	st := storage.LoadStats()
+	diffKey := g.difficulty.String()
+	ds := st.ByDiff[diffKey]
+	ds.Played++
+	res := FinishResult{Score: g.score, ElapsedSec: elapsedSec}
+
+	if g.status == "won" {
+		ds.Won++
+		ds.TotalTime += elapsedSec
+		ds.WinStreak++
+		if ds.WinStreak > ds.BestStreak {
+			ds.BestStreak = ds.WinStreak
+		}
+		if ds.BestTime == 0 || elapsedSec < ds.BestTime {
+			ds.BestTime = elapsedSec
+			res.NewBestTime = true
+		}
+		if g.score > ds.BestScore {
+			ds.BestScore = g.score
+			res.NewBestScore = true
+		}
+	} else {
+		ds.WinStreak = 0
+	}
+	st.ByDiff[diffKey] = ds
+
+	_ = storage.SaveStats(st)
+	_ = storage.Remove(saveFileName)
+	return res, nil
+}
+
+// Save lưu ván dở xuống đĩa (dùng package storage).
+func (g *Game) Save(elapsedSec int) error {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+
+	if g.status != "playing" {
+		return storage.Remove(saveFileName)
+	}
+	if elapsedSec >= 0 {
+		g.elapsedSec = elapsedSec
+	}
+	sg := savedGame{
+		Version:     storage.CurrentVersion,
+		Puzzle:      g.puzzle,
+		Solution:    g.solution,
+		Cells:       g.cells,
+		Difficulty:  g.difficulty.String(),
+		Mistakes:    g.mistakes,
+		MaxMistakes: g.maxMistakes,
+		Score:       g.score,
+		Combo:       g.combo,
+		ElapsedSec:  g.elapsedSec,
+	}
+	return storage.WriteJSON(saveFileName, sg)
+}
+
+// HasSavedGame cho biết có ván dở đang lưu trên đĩa hay không.
+func HasSavedGame() bool {
+	return storage.Exists(saveFileName)
+}
+
+// DeleteSave xoá file lưu ván dở (nếu có).
+func DeleteSave() error {
+	return storage.Remove(saveFileName)
+}
 
 // Load đọc ván dở đã lưu.
-func Load() (*Game, error) { return nil, ErrNotImplemented }
+func Load() (*Game, error) {
+	var sg savedGame
+	if err := storage.ReadJSON(saveFileName, &sg); err != nil {
+		return nil, err
+	}
+	if sg.Version != storage.CurrentVersion {
+		return nil, errors.New("phiên bản file lưu không tương thích")
+	}
+	d, err := sudoku.ParseDifficulty(sg.Difficulty)
+	if err != nil {
+		return nil, err
+	}
+	return &Game{
+		puzzle:      sg.Puzzle,
+		solution:    sg.Solution,
+		cells:       sg.Cells,
+		difficulty:  d,
+		mistakes:    sg.Mistakes,
+		maxMistakes: sg.MaxMistakes,
+		score:       sg.Score,
+		combo:       sg.Combo,
+		elapsedSec:  sg.ElapsedSec,
+		status:      "playing",
+	}, nil
+}

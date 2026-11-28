@@ -8,6 +8,7 @@ import (
 	"context"
 
 	"sudoku/internal/game"
+	"sudoku/internal/storage"
 )
 
 type App struct {
@@ -20,15 +21,19 @@ func NewApp() *App { return &App{} }
 func (a *App) startup(ctx context.Context) { a.ctx = ctx }
 
 func (a *App) shutdown(ctx context.Context) {
-	// TODO (giai đoạn 6): tự lưu ván đang chơi khi đóng cửa sổ.
+	if a.game != nil && a.game.Status() == "playing" {
+		_ = a.game.Save(a.game.ElapsedSec())
+	}
 }
 
 // NewGame tạo ván mới theo độ khó: "easy" | "medium" | "hard" | "expert".
 func (a *App) NewGame(difficulty string) (game.View, error) {
-	g, err := game.New(difficulty)
+	settings := storage.LoadSettings()
+	g, err := game.NewWithMaxMistakes(difficulty, settings.MaxMistakes)
 	if err != nil {
 		return game.View{}, err
 	}
+	_ = game.DeleteSave()
 	a.game = g
 	return g.View(), nil
 }
@@ -63,8 +68,14 @@ func (a *App) Redo() game.View { a.game.Redo(); return a.game.View() }
 // Hint trả về gợi ý từng bước (chưa điền hộ).
 func (a *App) Hint() (game.HintView, error) { return a.game.Hint() }
 
-// SaveGame / LoadGame: lưu và tải ván dở (giai đoạn 6).
-func (a *App) SaveGame(elapsedSec int) error { return a.game.Save(elapsedSec) }
+// SaveGame / LoadGame: lưu và tải ván dở.
+func (a *App) SaveGame(elapsedSec int) error {
+	if a.game == nil {
+		return nil
+	}
+	return a.game.Save(elapsedSec)
+}
+
 func (a *App) LoadGame() (game.View, error) {
 	g, err := game.Load()
 	if err != nil {
@@ -73,3 +84,23 @@ func (a *App) LoadGame() (game.View, error) {
 	a.game = g
 	return g.View(), nil
 }
+
+// HasSavedGame kiểm tra có ván dở đang lưu hay không.
+func (a *App) HasSavedGame() bool { return game.HasSavedGame() }
+
+// FinishGame chốt điểm thắng/thua và cập nhật thống kê.
+func (a *App) FinishGame(elapsedSec int) (game.FinishResult, error) {
+	if a.game == nil {
+		return game.FinishResult{}, nil
+	}
+	return a.game.Finish(elapsedSec)
+}
+
+// GetStats trả về thống kê theo độ khó.
+func (a *App) GetStats() storage.Stats { return storage.LoadStats() }
+
+// GetSettings trả về cài đặt người dùng.
+func (a *App) GetSettings() storage.Settings { return storage.LoadSettings() }
+
+// SaveSettings lưu cài đặt người dùng.
+func (a *App) SaveSettings(s storage.Settings) error { return storage.SaveSettings(s) }
