@@ -17,14 +17,96 @@ func GenerateFull() Grid {
 	return generateFullWithRand(rng)
 }
 
+// MinClues là số ô cho sẵn tối thiểu theo giới hạn toán học cho đề có nghiệm duy nhất.
+const MinClues = 17
+
 func generateFullWithRand(rng *rand.Rand) Grid {
 	s, _ := newSolverState(Grid{})
-	// Điền ngẫu nhiên hàng đầu tiên để phá đối xứng nhanh hơn.
-	for c, v := range rng.Perm(9) {
-		s.place(c, uint8(v+1))
+	// Điền trước 3 khối chéo (0, 4, 8) bằng hoán vị ngẫu nhiên vì chúng độc lập.
+	for _, box := range [3]int{0, 4, 8} {
+		br := (box / 3) * 3
+		bc := (box % 3) * 3
+		perm := rng.Perm(9)
+		for k, v := range perm {
+			idx := (br+k/3)*9 + (bc + k%3)
+			s.place(idx, uint8(v+1))
+		}
 	}
 	s.solveRandom(rng)
 	return s.grid
+}
+
+// Dig đào ô từ một bảng đáp án đầy đủ về khoảng [minClue, maxClue],
+// luôn đảm bảo đề có đúng 1 nghiệm và không bao giờ dưới MinClues (17).
+// Nếu symmetric = true, đào theo cặp đối xứng xoay 180 độ (r,c) và (8-r,8-c).
+func Dig(solution Grid, minClue, maxClue int, symmetric bool, rng *rand.Rand) (Grid, bool) {
+	if minClue < MinClues {
+		minClue = MinClues
+	}
+	if maxClue < minClue {
+		maxClue = minClue
+	}
+	puzzle := solution
+	clues := 81
+	targetClues := minClue
+	if maxClue > minClue {
+		targetClues = minClue + rng.IntN(maxClue-minClue+1)
+	}
+
+	if symmetric {
+		// 41 nhóm: 40 cặp đối xứng (i, 80-i) với i < 40 và ô trung tâm 40.
+		order := rng.Perm(41)
+		for _, idx := range order {
+			if clues <= targetClues {
+				break
+			}
+			mirror := 80 - idx
+			if idx == mirror {
+				if puzzle[idx] == 0 {
+					continue
+				}
+				backup := puzzle[idx]
+				puzzle[idx] = 0
+				if CountSolutions(puzzle, 2) != 1 {
+					puzzle[idx] = backup
+					continue
+				}
+				clues--
+			} else {
+				if clues-2 < minClue {
+					continue
+				}
+				if puzzle[idx] == 0 || puzzle[mirror] == 0 {
+					continue
+				}
+				b1, b2 := puzzle[idx], puzzle[mirror]
+				puzzle[idx], puzzle[mirror] = 0, 0
+				if CountSolutions(puzzle, 2) != 1 {
+					puzzle[idx], puzzle[mirror] = b1, b2
+					continue
+				}
+				clues -= 2
+			}
+		}
+	} else {
+		for _, idx := range rng.Perm(81) {
+			if clues <= targetClues {
+				break
+			}
+			backup := puzzle[idx]
+			puzzle[idx] = 0
+			if CountSolutions(puzzle, 2) != 1 {
+				puzzle[idx] = backup
+				continue
+			}
+			clues--
+		}
+	}
+
+	if clues > maxClue || clues < MinClues {
+		return Grid{}, false
+	}
+	return puzzle, true
 }
 
 func (s *solverState) solveRandom(rng *rand.Rand) bool {

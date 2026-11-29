@@ -86,3 +86,14 @@ func Candidates(g *Grid, idx int) uint16 {
 func IsValidPlacement(g *Grid, idx int, n uint8) bool {
 	return Candidates(g, idx)&(1<<n) != 0
 }
+
+// ClueCount trả về số ô đã điền (khác 0) trên bảng.
+func ClueCount(g Grid) int {
+	n := 0
+	for _, v := range g {
+		if v != 0 {
+			n++
+		}
+	}
+	return n
+}

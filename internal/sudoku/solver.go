@@ -99,23 +99,46 @@ func Solve(g Grid) (solved Grid, ok bool) {
 }
 
 func (s *solverState) solveFirst() bool {
-	idx, cands := s.nextMRV()
-	if idx == -1 {
-		return true
-	}
-	if cands == 0 {
-		return false
-	}
-	for cands != 0 {
-		v := uint8(bits.TrailingZeros16(cands))
-		cands &= cands - 1
-		s.place(idx, v)
-		if s.solveFirst() {
+	// Lan truyền naked single trước khi rẽ nhánh để tăng tốc.
+	var placed [81]int
+	var placedVal [81]uint8
+	nPlaced := 0
+	defer func() {
+		for i := nPlaced - 1; i >= 0; i-- {
+			s.remove(placed[i], placedVal[i])
+		}
+	}()
+
+	for {
+		idx, cands := s.nextMRV()
+		if idx == -1 {
+			// Bảng đã điền đầy; giữ nguyên kết quả trước khi trả về.
+			nPlaced = 0
 			return true
 		}
-		s.remove(idx, v)
+		if cands == 0 {
+			return false
+		}
+		if bits.OnesCount16(cands) == 1 {
+			v := uint8(bits.TrailingZeros16(cands))
+			s.place(idx, v)
+			placed[nPlaced] = idx
+			placedVal[nPlaced] = v
+			nPlaced++
+			continue
+		}
+		for cands != 0 {
+			v := uint8(bits.TrailingZeros16(cands))
+			cands &= cands - 1
+			s.place(idx, v)
+			if s.solveFirst() {
+				nPlaced = 0
+				return true
+			}
+			s.remove(idx, v)
+		}
+		return false
 	}
-	return false
 }
 
 // CountSolutions đếm số nghiệm của g nhưng dừng sớm khi đạt limit.
@@ -136,22 +159,42 @@ func (s *solverState) countRec(limit int, count *int) {
 	if *count >= limit {
 		return
 	}
-	idx, cands := s.nextMRV()
-	if idx == -1 {
-		*count++
-		return
-	}
-	if cands == 0 {
-		return
-	}
-	for cands != 0 {
-		v := uint8(bits.TrailingZeros16(cands))
-		cands &= cands - 1
-		s.place(idx, v)
-		s.countRec(limit, count)
-		s.remove(idx, v)
-		if *count >= limit {
+	var placed [81]int
+	var placedVal [81]uint8
+	nPlaced := 0
+	defer func() {
+		for i := nPlaced - 1; i >= 0; i-- {
+			s.remove(placed[i], placedVal[i])
+		}
+	}()
+
+	for {
+		idx, cands := s.nextMRV()
+		if idx == -1 {
+			*count++
 			return
 		}
+		if cands == 0 {
+			return
+		}
+		if bits.OnesCount16(cands) == 1 {
+			v := uint8(bits.TrailingZeros16(cands))
+			s.place(idx, v)
+			placed[nPlaced] = idx
+			placedVal[nPlaced] = v
+			nPlaced++
+			continue
+		}
+		for cands != 0 {
+			v := uint8(bits.TrailingZeros16(cands))
+			cands &= cands - 1
+			s.place(idx, v)
+			s.countRec(limit, count)
+			s.remove(idx, v)
+			if *count >= limit {
+				return
+			}
+		}
+		return
 	}
 }
