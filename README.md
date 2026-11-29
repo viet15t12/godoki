@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>Ứng dụng Sudoku offline đa nền tảng cho máy tính — viết bằng Go &amp; Wails v2</strong><br />
-  Không quảng cáo · Nhẹ, nhanh · Dashboard Chuỗi &amp; Năng lực trí não · 11 giao diện
+  Không quảng cáo · 6 cấp độ suy luận chuẩn người chơi · 41 thành tựu · Âm thanh Web Audio API · 11 giao diện
 </p>
 
 <p align="center">
@@ -21,12 +21,13 @@
 
 ---
 
-## Dashboard quản lý chính & Hệ thống Chuỗi (Streak)
+## Dashboard quản lý chính, Chuỗi & Thành tựu
 
 Ngay khi mở ứng dụng, **Dashboard quản lý chính** hiển thị toàn cảnh tiến độ luyện tập của bạn:
-- **Hệ thống Chuỗi ngày (Streak)**: theo dõi số ngày hoàn thành Sudoku liên tiếp, kỷ lục chuỗi dài nhất, trạng thái giữ chuỗi trong ngày và lịch hoạt động **7 ngày trong tuần (`T2` – `CN`)**.
+- **Hệ thống Chuỗi ngày (Streak & Streak Freeze)**: theo dõi số ngày hoàn thành Sudoku liên tiếp, kỷ lục chuỗi dài nhất, trạng thái giữ chuỗi trong ngày, lịch hoạt động **7 ngày trong tuần (`T2` – `CN`)** và cơ chế đóng băng chuỗi bảo vệ tiến độ.
 - **Thẻ Năng lực trí não**: hiển thị nhanh điểm tuần hiện tại (`0–100`), so sánh với tuần trước và mở báo cáo chi tiết chỉ bằng 1 chạm.
-- **Chơi nhanh & Tiếp tục ván dở**: chọn ngay 1 trong 4 độ khó hoặc quay lại ván đang chơi dở bất cứ lúc nào (đồng hồ tự động tạm dừng & lưu khi về trang chủ).
+- **6 cấp độ khó & Chơi nhanh**: chọn ngay 1 trong 6 cấp độ (**Dễ**, **Trung bình**, **Khó**, **Chuyên gia**, **Bậc thầy**, **Cực khó**) với bộ sinh đề nền (puzzle pool) tức thì hoặc tiếp tục ván đang chơi dở bất cứ lúc nào (đồng hồ tự động tạm dừng & lưu khi về trang chủ).
+- **Hệ thống 41 Thành tựu (Achievements)**: mở khoá huy hiệu theo cấp độ Đồng / Bạc / Vàng / Bạch kim, lọc theo nhóm thẻ, theo dõi tiến độ thành tựu sắp đạt và hiển thị thông báo nổi (toast) kèm âm thanh khi mở khoá.
 - **Tổng quan KPI**: Tổng ván chơi, Tỉ lệ thắng, Số ván thắng hoàn hảo và Điểm cao nhất.
 
 <p align="center">
@@ -40,16 +41,15 @@ Ngay khi mở ứng dụng, **Dashboard quản lý chính** hiển thị toàn c
 Mỗi tuần (Thứ Hai – Chủ Nhật), Godoki tổng hợp lịch sử các ván thắng để tính điểm **Năng lực trí não** trên thang **100 điểm**, hỗ trợ chuyển đổi giữa **Tuần này** và **Tuần trước** kèm hộp giải thích chi tiết `(i)`:
 
 <p align="center">
-  <img src="./assets/preview-brainpower.svg" alt="Báo cáo Năng lực trí não và giải thích 5 hạng mục" width="100%" />
+  <img src="./assets/preview-brainpower.svg" alt="Báo cáo Năng lực trí não" width="100%" />
 </p>
 
 | Hạng mục | Điểm tối đa | Ý nghĩa cốt lõi |
 | :--- | :---: | :--- |
-| **Độ chính xác** | **30** | Tỉ lệ & số lượng ván thắng hoàn hảo (`0` lỗi, không gợi ý, không hoàn tác) |
-| **Tốc độ** | **25** | Thời gian hoàn thành nhanh so với mốc chuẩn độ khó (Dễ `300s`, Vừa `600s`, Khó `900s`, Cực khó `1500s`) |
-| **Cường độ** | **20** | Độ khó trung bình của các câu đố đã giải trong tuần |
-| **Sức bền** | **15** | Số ngày hoạt động hoàn thành câu đố trong tuần (tối đa `7/7` ngày) |
-| **Bùng nổ** | **10** | Kỷ lục số câu đố hoàn thành nhiều nhất trong một ngày của tuần |
+| **Đều đặn** | **30** | Số ngày trong tuần có ít nhất một ván thắng (tối đa `7/7` ngày) |
+| **Chính xác** | **25** | Ít lỗi và ít dùng gợi ý trong các ván thắng |
+| **Tốc độ** | **25** | Thời gian hoàn thành nhanh so với thời gian chuẩn (par) của từng cấp độ |
+| **Độ khó** | **20** | Mức độ thử thách trung bình của các cấp độ đã chinh phục trong tuần |
 
 ---
 
@@ -61,7 +61,8 @@ Mỗi tuần (Thứ Hai – Chủ Nhật), Godoki tổng hợp lịch sử các 
 
 ### Tính năng nổi bật
 
-- **4 mức độ khó chuẩn kiểu người**: **Dễ**, **Vừa**, **Khó**, **Cực khó** — bộ sinh đề và chấm độ khó đánh giá theo kỹ thuật suy luận của người chơi, đảm bảo mỗi đề có **duy nhất 1 nghiệm**.
+- **6 mức độ khó chuẩn kiểu người**: **Dễ**, **Trung bình**, **Khó**, **Chuyên gia**, **Bậc thầy**, **Cực khó** — bộ sinh đề và bộ giải mô phỏng kỹ thuật suy luận của người chơi (từ Naked/Hidden Single, Locked Candidates, Pair/Triple/Quad tới X-Wing, Swordfish, XY/XYZ-Wing, Unique Rectangle, Jellyfish, X-Chain, AIC, Forcing Chain), đảm bảo mỗi đề có **duy nhất 1 nghiệm**.
+- **Âm thanh hiệu ứng thuần Web Audio API**: Tổng hợp âm thanh nhẹ nhàng trực tiếp không cần file audio ngoài cho mọi thao tác (chọn ô, ghi chú bút chì, nháp nhanh, xoá, hoàn tác/làm lại, gợi ý) và quá trình giải (điền đúng tăng cao độ theo combo, báo lỗi trầm ấm, hoàn thành hàng/cột/khối 3×3, hoàn thành chữ số, chiến thắng & mở khoá thành tựu). Hỗ trợ bật/tắt nhanh ngay trên **Topbar**, trong **Cài đặt** hoặc bằng phím tắt `M`.
 - **Bút chì & Bút chì nhanh (Auto Notes)**: Ghi chú ứng viên theo từng ô, tự động xoá nháp khi điền số đúng, và điền nhanh toàn bộ nháp hợp lệ cho các ô trống (có tuỳ chọn giữ nháp cũ hoặc ghi đè).
 - **Chế độ Tia chớp (Lightning Mode)**: Chọn số trước trên bảng chọn số hoặc nhấn phím `1–9` để tự động làm nổi bật các số trùng và ghi chú nháp tương ứng, sau đó chạm nhanh liên tiếp vào các ô cần điền.
 - **Chia sẻ đề bằng mã ngắn Base62 & ảnh PNG thành tích**: Mỗi ván chơi gắn với một mã ngắn **13 ký tự** (`0-9`, `a-z`, `A-Z`) kết hợp độ khó và seed sinh đề. Khi thắng, bạn có thể copy mã hoặc xuất **ảnh PNG thành tích** kèm **ma trận đề gốc chưa giải** và mã ngắn để người khác nhập lại và giải đúng cùng một đề.
@@ -153,18 +154,21 @@ godoki/
 │   └── src/
 │       ├── api.js                # Cầu nối duy nhất gọi Go (có mock khi dev)
 │       ├── dashboard.js          # Dashboard chính, Chuỗi & Báo cáo Năng lực trí não
+│       ├── achievements.js       # Giao diện 41 thành tựu & thông báo mở khoá
+│       ├── levels.js             # Cấu hình 6 cấp độ khó & màu sắc
 │       ├── board.js              # Bảng 9x9, highlight & điều khiển bàn phím
-│       ├── numpad.js             # Bàn phím số 1-9 & thanh công cụ
+│       ├── numpad.js             # Bàn phím số 1-9, thanh công cụ & phím tắt
+│       ├── sound.js              # Tổng hợp âm thanh hiệu ứng thuần Web Audio API
 │       ├── effects.js            # Hoạt ảnh điểm, confetti & hiệu ứng tuyết rơi Winter Noel
 │       ├── shareCard.js          # Vẽ ảnh PNG thành tích kèm đề gốc chưa giải & mã chia sẻ
-│       ├── main.js               # Khởi tạo, đồng hồ, modal Cài đặt & Thống kê
+│       ├── main.js               # Khởi tạo, đồng hồ, nút âm thanh, modal Cài đặt & Thống kê
 │       └── styles/
 │           ├── theme.css         # Toàn bộ biến màu của 11 theme
 │           └── app.css           # Bố cục responsive & kiểu dáng
 ├── internal/
-│   ├── sudoku/                   # Sinh đề, giải, chấm độ khó & gợi ý
+│   ├── sudoku/                   # Sinh đề, pool nền, bộ giải người chơi nâng cao & gợi ý
 │   ├── game/                     # Quản lý ván chơi, undo/redo, tính điểm & perfect win
-│   └── storage/                  # Lưu cài đặt, ván dở, thống kê, lịch sử, chuỗi & Brain Power
+│   └── storage/                  # Lưu cài đặt, ván dở, thống kê, chuỗi, Brain Power, thành tựu & migration
 ├── app.go                        # Binding các phương thức Go sang JS
 ├── main.go                       # Điểm vào Wails & cấu hình cửa sổ
 ├── logo.svg                      # Logo gốc dạng vector của Godoki
