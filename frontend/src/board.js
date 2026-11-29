@@ -2,6 +2,17 @@
 import { state } from './state.js';
 import { placeNumber, toggleNote } from './api.js';
 import { floatScore, rippleUnit, confetti, shakeCell } from './effects.js';
+import {
+  playSelect,
+  playPlace,
+  playNote,
+  playWrong,
+  playUnitComplete,
+  playDigitComplete,
+  playHalfway,
+  playWin,
+  playLose,
+} from './sound.js';
 
 function nextQuickDigit(remaining, current) {
   if (!remaining || !current || remaining[current] > 0) return current;
@@ -29,6 +40,7 @@ export function mountBoard(root) {
   let prevStatus = '';
   let halfCelebrated = false;
   let prevViewRef = null;
+  let prevRemaining = null;
 
   function computeConflicts(cells) {
     const conflicts = new Uint8Array(81);
@@ -68,10 +80,13 @@ export function mountBoard(root) {
     if (!target || target.given || (target.value > 0 && !target.wrong)) return;
     try {
       const elapsed = state.view.elapsedSec || 0;
-      const view =
-        state.mode === 'note'
-          ? await toggleNote(idx, digit)
-          : await placeNumber(idx, digit);
+      const isNote = state.mode === 'note';
+      const view = isNote
+        ? await toggleNote(idx, digit)
+        : await placeNumber(idx, digit);
+      if (isNote) {
+        playNote();
+      }
       const nextQuick = nextQuickDigit(view.remaining, digit);
       state.set({
         view: { ...view, elapsedSec: elapsed },
@@ -118,6 +133,16 @@ export function mountBoard(root) {
     btn.append(valueEl, notesEl);
 
     btn.addEventListener('click', () => {
+      const target = state.view?.cells?.[i];
+      const willQuickPlace =
+        state.quickDigit > 0 &&
+        state.view?.status === 'playing' &&
+        target &&
+        !target.given &&
+        (target.value === 0 || target.wrong);
+      if (!willQuickPlace) {
+        playSelect();
+      }
       state.set({ selected: i });
       if (state.quickDigit > 0) {
         applyQuickDigit(i);
@@ -216,11 +241,14 @@ export function mountBoard(root) {
       Array.from({ length: 9 }, (_, k) => k * 9 + c),
       Array.from({ length: 9 }, (_, k) => (br + Math.floor(k / 3)) * 9 + (bc + (k % 3))),
     ];
+    let completed = false;
     for (const u of unitIndices) {
       if (u.every((i) => cells[i].value > 0 && !cells[i].wrong)) {
         rippleUnit(u.map((i) => cellRefs[i].btn));
+        completed = true;
       }
     }
+    return completed;
   }
 
   state.subscribe((s) => {
@@ -284,28 +312,58 @@ export function mountBoard(root) {
           }
         }
 
+        const justWon = s.view.status === 'won' && prevStatus !== 'won';
+        const justLost = s.view.status === 'lost' && prevStatus !== 'lost';
+
         if (placedCorrectIdx >= 0) {
           if (scoreDelta > 0) {
             floatScore(cellRefs[placedCorrectIdx].btn, `+${scoreDelta}`);
           }
-          checkUnitComplete(cells, placedCorrectIdx);
+          const unitCompleted = checkUnitComplete(cells, placedCorrectIdx);
+          const placedDigit = cells[placedCorrectIdx].value;
+          const digitCompleted = Boolean(
+            placedDigit >= 1 &&
+              placedDigit <= 9 &&
+              prevRemaining &&
+              prevRemaining[placedDigit] > 0 &&
+              s.view.remaining?.[placedDigit] === 0
+          );
+          let halfTriggered = false;
           if (!halfCelebrated) {
             const toFill = cells.filter((c) => !c.given).length;
             const filled = cells.filter((c) => !c.given && c.value > 0 && !c.wrong).length;
             if (toFill > 0 && filled >= Math.ceil(toFill / 2) && filled < toFill) {
               halfCelebrated = true;
+              halfTriggered = true;
               confetti(false);
+            }
+          }
+          if (!justWon && !justLost) {
+            if (unitCompleted) {
+              playUnitComplete();
+            } else if (digitCompleted) {
+              playDigitComplete();
+            } else if (halfTriggered) {
+              playHalfway();
+            } else {
+              playPlace(s.view.combo || 0);
             }
           }
         }
         if (placedWrongIdx >= 0) {
           shakeCell(cellRefs[placedWrongIdx].btn);
+          if (!justLost) {
+            playWrong();
+          }
         }
       }
     }
 
     if (s.view.status === 'won' && prevStatus !== 'won') {
       confetti(true);
+      playWin();
+    } else if (s.view.status === 'lost' && prevStatus !== 'lost') {
+      playLose();
     }
     prevStatus = s.view.status;
     prevScore = s.view.score || 0;
@@ -335,6 +393,7 @@ export function mountBoard(root) {
 
     if (cellsChanged) {
       prevConflicts = conflicts;
+      prevRemaining = s.view.remaining ? [...s.view.remaining] : null;
       prevCells = cells.map((c) => ({
         value: c.value,
         given: c.given,

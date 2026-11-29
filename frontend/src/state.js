@@ -37,6 +37,7 @@ export const state = {
     highlightSame: true,
     showRemaining: true,
     animations: true,
+    soundEnabled: true,
     theme: 'dark',
     maxMistakes: 3,
     lightningMode: false,

@@ -22,6 +22,7 @@ import { mountDashboard, renderBrainPowerModal } from './dashboard.js';
 import { renderAchievementsModal, showAchievementToasts } from './achievements.js';
 import { createIcon, createThemePreviewSvg } from './icons.js';
 import { syncThemeEffects } from './effects.js';
+import { playToggle, playAutoNotes, playAchievement } from './sound.js';
 import { renderShareCardDataURL } from './shareCard.js';
 import { LEVELS, getLevelLabel } from './levels.js';
 
@@ -101,6 +102,20 @@ function mountTopbar(root, { onGoHome }) {
   const right = document.createElement('div');
   right.className = 'topbar-group';
 
+  const soundBtn = document.createElement('button');
+  soundBtn.type = 'button';
+  soundBtn.className = 'topbar-btn topbar-sound-btn';
+  const soundIconOn = createIcon('volume-on', 'icon icon-sm');
+  const soundIconOff = createIcon('volume-off', 'icon icon-sm hidden');
+  soundBtn.append(soundIconOn, soundIconOff);
+  soundBtn.addEventListener('click', () => {
+    const enabled = state.settings?.soundEnabled === false;
+    const next = { ...state.settings, soundEnabled: enabled };
+    state.set({ settings: next });
+    saveSettings(next).catch(() => {});
+    if (enabled) playToggle(true);
+  });
+
   const statsBtn = document.createElement('button');
   statsBtn.type = 'button';
   statsBtn.className = 'topbar-btn';
@@ -119,10 +134,18 @@ function mountTopbar(root, { onGoHome }) {
   const timerText = document.createElement('span');
   timerEl.appendChild(timerText);
 
-  right.append(statsBtn, timerEl);
+  right.append(soundBtn, statsBtn, timerEl);
   root.append(left, right);
 
   state.subscribe((s) => {
+    const soundOn = s.settings?.soundEnabled !== false;
+    soundIconOn.classList.toggle('hidden', !soundOn);
+    soundIconOff.classList.toggle('hidden', soundOn);
+    soundBtn.classList.toggle('is-muted', !soundOn);
+    soundBtn.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+    soundBtn.title = soundOn ? 'Âm thanh: Đang bật (M)' : 'Âm thanh: Đã tắt (M)';
+    soundBtn.setAttribute('aria-label', soundOn ? 'Tắt âm thanh (M)' : 'Bật âm thanh (M)');
+
     winterBadge.classList.toggle('hidden', s.settings?.theme !== 'winter');
     const curStreak = s.dashboard?.streak?.currentStreak ?? 0;
     streakText.textContent = String(curStreak);
@@ -225,6 +248,7 @@ function mountOverlay(root, { onRefreshDashboard, onGoHome }) {
     try {
       const elapsed = state.view.elapsedSec || 0;
       const view = await autoNotes(overwrite);
+      playAutoNotes();
       state.set({
         view: { ...view, elapsedSec: elapsed },
         hint: null,
@@ -459,6 +483,7 @@ function mountOverlay(root, { onRefreshDashboard, onGoHome }) {
     list.className = 'settings-list';
 
     const SETTING_ITEMS = [
+      { key: 'soundEnabled', label: 'Âm thanh hiệu ứng' },
       { key: 'autoClearNotes', label: 'Tự xoá nháp khi điền số' },
       { key: 'highlightAreas', label: 'Highlight hàng, cột, khối' },
       { key: 'highlightSame', label: 'Highlight số giống nhau' },
@@ -481,6 +506,9 @@ function mountOverlay(root, { onRefreshDashboard, onGoHome }) {
         const next = { ...state.settings, [item.key]: input.checked };
         state.set({ settings: next });
         saveSettings(next).catch(() => {});
+        if (item.key === 'soundEnabled' && input.checked) {
+          playToggle(true);
+        }
       });
 
       row.append(text, input);
@@ -824,6 +852,7 @@ function mountOverlay(root, { onRefreshDashboard, onGoHome }) {
           lastModalKey = '';
           if (res?.newlyUnlocked?.length) {
             showAchievementToasts(res.newlyUnlocked);
+            setTimeout(() => playAchievement(), 650);
           }
           state.set({ view: { ...s.view, score: res.score ?? s.view.score } });
           await onRefreshDashboard();

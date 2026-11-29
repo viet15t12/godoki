@@ -15,6 +15,7 @@ func TestWriteAndReadJSONInDir(t *testing.T) {
 		HighlightSame:  false,
 		ShowRemaining:  true,
 		Animations:     false,
+		SoundEnabled:   true,
 		MaxMistakes:    5,
 		LightningMode:  true,
 	}

@@ -13,6 +13,16 @@ import {
   saveSettings,
 } from './api.js';
 import { createIcon } from './icons.js';
+import {
+  playSelect,
+  playNote,
+  playAutoNotes,
+  playErase,
+  playUndo,
+  playRedo,
+  playToggle,
+  playHint,
+} from './sound.js';
 
 const TECH_LABELS = {
   naked_single: 'Ô chỉ còn 1 ứng viên (Naked Single)',
@@ -249,10 +259,12 @@ export function mountNumpad(numpadRoot, toolbarRoot) {
         return;
       }
       if (state.settings?.lightningMode) {
+        if (state.quickDigit !== n) playSelect();
         state.set({ quickDigit: n });
         return;
       }
       if (state.quickDigit === n) {
+        playToggle(false);
         state.set({ quickDigit: 0 });
         return;
       }
@@ -265,7 +277,17 @@ export function mountNumpad(numpadRoot, toolbarRoot) {
   }
 
   function toggleMode() {
-    state.set({ mode: state.mode === 'pen' ? 'note' : 'pen' });
+    const nextMode = state.mode === 'pen' ? 'note' : 'pen';
+    playToggle(nextMode === 'note');
+    state.set({ mode: nextMode });
+  }
+
+  function toggleSound() {
+    const enabled = state.settings?.soundEnabled === false;
+    const nextSettings = { ...state.settings, soundEnabled: enabled };
+    state.set({ settings: nextSettings });
+    saveSettings(nextSettings).catch(() => {});
+    if (enabled) playToggle(true);
   }
 
   function firstAvailableDigit(remaining) {
@@ -290,6 +312,7 @@ export function mountNumpad(numpadRoot, toolbarRoot) {
         nextQuick = firstAvailableDigit(rem);
       }
     }
+    playToggle(enabled);
     state.set({ settings: nextSettings, quickDigit: nextQuick });
     saveSettings(nextSettings).catch(() => {});
   }
@@ -304,6 +327,7 @@ export function mountNumpad(numpadRoot, toolbarRoot) {
     try {
       const elapsed = state.view.elapsedSec || 0;
       const view = await autoNotes(true);
+      playAutoNotes();
       state.set({ view: { ...view, elapsedSec: elapsed }, hint: null });
     } catch {
       // Bỏ qua lỗi.
@@ -317,6 +341,9 @@ export function mountNumpad(numpadRoot, toolbarRoot) {
       const view = asNote
         ? await toggleNote(state.selected, n)
         : await placeNumber(state.selected, n);
+      if (asNote) {
+        playNote();
+      }
       const nextQuick = nextQuickDigit(view.remaining, state.quickDigit);
       state.set({
         view: { ...view, elapsedSec: elapsed },
@@ -333,6 +360,7 @@ export function mountNumpad(numpadRoot, toolbarRoot) {
     try {
       const elapsed = state.view.elapsedSec || 0;
       const view = await erase(state.selected);
+      playErase();
       state.set({ view: { ...view, elapsedSec: elapsed } });
     } catch {
       // Bỏ qua lỗi khi xoá ô đề cho sẵn.
@@ -343,6 +371,7 @@ export function mountNumpad(numpadRoot, toolbarRoot) {
     if (state.view?.status !== 'playing' || !state.view?.canUndo) return;
     const elapsed = state.view.elapsedSec || 0;
     const view = await undo();
+    playUndo();
     state.set({ view: { ...view, elapsedSec: elapsed } });
   }
 
@@ -350,12 +379,14 @@ export function mountNumpad(numpadRoot, toolbarRoot) {
     if (state.view?.status !== 'playing' || !state.view?.canRedo) return;
     const elapsed = state.view.elapsedSec || 0;
     const view = await redo();
+    playRedo();
     state.set({ view: { ...view, elapsedSec: elapsed }, hint: null });
   }
 
   async function handleHint() {
     if (state.view?.status !== 'playing') return;
     if (state.hint?.step === 1 && state.hint.cell >= 0) {
+      playHint();
       state.set({
         selected: state.hint.cell,
         hint: { ...state.hint, step: 2 },
@@ -364,6 +395,7 @@ export function mountNumpad(numpadRoot, toolbarRoot) {
     }
     try {
       const h = await hint();
+      playHint();
       state.set({ hint: { ...h, step: 1 } });
     } catch {
       // Bỏ qua nếu không gọi được gợi ý.
@@ -409,7 +441,11 @@ export function mountNumpad(numpadRoot, toolbarRoot) {
     const cur = state.selected < 0 ? 0 : state.selected;
     const r = Math.max(0, Math.min(8, Math.floor(cur / 9) + dr));
     const c = Math.max(0, Math.min(8, (cur % 9) + dc));
-    state.set({ selected: r * 9 + c });
+    const nextIdx = r * 9 + c;
+    if (nextIdx !== state.selected) {
+      playSelect();
+      state.set({ selected: nextIdx });
+    }
   }
 
   document.addEventListener('keydown', (e) => {
@@ -475,6 +511,12 @@ export function mountNumpad(numpadRoot, toolbarRoot) {
     if ((e.key === 'l' || e.key === 'L') && !mod && !e.altKey) {
       e.preventDefault();
       toggleLightningMode();
+      return;
+    }
+
+    if ((e.key === 'm' || e.key === 'M') && !mod && !e.altKey) {
+      e.preventDefault();
+      toggleSound();
       return;
     }
 

@@ -29,6 +29,8 @@ import lvExpertSvg from '../assets/icons/lv-expert.svg?raw';
 import lvMasterSvg from '../assets/icons/lv-master.svg?raw';
 import lvExtremeSvg from '../assets/icons/lv-extreme.svg?raw';
 import awardSvg from '../assets/icons/award.svg?raw';
+import volumeOnSvg from '../assets/icons/volume-on.svg?raw';
+import volumeOffSvg from '../assets/icons/volume-off.svg?raw';
 
 const ICONS = {
   pencil: pencilSvg,
@@ -61,6 +63,8 @@ const ICONS = {
   'lv-master': lvMasterSvg,
   'lv-extreme': lvExtremeSvg,
   award: awardSvg,
+  'volume-on': volumeOnSvg,
+  'volume-off': volumeOffSvg,
 };
 
 const parser = new DOMParser();

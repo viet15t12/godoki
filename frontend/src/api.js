@@ -20,6 +20,7 @@ let mockSettings = {
   highlightSame: true,
   showRemaining: true,
   animations: true,
+  soundEnabled: true,
   maxMistakes: 3,
   lightningMode: false,
   autoClearNotes: true,

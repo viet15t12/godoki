@@ -127,6 +127,15 @@ button:focus-visible {
   border-color: var(--grid-line-strong);
 }
 
+.topbar-sound-btn {
+  padding: 5px 9px;
+}
+
+.topbar-sound-btn.is-muted {
+  color: var(--text-muted);
+  opacity: 0.78;
+}
+
 /* Khu vực chính — mặc định chế độ Ngang (cửa sổ rộng, tỉ lệ > 1.1) */
 #game {
   display: flex;

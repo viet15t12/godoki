@@ -18,6 +18,7 @@ type Settings struct {
 	HighlightSame  bool   `json:"highlightSame"`
 	ShowRemaining  bool   `json:"showRemaining"`
 	Animations     bool   `json:"animations"`
+	SoundEnabled   bool   `json:"soundEnabled"`
 	MaxMistakes    int    `json:"maxMistakes"`
 	LightningMode  bool   `json:"lightningMode"`
 	AutoClearNotes bool   `json:"autoClearNotes"`
@@ -31,6 +32,7 @@ func DefaultSettings() Settings {
 		HighlightSame:  true,
 		ShowRemaining:  true,
 		Animations:     true,
+		SoundEnabled:   true,
 		MaxMistakes:    3,
 		LightningMode:  false,
 		AutoClearNotes: true,
