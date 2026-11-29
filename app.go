@@ -15,6 +15,7 @@ import (
 
 	"sudoku/internal/game"
 	"sudoku/internal/storage"
+	"sudoku/internal/sudoku"
 )
 
 type App struct {
@@ -24,9 +25,13 @@ type App struct {
 
 func NewApp() *App { return &App{} }
 
-func (a *App) startup(ctx context.Context) { a.ctx = ctx }
+func (a *App) startup(ctx context.Context) {
+	a.ctx = ctx
+	sudoku.DefaultPool().Start()
+}
 
 func (a *App) shutdown(ctx context.Context) {
+	sudoku.DefaultPool().Stop()
 	if a.game != nil && a.game.Status() == "playing" {
 		_ = a.game.Save(a.game.ElapsedSec())
 	}

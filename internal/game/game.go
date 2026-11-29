@@ -70,8 +70,10 @@ type Game struct {
 	puzzle         sudoku.Grid // đề gốc
 	solution       sudoku.Grid // đáp án
 	cells          [81]CellView
-	difficulty     sudoku.Difficulty
-	shareCode      string
+	difficulty      sudoku.Difficulty
+	difficultyScore int
+	hardestTech     string
+	shareCode       string
 	mistakes       int
 	maxMistakes    int
 	hintsUsed      int
@@ -105,13 +107,15 @@ func NewWithMaxMistakes(difficulty string, maxMistakes int) (*Game, error) {
 	if err != nil {
 		return nil, err
 	}
-	puzzle, solution, seed, err := sudoku.GenerateSeeded(d)
+	item, err := sudoku.DefaultPool().Acquire(d)
 	if err != nil {
 		return nil, err
 	}
-	code, _ := sudoku.EncodeShareCode(d, seed)
-	g := newFromGrids(puzzle, solution, d)
+	code, _ := sudoku.EncodeShareCode(d, item.Seed)
+	g := newFromGrids(item.Puzzle, item.Solution, d)
 	g.shareCode = code
+	g.difficultyScore = item.DifficultyScore
+	g.hardestTech = item.HardestTech
 	if maxMistakes >= 0 {
 		g.maxMistakes = maxMistakes
 	}
