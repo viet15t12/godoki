@@ -101,10 +101,22 @@ func NextStepWithCandidates(g Grid, cands [81]uint16) (Step, bool) {
 	if s, ok := findHiddenSingle(g, cands); ok {
 		return s, true
 	}
+	if s, ok := findPointing(g, cands); ok {
+		return s, true
+	}
+	if s, ok := findClaiming(g, cands); ok {
+		return s, true
+	}
 	if s, ok := findNakedPair(g, cands); ok {
 		return s, true
 	}
-	if s, ok := findPointing(g, cands); ok {
+	if s, ok := findHiddenSubset(g, cands, 2, TechHiddenPair); ok {
+		return s, true
+	}
+	if s, ok := findNakedSubset(g, cands, 3, TechNakedTriple); ok {
+		return s, true
+	}
+	if s, ok := findHiddenSubset(g, cands, 3, TechHiddenTriple); ok {
 		return s, true
 	}
 	if s, ok := findXWing(g, cands); ok {
