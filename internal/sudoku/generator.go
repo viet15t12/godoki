@@ -137,28 +137,45 @@ func (s *solverState) solveRandom(rng *rand.Rand) bool {
 	return false
 }
 
-func targetCluesFor(d Difficulty) (int, error) {
+type clueRange struct {
+	min       int
+	max       int
+	symmetric bool
+}
+
+func clueRangeFor(d Difficulty) (clueRange, error) {
 	switch d {
 	case Easy:
-		return 40, nil
+		return clueRange{min: 36, max: 40, symmetric: true}, nil
 	case Medium:
-		return 32, nil
+		return clueRange{min: 32, max: 35, symmetric: true}, nil
 	case Hard:
-		return 26, nil
+		return clueRange{min: 28, max: 31, symmetric: true}, nil
 	case Expert:
-		return 22, nil
+		return clueRange{min: 25, max: 27, symmetric: false}, nil
+	case Master:
+		return clueRange{min: 22, max: 24, symmetric: false}, nil
+	case Extreme:
+		return clueRange{min: 17, max: 21, symmetric: false}, nil
 	default:
-		return 0, fmt.Errorf("độ khó không hợp lệ: %d", d)
+		return clueRange{}, fmt.Errorf("độ khó không hợp lệ: %d", d)
 	}
 }
 
-func generateCandidateWithRand(target int, rng *rand.Rand) (puzzle Grid, solution Grid) {
+func generateCandidateWithRand(cr clueRange, rng *rand.Rand) (puzzle Grid, solution Grid) {
 	solution = generateFullWithRand(rng)
+	if p, ok := Dig(solution, cr.min, cr.max, cr.symmetric, rng); ok {
+		return p, solution
+	}
+	// Fallback nếu Dig đối xứng không đạt maxClue: thử không đối xứng.
+	if p, ok := Dig(solution, cr.min, cr.max, false, rng); ok {
+		return p, solution
+	}
+	// Cuối cùng đào tự do đến cr.min.
 	puzzle = solution
 	clues := 81
-
 	for _, idx := range rng.Perm(81) {
-		if clues <= target {
+		if clues <= cr.min {
 			break
 		}
 		backup := puzzle[idx]
@@ -175,26 +192,26 @@ func generateCandidateWithRand(target int, rng *rand.Rand) (puzzle Grid, solutio
 // GenerateWithSeed trả về (đề, đáp án) xác định từ độ khó và seed.
 // Cùng (d, seed) luôn tạo ra đúng một ma trận đề và đáp án giống nhau.
 func GenerateWithSeed(d Difficulty, seed uint64) (puzzle Grid, solution Grid, err error) {
-	target, err := targetCluesFor(d)
+	cr, err := clueRangeFor(d)
 	if err != nil {
 		return Grid{}, Grid{}, err
 	}
 
 	rng := rand.New(rand.NewPCG(seed, seed^0x9e3779b97f4a7c15))
-	const maxAttempts = 40
+	const maxAttempts = 60
 	var bestPuzzle, bestSolution Grid
 	bestDist := 99
 
 	for attempt := 0; attempt < maxAttempts; attempt++ {
-		p, s := generateCandidateWithRand(target, rng)
-		g, gErr := Grade(p)
+		p, s := generateCandidateWithRand(cr, rng)
+		gr, gErr := GradeDetail(p)
 		if gErr != nil {
 			continue
 		}
-		if g == d {
+		if gr.Level == d && (!gr.NeedsGuess || d == Extreme) {
 			return p, s, nil
 		}
-		dist := int(g) - int(d)
+		dist := int(gr.Level) - int(d)
 		if dist < 0 {
 			dist = -dist
 		}

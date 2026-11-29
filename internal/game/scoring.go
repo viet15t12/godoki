@@ -16,6 +16,10 @@ func baseScore(d sudoku.Difficulty) int {
 		return 20
 	case sudoku.Expert:
 		return 30
+	case sudoku.Master:
+		return 40
+	case sudoku.Extreme:
+		return 55
 	default:
 		return 10
 	}
@@ -42,6 +46,10 @@ func standardTime(d sudoku.Difficulty) int {
 		return 1500
 	case sudoku.Expert:
 		return 2400
+	case sudoku.Master:
+		return 3000
+	case sudoku.Extreme:
+		return 3600
 	default:
 		return 600
 	}

@@ -2,15 +2,13 @@ package sudoku
 
 import "fmt"
 
-// grader.go — chấm độ khó của một đề.
+// grader.go — chấm cấp độ (6 cấp theo kiểu Sudoku.com) dựa trên HumanSolve.
 //
-// Giai đoạn 5: chạy bộ giải "kiểu người" (hints.go) lặp lại cho tới khi hết
-// nước đi; kỹ thuật khó nhất phải dùng quyết định độ khó:
+// 6 cấp: Easy, Medium, Hard, Expert, Master, Extreme.
+// Cấp cuối cùng kết hợp kỹ thuật khó nhất (LevelOfTechnique) và tổng điểm độ khó
+// (LevelFromScoreThresholds), theo quy tắc:
 //
-//	Easy   : chỉ Naked Single, Hidden Single
-//	Medium : thêm Naked Pair, Pointing Pair
-//	Hard   : thêm X-Wing và các kỹ thuật tương đương
-//	Expert : cần Swordfish trở lên hoặc phải đoán (backtracking)
+//	level = min(max(levelByTech, levelByScore), levelByTech + 1)
 
 type Difficulty int
 
@@ -19,15 +17,24 @@ const (
 	Medium
 	Hard
 	Expert
+	Master
+	Extreme
 )
 
+// AllDifficulties là danh sách đầy đủ 6 cấp độ theo thứ tự tăng dần.
+var AllDifficulties = []Difficulty{Easy, Medium, Hard, Expert, Master, Extreme}
+
 func (d Difficulty) String() string {
-	return [...]string{"easy", "medium", "hard", "expert"}[d]
+	names := [...]string{"easy", "medium", "hard", "expert", "master", "extreme"}
+	if int(d) >= 0 && int(d) < len(names) {
+		return names[d]
+	}
+	return "unknown"
 }
 
-// ParseDifficulty chuyển "easy" | "medium" | "hard" | "expert" thành Difficulty.
+// ParseDifficulty chuyển "easy" | "medium" | "hard" | "expert" | "master" | "extreme" thành Difficulty.
 func ParseDifficulty(s string) (Difficulty, error) {
-	for d := Easy; d <= Expert; d++ {
+	for _, d := range AllDifficulties {
 		if d.String() == s {
 			return d, nil
 		}
@@ -35,59 +42,111 @@ func ParseDifficulty(s string) (Difficulty, error) {
 	return Easy, fmt.Errorf("độ khó không hợp lệ: %q", s)
 }
 
-func difficultyForTechnique(tech string) Difficulty {
-	switch tech {
-	case "naked_single", "hidden_single":
+// LevelOfTechnique ánh xạ kỹ thuật khó nhất sang cấp tối thiểu (mục 6.3).
+func LevelOfTechnique(t Technique) Difficulty {
+	switch {
+	case t <= TechHiddenSingle:
 		return Easy
-	case "naked_pair", "pointing_pair":
+	case t <= TechClaiming:
 		return Medium
-	case "x_wing":
+	case t <= TechHiddenTriple:
 		return Hard
-	default:
+	case t <= TechSwordfish:
 		return Expert
+	case t <= TechJellyfish:
+		return Master
+	default:
+		return Extreme
 	}
 }
 
-// Grade trả về độ khó của đề dựa trên kỹ thuật khó nhất mà bộ giải kiểu người phải dùng.
-func Grade(puzzle Grid) (Difficulty, error) {
-	g := puzzle
-	cands := InitCandidates(g)
-	maxDiff := Easy
+// Ngưỡng tổng điểm độ khó cho 6 cấp (mục 6.4).
+const (
+	ScoreThresholdEasy   = 90
+	ScoreThresholdMedium = 160
+	ScoreThresholdHard   = 260
+	ScoreThresholdExpert = 380
+	ScoreThresholdMaster = 560
+)
 
-	for {
-		solved := true
-		for i := 0; i < 81; i++ {
-			if g[i] == 0 {
-				solved = false
-				break
-			}
-		}
-		if solved {
-			return maxDiff, nil
-		}
-
-		step, ok := NextStepWithCandidates(g, cands)
-		if !ok {
-			return Expert, nil
-		}
-
-		if d := difficultyForTechnique(step.Technique); d > maxDiff {
-			maxDiff = d
-		}
-
-		if step.Cell >= 0 {
-			g[step.Cell] = uint8(step.Value)
-			cands[step.Cell] = 0
-			bit := uint16(1 << step.Value)
-			for _, p := range peersTable[step.Cell] {
-				cands[p] &^= bit
-			}
-		} else {
-			for idx, digits := range step.Eliminate {
-				for _, d := range digits {
-					cands[idx] &^= uint16(1 << d)
-				}
-			}
-		}
+// LevelFromScoreThresholds quy đổi tổng điểm độ khó S sang cấp độ (mục 6.4).
+func LevelFromScoreThresholds(score int) Difficulty {
+	switch {
+	case score <= ScoreThresholdEasy:
+		return Easy
+	case score <= ScoreThresholdMedium:
+		return Medium
+	case score <= ScoreThresholdHard:
+		return Hard
+	case score <= ScoreThresholdExpert:
+		return Expert
+	case score <= ScoreThresholdMaster:
+		return Master
+	default:
+		return Extreme
 	}
+}
+
+// GradeResult chứa kết quả chấm chi tiết cho một đề Sudoku.
+type GradeResult struct {
+	Level           Difficulty
+	DifficultyScore int
+	Hardest         Technique
+	HardestCode     string
+	SolvedByHuman   bool
+	NeedsGuess      bool
+}
+
+// GradeDetail chạy HumanSolve và chấm cấp độ, điểm độ khó và kỹ thuật khó nhất.
+func GradeDetail(puzzle Grid) (GradeResult, error) {
+	r := HumanSolve(puzzle)
+	if !r.Solved {
+		if CountSolutions(puzzle, 2) != 1 {
+			return GradeResult{}, fmt.Errorf("đề không có nghiệm duy nhất")
+		}
+		score := r.Score
+		if score <= ScoreThresholdMaster {
+			score = ScoreThresholdMaster + 40
+		}
+		return GradeResult{
+			Level:           Extreme,
+			DifficultyScore: score,
+			Hardest:         TechForcingChain,
+			HardestCode:     TechForcingChain.String(),
+			SolvedByHuman:   false,
+			NeedsGuess:      true,
+		}, nil
+	}
+
+	levelByTech := LevelOfTechnique(r.Hardest)
+	levelByScore := LevelFromScoreThresholds(r.Score)
+
+	level := levelByTech
+	if levelByScore > level {
+		level = levelByScore
+	}
+	if level > levelByTech+1 {
+		level = levelByTech + 1
+	}
+	if level > Extreme {
+		level = Extreme
+	}
+
+	return GradeResult{
+		Level:           level,
+		DifficultyScore: r.Score,
+		Hardest:         r.Hardest,
+		HardestCode:     r.Hardest.String(),
+		SolvedByHuman:   true,
+		NeedsGuess:      false,
+	}, nil
+}
+
+// Grade trả về cấp độ của đề dựa trên GradeDetail.
+func Grade(puzzle Grid) (Difficulty, error) {
+	res, err := GradeDetail(puzzle)
+	if err != nil {
+		return Easy, err
+	}
+	return res.Level, nil
 }

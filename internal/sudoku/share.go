@@ -35,6 +35,10 @@ func difficultyToCodeChar(d Difficulty) (byte, error) {
 		return 'H', nil
 	case Expert:
 		return 'X', nil
+	case Master:
+		return 'S', nil
+	case Extreme:
+		return 'T', nil
 	default:
 		return 0, fmt.Errorf("độ khó không hợp lệ: %d", d)
 	}
@@ -50,6 +54,10 @@ func codeCharToDifficulty(ch byte) (Difficulty, error) {
 		return Hard, nil
 	case 'X', 'x':
 		return Expert, nil
+	case 'S', 's':
+		return Master, nil
+	case 'T', 't':
+		return Extreme, nil
 	default:
 		return Easy, fmt.Errorf("ký tự độ khó không hợp lệ: %q", ch)
 	}

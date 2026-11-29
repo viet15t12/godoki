@@ -6,7 +6,7 @@ import (
 )
 
 func TestShareCodeRoundTrip(t *testing.T) {
-	diffs := []Difficulty{Easy, Medium, Hard, Expert}
+	diffs := AllDifficulties
 	seeds := []uint64{0, 1, 42, 61, 62, 1234567890, 0x9e3779b97f4a7c15, math.MaxUint64}
 
 	for _, d := range diffs {

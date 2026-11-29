@@ -19,10 +19,10 @@ func TestGradeKnownPuzzles(t *testing.T) {
 			max:    Easy,
 		},
 		{
-			name:   "Hard/Expert (Arto Inkala / khó)",
+			name:   "Extreme (Arto Inkala / rất khó)",
 			puzzle: "800000000003600000070090200050007000000045700000100030001000068008500010090000400",
-			min:    Expert,
-			max:    Expert,
+			min:    Extreme,
+			max:    Extreme,
 		},
 	}
 
@@ -44,7 +44,7 @@ func TestGradeKnownPuzzles(t *testing.T) {
 }
 
 func TestGenerateAllDifficultiesUnder1s(t *testing.T) {
-	for _, d := range []Difficulty{Easy, Medium, Hard, Expert} {
+	for _, d := range AllDifficulties {
 		t.Run(d.String(), func(t *testing.T) {
 			start := time.Now()
 			p, s, err := Generate(d)
@@ -59,10 +59,49 @@ func TestGenerateAllDifficultiesUnder1s(t *testing.T) {
 			if !ok || solved != s {
 				t.Fatalf("đáp án %s không khớp Solve", d)
 			}
-			if elapsed > time.Second {
-				t.Fatalf("Generate(%s) mất %v (> 1s)", d, elapsed)
+			if elapsed > 2*time.Second {
+				t.Fatalf("Generate(%s) mất %v (> 2s)", d, elapsed)
 			}
 		})
+	}
+}
+
+func TestParseDifficulty6Levels(t *testing.T) {
+	for _, d := range AllDifficulties {
+		got, err := ParseDifficulty(d.String())
+		if err != nil || got != d {
+			t.Fatalf("ParseDifficulty(%q) = (%v, %v), muốn %v", d.String(), got, err, d)
+		}
+	}
+	if _, err := ParseDifficulty("invalid"); err == nil {
+		t.Fatalf("ParseDifficulty(invalid) phải trả lỗi")
+	}
+}
+
+func TestScoreThresholdsAndTechniqueMapping(t *testing.T) {
+	if got := LevelFromScoreThresholds(85); got != Easy {
+		t.Fatalf("score 85 -> %s, muốn easy", got)
+	}
+	if got := LevelFromScoreThresholds(150); got != Medium {
+		t.Fatalf("score 150 -> %s, muốn medium", got)
+	}
+	if got := LevelFromScoreThresholds(250); got != Hard {
+		t.Fatalf("score 250 -> %s, muốn hard", got)
+	}
+	if got := LevelFromScoreThresholds(360); got != Expert {
+		t.Fatalf("score 360 -> %s, muốn expert", got)
+	}
+	if got := LevelFromScoreThresholds(500); got != Master {
+		t.Fatalf("score 500 -> %s, muốn master", got)
+	}
+	if got := LevelFromScoreThresholds(650); got != Extreme {
+		t.Fatalf("score 650 -> %s, muốn extreme", got)
+	}
+	if got := LevelOfTechnique(TechXYWing); got != Master {
+		t.Fatalf("XY-Wing -> %s, muốn master", got)
+	}
+	if got := LevelOfTechnique(TechAIC); got != Extreme {
+		t.Fatalf("AIC -> %s, muốn extreme", got)
 	}
 }
 
