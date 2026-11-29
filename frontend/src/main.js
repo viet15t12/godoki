@@ -21,16 +21,12 @@ import { mountDashboard, renderBrainPowerModal } from './dashboard.js';
 import { createIcon, createThemePreviewSvg } from './icons.js';
 import { syncThemeEffects } from './effects.js';
 import { renderShareCardDataURL } from './shareCard.js';
+import { LEVELS, getLevelLabel } from './levels.js';
 
-const DIFFICULTIES = [
-  { id: 'easy', label: 'Dễ' },
-  { id: 'medium', label: 'Vừa' },
-  { id: 'hard', label: 'Khó' },
-  { id: 'expert', label: 'Cực khó' },
-];
+const DIFFICULTIES = LEVELS;
 
 function diffLabel(id) {
-  return DIFFICULTIES.find((d) => d.id === id)?.label ?? id;
+  return getLevelLabel(id);
 }
 
 function formatTime(sec) {
@@ -132,6 +128,9 @@ function mountTopbar(root, { onGoHome }) {
     const v = s.view;
     if (!v) return;
     diffEl.textContent = diffLabel(v.difficulty);
+    diffEl.dataset.level = v.difficulty || 'easy';
+    const boardWrap = document.getElementById('board-wrap');
+    if (boardWrap) boardWrap.dataset.level = v.difficulty || 'easy';
     mistakeText.textContent =
       v.maxMistakes > 0 ? `${v.mistakes}/${v.maxMistakes}` : String(v.mistakes);
     mistakeEl.classList.toggle('is-error', v.mistakes > 0);
@@ -267,8 +266,12 @@ function mountOverlay(root, { onRefreshDashboard, onGoHome }) {
     for (const d of DIFFICULTIES) {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'diff-btn';
-      btn.textContent = d.label;
+      btn.className = 'diff-btn level-pill-btn';
+      btn.dataset.level = d.id;
+      btn.appendChild(createIcon(d.icon, 'icon icon-sm'));
+      const span = document.createElement('span');
+      span.textContent = d.label;
+      btn.appendChild(span);
       btn.addEventListener('click', () => startNewGame(d.id));
       list.appendChild(btn);
     }

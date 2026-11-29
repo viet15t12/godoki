@@ -10,6 +10,29 @@
   --dur-base: 190ms;
   --font-ui: system-ui, 'Segoe UI', Roboto, sans-serif;
   --font-num: 'Inter', system-ui, sans-serif;
+
+  /* Token màu 6 cấp độ (mặc định tối) */
+  --lv-easy: #4ade80;
+  --lv-medium: #38bdf8;
+  --lv-hard: #facc15;
+  --lv-expert: #fb923c;
+  --lv-master: #f87171;
+  --lv-extreme: #a78bfa;
+}
+
+/* Token màu 6 cấp độ cho các theme nền sáng (tương phản >= 4.5:1) */
+[data-theme='mono'],
+[data-theme='cream'],
+[data-theme='sky'],
+[data-theme='mint'],
+[data-theme='lavender'],
+[data-theme='pink'] {
+  --lv-easy: #16a34a;
+  --lv-medium: #0284c7;
+  --lv-hard: #ca8a04;
+  --lv-expert: #ea580c;
+  --lv-master: #dc2626;
+  --lv-extreme: #7c3aed;
 }
 
 /* 1. Tối mặc định (giữ lại từ bản gốc) */

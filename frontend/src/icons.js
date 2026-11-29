@@ -22,6 +22,13 @@ import flameSvg from '../assets/icons/flame.svg?raw';
 import homeSvg from '../assets/icons/home.svg?raw';
 import infoSvg from '../assets/icons/info.svg?raw';
 import arrowLeftSvg from '../assets/icons/arrow-left.svg?raw';
+import lvEasySvg from '../assets/icons/lv-easy.svg?raw';
+import lvMediumSvg from '../assets/icons/lv-medium.svg?raw';
+import lvHardSvg from '../assets/icons/lv-hard.svg?raw';
+import lvExpertSvg from '../assets/icons/lv-expert.svg?raw';
+import lvMasterSvg from '../assets/icons/lv-master.svg?raw';
+import lvExtremeSvg from '../assets/icons/lv-extreme.svg?raw';
+import awardSvg from '../assets/icons/award.svg?raw';
 
 const ICONS = {
   pencil: pencilSvg,
@@ -47,6 +54,13 @@ const ICONS = {
   home: homeSvg,
   info: infoSvg,
   'arrow-left': arrowLeftSvg,
+  'lv-easy': lvEasySvg,
+  'lv-medium': lvMediumSvg,
+  'lv-hard': lvHardSvg,
+  'lv-expert': lvExpertSvg,
+  'lv-master': lvMasterSvg,
+  'lv-extreme': lvExtremeSvg,
+  award: awardSvg,
 };
 
 const parser = new DOMParser();
