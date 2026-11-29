@@ -11,6 +11,7 @@ import {
   finishGame,
   getStats,
   getDashboard,
+  getAchievements,
   resetStats,
   getSettings,
   saveSettings,
@@ -18,6 +19,7 @@ import {
 import { mountBoard } from './board.js';
 import { mountNumpad } from './numpad.js';
 import { mountDashboard, renderBrainPowerModal } from './dashboard.js';
+import { renderAchievementsModal, showAchievementToasts } from './achievements.js';
 import { createIcon, createThemePreviewSvg } from './icons.js';
 import { syncThemeEffects } from './effects.js';
 import { renderShareCardDataURL } from './shareCard.js';
@@ -153,6 +155,7 @@ function mountOverlay(root, { onRefreshDashboard, onGoHome }) {
     if (
       state.modal === 'settings' ||
       state.modal === 'stats' ||
+      state.modal === 'achievements' ||
       state.modal === 'brain-power' ||
       state.modal === 'auto-notes-confirm' ||
       (state.modal === 'new-game' && (state.view || state.screen === 'dashboard'))
@@ -819,6 +822,9 @@ function mountOverlay(root, { onRefreshDashboard, onGoHome }) {
         .then(async (res) => {
           finishInfo = res;
           lastModalKey = '';
+          if (res?.newlyUnlocked?.length) {
+            showAchievementToasts(res.newlyUnlocked);
+          }
           state.set({ view: { ...s.view, score: res.score ?? s.view.score } });
           await onRefreshDashboard();
         })
@@ -861,6 +867,19 @@ function mountOverlay(root, { onRefreshDashboard, onGoHome }) {
       root.appendChild(renderLostModal(v));
     } else if (mode === 'stats') {
       renderStatsModal(root);
+    } else if (mode === 'achievements') {
+      getAchievements()
+        .then((items) => {
+          if (state.modal !== 'achievements') return;
+          root.textContent = '';
+          root.appendChild(
+            renderAchievementsModal({
+              items: Array.isArray(items) ? items : [],
+              onClose: () => state.set({ modal: null }),
+            })
+          );
+        })
+        .catch(() => {});
     }
   });
 
@@ -908,6 +927,7 @@ async function start() {
     onOpenBrainReport: (tab = 'current') =>
       state.set({ modal: 'brain-power', modalData: { tab } }),
     onOpenStats: () => state.set({ modal: 'stats' }),
+    onOpenAchievements: () => state.set({ modal: 'achievements' }),
     onOpenSettings: () => state.set({ modal: 'settings' }),
   });
 

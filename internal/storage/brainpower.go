@@ -487,17 +487,24 @@ func BuildDashboard(hasSaved bool, now time.Time) DashboardData {
 		}
 	}
 
+	achStore := LoadAchievements()
+	achUnlocked, achTotal, recentAch, nextAch := summarizeAchievementsForDashboard(achStore)
+
 	return DashboardData{
-		HasSavedGame:   hasSaved,
-		LastDifficulty: lastDiff,
-		Streak:         CalculateStreak(h.Games, now),
-		CurrentWeek:    CalculateWeeklyBrainPower(h.Games, now, 0),
-		LastWeek:       CalculateWeeklyBrainPower(h.Games, now, -1),
-		TotalPlayed:    totalPlayed,
-		TotalWon:       totalWon,
-		TotalPerfect:   totalPerfect,
-		BestScore:      bestScore,
-		LevelStats:     levelStats,
-		Stats:          st,
+		HasSavedGame:         hasSaved,
+		LastDifficulty:       lastDiff,
+		Streak:               CalculateStreak(h.Games, now),
+		CurrentWeek:          CalculateWeeklyBrainPower(h.Games, now, 0),
+		LastWeek:             CalculateWeeklyBrainPower(h.Games, now, -1),
+		TotalPlayed:          totalPlayed,
+		TotalWon:             totalWon,
+		TotalPerfect:         totalPerfect,
+		BestScore:            bestScore,
+		LevelStats:           levelStats,
+		Stats:                st,
+		AchievementsUnlocked: achUnlocked,
+		AchievementsTotal:    achTotal,
+		RecentAchievements:   recentAch,
+		NextAchievement:      nextAch,
 	}
 }

@@ -281,6 +281,7 @@ export const getBrainPowerReport = (weekOffset = -1) =>
     }),
     weekOffset
   );
+export const getAchievements = () => call('GetAchievements', () => []);
 export const resetStats = () =>
   call('ResetStats', () => {
     mockStats = { version: 1, byDiff: {} };

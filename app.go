@@ -186,6 +186,11 @@ func (a *App) GetBrainPowerReport(weekOffset int) storage.BrainPowerReport {
 	return storage.CalculateWeeklyBrainPower(h.Games, time.Now(), weekOffset)
 }
 
+// GetAchievements trả về toàn bộ danh sách thành tựu cùng tiến độ và trạng thái mở khóa.
+func (a *App) GetAchievements() []storage.AchievementView {
+	return storage.BuildAchievementViews(storage.LoadAchievements())
+}
+
 // ResetStats xoá toàn bộ dữ liệu thống kê.
 func (a *App) ResetStats() error { return storage.ResetStats() }
 

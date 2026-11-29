@@ -94,10 +94,11 @@ type Game struct {
 
 // FinishResult trả về kết quả khi ván kết thúc (thắng/thua).
 type FinishResult struct {
-	Score        int  `json:"score"`
-	ElapsedSec   int  `json:"elapsedSec"`
-	NewBestTime  bool `json:"newBestTime"`
-	NewBestScore bool `json:"newBestScore"`
+	Score         int                       `json:"score"`
+	ElapsedSec    int                       `json:"elapsedSec"`
+	NewBestTime   bool                      `json:"newBestTime"`
+	NewBestScore  bool                      `json:"newBestScore"`
+	NewlyUnlocked []storage.AchievementView `json:"newlyUnlocked,omitempty"`
 }
 
 // New tạo ván mới theo độ khó ("easy" | "medium" | "hard" | "expert").
@@ -674,6 +675,7 @@ func (g *Game) Finish(elapsedSec int) (FinishResult, error) {
 	st := storage.LoadStats()
 	diffKey := g.difficulty.String()
 	ds := st.ByDiff[diffKey]
+	priorWins := ds.Won
 	ds.Played++
 	res := FinishResult{Score: g.score, ElapsedSec: elapsedSec}
 
@@ -699,14 +701,15 @@ func (g *Game) Finish(elapsedSec int) (FinishResult, error) {
 
 	_ = storage.SaveStats(st)
 	if g.status == "won" {
-		_ = storage.AppendGameRecord(storage.GameRecord{
+		now := time.Now()
+		rec := storage.GameRecord{
 			Difficulty:       diffKey,
 			DurationSec:      elapsedSec,
 			Score:            g.score,
 			Mistakes:         g.mistakes,
 			Hints:            g.hintsUsed,
 			IsPerfectWin:     g.mistakes == 0 && g.hintsUsed == 0,
-			CompletedAt:      time.Now().Format(time.RFC3339),
+			CompletedAt:      now.Format(time.RFC3339),
 			StartedAt:        g.startedAt,
 			Puzzle:           g.puzzle.String(),
 			DifficultyScore:  g.difficultyScore,
@@ -715,7 +718,13 @@ func (g *Game) Finish(elapsedSec int) (FinishResult, error) {
 			UsedQuickPencil:  g.usedQuickPencil,
 			NotesCorrect:     true,
 			Resumed:          g.resumed,
-		})
+		}
+		_ = storage.AppendGameRecord(rec)
+		res.NewlyUnlocked = storage.EvaluateAchievements(&storage.GameEvent{
+			Record:           rec,
+			NewBestTime:      res.NewBestTime,
+			PriorWinsAtLevel: priorWins,
+		}, now, false)
 	}
 	_ = storage.Remove(saveFileName)
 	return res, nil
