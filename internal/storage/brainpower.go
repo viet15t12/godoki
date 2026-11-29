@@ -8,14 +8,24 @@ import (
 
 const historyFileName = "history.json"
 
-// GameRecord lưu thông tin một ván thắng để tính chuỗi ngày và Năng lực trí não theo tuần.
+// GameRecord lưu thông tin một ván thắng để tính chuỗi ngày, Năng lực trí não và Thành tựu.
 type GameRecord struct {
-	Difficulty   string `json:"difficulty"`
-	DurationSec  int    `json:"durationSec"`
-	Score        int    `json:"score"`
-	Mistakes     int    `json:"mistakes"`
-	IsPerfectWin bool   `json:"isPerfectWin"`
-	CompletedAt  string `json:"completedAt"` // RFC3339
+	Difficulty       string `json:"difficulty"`
+	DurationSec      int    `json:"durationSec"`
+	Score            int    `json:"score"`
+	Mistakes         int    `json:"mistakes"`
+	Hints            int    `json:"hints,omitempty"`
+	IsPerfectWin     bool   `json:"isPerfectWin"`
+	CompletedAt      string `json:"completedAt"` // RFC3339
+	StartedAt        string `json:"startedAt,omitempty"`
+	Puzzle           string `json:"puzzle,omitempty"`
+	DifficultyScore  int    `json:"difficultyScore,omitempty"`
+	HardestTech      string `json:"hardestTech,omitempty"`
+	GeneratorVer     int    `json:"generatorVer,omitempty"`
+	UsedManualPencil bool   `json:"usedManualPencil,omitempty"`
+	UsedQuickPencil  bool   `json:"usedQuickPencil,omitempty"`
+	NotesCorrect     bool   `json:"notesCorrect,omitempty"`
+	Resumed          bool   `json:"resumed,omitempty"`
 }
 
 // History lưu danh sách lịch sử ván đã hoàn thành.
@@ -65,7 +75,7 @@ func ResetHistory() error {
 	return Remove(historyFileName)
 }
 
-// BrainPowerReport là báo cáo điểm Năng lực trí não cho một tuần (tối đa 100 điểm).
+// BrainPowerReport là báo cáo điểm Năng lực trí não cho một tuần lịch T2..CN (mục 6.7).
 type BrainPowerReport struct {
 	WeekStart      string `json:"weekStart"`      // MM.DD
 	WeekEnd        string `json:"weekEnd"`        // MM.DD
@@ -75,12 +85,11 @@ type BrainPowerReport struct {
 	PerfectWins    int    `json:"perfectWins"`
 	ActiveDays     int    `json:"activeDays"`
 	MaxInOneDay    int    `json:"maxInOneDay"`
-	Total          int    `json:"total"`     // 0..100
-	Accuracy       int    `json:"accuracy"`  // 0..30
-	Speed          int    `json:"speed"`     // 0..25
-	Intensity      int    `json:"intensity"` // 0..20
-	Endurance      int    `json:"endurance"` // 0..15
-	Burst          int    `json:"burst"`     // 0..10
+	Total          int    `json:"total"`       // 0..100
+	Consistency    int    `json:"consistency"` // Đều đặn 0..30
+	Accuracy       int    `json:"accuracy"`    // Chính xác 0..25
+	Speed          int    `json:"speed"`       // Tốc độ 0..25
+	Difficulty     int    `json:"difficulty"`  // Độ khó 0..20
 }
 
 // DayActivity mô tả trạng thái hoàn thành câu đố của một ngày trong tuần hiện tại.
@@ -89,82 +98,149 @@ type DayActivity struct {
 	Date    string `json:"date"`    // YYYY-MM-DD
 	Count   int    `json:"count"`   // số ván thắng trong ngày
 	Active  bool   `json:"active"`  // count > 0
+	Frozen  bool   `json:"frozen"`  // ngày được giữ bằng thẻ bảo vệ chuỗi
 	IsToday bool   `json:"isToday"` // có phải hôm nay không
 }
 
-// StreakSummary mô tả hệ thống chuỗi ngày chơi liên tiếp.
+// StreakSummary mô tả hệ thống chuỗi ngày chơi liên tiếp kèm thẻ bảo vệ (mục 6.6).
 type StreakSummary struct {
 	CurrentStreak int           `json:"currentStreak"`
 	BestStreak    int           `json:"bestStreak"`
+	Freezes       int           `json:"freezes"`
 	PlayedToday   bool          `json:"playedToday"`
 	TodayCount    int           `json:"todayCount"`
 	WeekDays      []DayActivity `json:"weekDays"`
 }
 
-// DashboardData gom toàn bộ dữ liệu cho Dashboard quản lý chính.
-type DashboardData struct {
-	HasSavedGame bool             `json:"hasSavedGame"`
-	Streak       StreakSummary    `json:"streak"`
-	CurrentWeek  BrainPowerReport `json:"currentWeek"`
-	LastWeek     BrainPowerReport `json:"lastWeek"`
-	TotalPlayed  int              `json:"totalPlayed"`
-	TotalWon     int              `json:"totalWon"`
-	TotalPerfect int              `json:"totalPerfect"`
-	BestScore    int              `json:"bestScore"`
-	Stats        Stats            `json:"stats"`
+// LevelStatSummary tóm tắt số ván thắng và kỷ lục của từng cấp độ cho thẻ trên Dashboard.
+type LevelStatSummary struct {
+	GamesWon    int `json:"gamesWon"`
+	BestTimeSec int `json:"bestTimeSec"`
+	BestScore   int `json:"bestScore"`
 }
 
-func refTimeByDifficulty(diff string) float64 {
+// DashboardData gom toàn bộ dữ liệu cho Dashboard quản lý chính.
+type DashboardData struct {
+	HasSavedGame         bool                        `json:"hasSavedGame"`
+	LastDifficulty       string                      `json:"lastDifficulty"`
+	Streak               StreakSummary               `json:"streak"`
+	CurrentWeek          BrainPowerReport            `json:"currentWeek"`
+	LastWeek             BrainPowerReport            `json:"lastWeek"`
+	TotalPlayed          int                         `json:"totalPlayed"`
+	TotalWon             int                         `json:"totalWon"`
+	TotalPerfect         int                         `json:"totalPerfect"`
+	BestScore            int                         `json:"bestScore"`
+	LevelStats           map[string]LevelStatSummary `json:"levelStats"`
+	Stats                Stats                       `json:"stats"`
+	AchievementsUnlocked int                         `json:"achievementsUnlocked"`
+	AchievementsTotal    int                         `json:"achievementsTotal"`
+	RecentAchievements   []AchievementView           `json:"recentAchievements,omitempty"`
+	NextAchievement      *AchievementView            `json:"nextAchievement,omitempty"`
+}
+
+// AchievementView là khung dữ liệu tóm tắt thành tựu (dùng chung cho Dashboard và trang Thành tựu).
+type AchievementView struct {
+	ID          string `json:"id"`
+	Name        string `json:"name"`
+	Description string `json:"description"`
+	Tag         string `json:"tag"`
+	Tier        string `json:"tier"`
+	Hidden      bool   `json:"hidden"`
+	Progress    int    `json:"progress"`
+	Target      int    `json:"target"`
+	Unlocked    bool   `json:"unlocked"`
+	UnlockedAt  string `json:"unlockedAt,omitempty"`
+}
+
+// parTimeByDifficulty trả về thời gian chuẩn T_par (giây) theo bảng mục 6.5.
+func parTimeByDifficulty(diff string) float64 {
 	switch diff {
 	case "easy":
 		return 300
 	case "medium":
-		return 600
+		return 480
 	case "hard":
-		return 900
+		return 780
 	case "expert":
-		return 1500
+		return 1200
+	case "master":
+		return 1800
+	case "extreme":
+		return 2700
 	default:
-		return 600
+		return 480
 	}
 }
 
-func difficultyWeight(diff string) float64 {
+// baseScoreByDifficulty trả về điểm cơ sở B theo bảng mục 6.5 (dùng làm trọng số độ khó).
+func baseScoreByDifficulty(diff string) float64 {
 	switch diff {
 	case "easy":
-		return 1.0
+		return 200
 	case "medium":
-		return 1.5
+		return 400
 	case "hard":
-		return 2.2
+		return 700
 	case "expert":
-		return 3.0
+		return 1100
+	case "master":
+		return 1600
+	case "extreme":
+		return 2300
 	default:
-		return 1.0
+		return 400
 	}
+}
+
+// levelIndexByDifficulty trả về chỉ số 1..6 (Easy=1 .. Extreme=6).
+func levelIndexByDifficulty(diff string) float64 {
+	switch diff {
+	case "easy":
+		return 1
+	case "medium":
+		return 2
+	case "hard":
+		return 3
+	case "expert":
+		return 4
+	case "master":
+		return 5
+	case "extreme":
+		return 6
+	default:
+		return 1
+	}
+}
+
+func clampRange(v, lo, hi float64) float64 {
+	if v < lo {
+		return lo
+	}
+	if v > hi {
+		return hi
+	}
+	return v
 }
 
 func clamp01(v float64) float64 {
-	if v < 0 {
-		return 0
-	}
-	if v > 1 {
-		return 1
-	}
-	return v
+	return clampRange(v, 0, 1)
 }
 
 // startOfISOWeek trả về 00:00:00 ngày thứ Hai của tuần chứa t (theo múi giờ của t).
 func startOfISOWeek(t time.Time) time.Time {
 	wd := int(t.Weekday())
-	// Sunday = 0 -> lùi 6 ngày; Monday = 1 -> lùi 0 ngày; ...
 	daysFromMonday := (wd + 6) % 7
 	y, m, d := t.Date()
 	return time.Date(y, m, d, 0, 0, 0, 0, t.Location()).AddDate(0, 0, -daysFromMonday)
 }
 
-// CalculateWeeklyBrainPower tính điểm Năng lực trí não theo đúng công thức 5 hạng mục (tối đa 100 điểm).
-// weekOffset = 0 là tuần hiện tại; weekOffset = -1 là tuần trước.
+// CalculateWeeklyBrainPower tính điểm Năng lực trí não /100 theo công thức 4 thành phần (mục 6.7):
+//
+//	D (Đều đặn, 30):  activeDays / 7
+//	A (Chính xác, 25): 1 - clamp((mistakes + hints) / (n * 3), 0, 1)
+//	S (Tốc độ, 25):    avg(clamp(T_par / T, 0, 1.5) / 1.5)
+//	H (Độ khó, 20):    B-weighted avg((levelIdx - 1) / 5)
+//	total = round(100 * (0.30*D + 0.25*A + 0.25*S + 0.20*H))
 func CalculateWeeklyBrainPower(games []GameRecord, now time.Time, weekOffset int) BrainPowerReport {
 	loc := now.Location()
 	thisMonday := startOfISOWeek(now)
@@ -201,19 +277,26 @@ func CalculateWeeklyBrainPower(games []GameRecord, now time.Time, weekOffset int
 	}
 
 	perfect := 0
+	totalErrors := 0
 	sumSpeed := 0.0
-	sumWeight := 0.0
+	sumWeightedDiff := 0.0
+	sumWeights := 0.0
 	for _, g := range inWeek {
 		if g.IsPerfectWin {
 			perfect++
 		}
+		totalErrors += g.Mistakes + g.Hints
 		dur := g.DurationSec
 		if dur < 1 {
 			dur = 1
 		}
-		ref := refTimeByDifficulty(g.Difficulty)
-		sumSpeed += clamp01(ref / float64(dur))
-		sumWeight += difficultyWeight(g.Difficulty)
+		par := parTimeByDifficulty(g.Difficulty)
+		sumSpeed += clampRange(par/float64(dur), 0, 1.5) / 1.5
+
+		b := baseScoreByDifficulty(g.Difficulty)
+		hNorm := (levelIndexByDifficulty(g.Difficulty) - 1.0) / 5.0
+		sumWeightedDiff += b * hNorm
+		sumWeights += b
 	}
 
 	activeDays := len(dayCounts)
@@ -225,44 +308,67 @@ func CalculateWeeklyBrainPower(games []GameRecord, now time.Time, weekOffset int
 	}
 
 	nf := float64(n)
-	pf := float64(perfect)
+	dComp := clamp01(float64(activeDays) / 7.0)
+	aComp := 1.0 - clamp01(float64(totalErrors)/(nf*3.0))
+	sComp := clamp01(sumSpeed / nf)
+	hComp := 0.0
+	if sumWeights > 0 {
+		hComp = clamp01(sumWeightedDiff / sumWeights)
+	}
 
-	// 1. Độ chính xác (tối đa 30)
-	perfRatio := pf / nf
-	perfVol := math.Min(1.0, pf/10.0)
-	accuracy := 30.0 * (0.7*perfRatio + 0.3*perfVol)
-
-	// 2. Tốc độ (tối đa 25)
-	avgSpeed := sumSpeed / nf
-	speedVol := math.Min(1.0, nf/10.0)
-	speed := 25.0 * avgSpeed * (0.8 + 0.2*speedVol)
-
-	// 3. Cường độ (tối đa 20)
-	avgWeight := sumWeight / nf
-	intensity := 20.0 * math.Min(1.0, avgWeight/2.2)
-
-	// 4. Sức bền (tối đa 15)
-	endurance := 15.0 * math.Min(1.0, float64(activeDays)/7.0)
-
-	// 5. Bùng nổ (tối đa 10)
-	burst := 10.0 * math.Min(1.0, float64(maxInOneDay)/5.0)
-
-	rawTotal := accuracy + speed + intensity + endurance + burst
+	total := int(math.Round(100.0 * (0.30*dComp + 0.25*aComp + 0.25*sComp + 0.20*hComp)))
 
 	report.GamesCompleted = n
 	report.PerfectWins = perfect
 	report.ActiveDays = activeDays
 	report.MaxInOneDay = maxInOneDay
-	report.Total = int(math.Round(rawTotal))
-	report.Accuracy = int(math.Round(accuracy))
-	report.Speed = int(math.Round(speed))
-	report.Intensity = int(math.Round(intensity))
-	report.Endurance = int(math.Round(endurance))
-	report.Burst = int(math.Round(burst))
+	report.Total = total
+	report.Consistency = int(math.Round(30.0 * dComp))
+	report.Accuracy = int(math.Round(25.0 * aComp))
+	report.Speed = int(math.Round(25.0 * sComp))
+	report.Difficulty = int(math.Round(20.0 * hComp))
 	return report
 }
 
-// CalculateStreak tính chuỗi ngày chơi liên tiếp, kỷ lục chuỗi và lịch hoạt động 7 ngày tuần hiện tại.
+// daysBetweenYYYYMMDD tính số ngày lịch từ a đến b (dùng YYYY-MM-DD, tránh sai lệch DST/múi giờ).
+func daysBetweenYYYYMMDD(a, b string) (int, bool) {
+	ta, errA := time.Parse("2006-01-02", a)
+	tb, errB := time.Parse("2006-01-02", b)
+	if errA != nil || errB != nil {
+		return 0, false
+	}
+	return int(tb.Sub(ta).Hours() / 24), true
+}
+
+// UpdateStreak cập nhật chuỗi và thẻ bảo vệ khi thắng ván vào ngày today (mục 6.6).
+// Bảo vệ chống đổi giờ hệ thống lùi về quá khứ (gap <= 0 giữ nguyên).
+func UpdateStreak(today, lastWinDate string, streak, freezes int) (newStreak, newFreezes int, frozenDate string) {
+	if lastWinDate == "" {
+		return 1, freezes, ""
+	}
+	gap, ok := daysBetweenYYYYMMDD(lastWinDate, today)
+	if !ok || gap <= 0 {
+		return streak, freezes, ""
+	}
+	switch {
+	case gap == 1:
+		streak++
+	case gap == 2 && freezes > 0:
+		freezes--
+		streak++
+		if t, err := time.Parse("2006-01-02", lastWinDate); err == nil {
+			frozenDate = t.AddDate(0, 0, 1).Format("2006-01-02")
+		}
+	default:
+		streak = 1
+	}
+	if streak > 0 && streak%7 == 0 && freezes < 2 {
+		freezes++
+	}
+	return streak, freezes, frozenDate
+}
+
+// CalculateStreak tính chuỗi ngày chơi liên tiếp, thẻ bảo vệ (freeze), kỷ lục chuỗi và lịch 7 ngày tuần hiện tại.
 func CalculateStreak(games []GameRecord, now time.Time) StreakSummary {
 	loc := now.Location()
 	dayCounts := make(map[string]int)
@@ -280,37 +386,43 @@ func CalculateStreak(games []GameRecord, now time.Time) StreakSummary {
 	todayCount := dayCounts[todayKey]
 	playedToday := todayCount > 0
 
-	// Chuỗi hiện tại: tính từ hôm nay nếu hôm nay đã chơi, ngược lại tính từ hôm qua
-	// để người chơi không bị mất chuỗi trước khi hoàn thành ván trong ngày.
-	cursor := today
-	if !playedToday {
-		cursor = today.AddDate(0, 0, -1)
+	// Sắp xếp toàn bộ ngày có ván thắng để mô phỏng chuỗi + thẻ bảo vệ chính xác.
+	sortedDates := make([]string, 0, len(dayCounts))
+	for k := range dayCounts {
+		if k <= todayKey {
+			sortedDates = append(sortedDates, k)
+		}
 	}
-	currentStreak := 0
-	for dayCounts[cursor.Format("2006-01-02")] > 0 {
-		currentStreak++
-		cursor = cursor.AddDate(0, 0, -1)
+	sort.Strings(sortedDates)
+
+	streak := 0
+	bestStreak := 0
+	freezes := 0
+	lastWinDate := ""
+	frozenDays := make(map[string]bool)
+
+	for _, d := range sortedDates {
+		var frozen string
+		streak, freezes, frozen = UpdateStreak(d, lastWinDate, streak, freezes)
+		if frozen != "" {
+			frozenDays[frozen] = true
+		}
+		lastWinDate = d
+		if streak > bestStreak {
+			bestStreak = streak
+		}
 	}
 
-	// Kỷ lục chuỗi dài nhất từ trước tới nay.
-	bestStreak := 0
-	if len(dayCounts) > 0 {
-		dates := make([]time.Time, 0, len(dayCounts))
-		for k := range dayCounts {
-			if dt, err := time.ParseInLocation("2006-01-02", k, loc); err == nil {
-				dates = append(dates, dt)
-			}
-		}
-		sort.Slice(dates, func(i, j int) bool { return dates[i].Before(dates[j]) })
-		run := 0
-		for i, dt := range dates {
-			if i == 0 || dt.Equal(dates[i-1].AddDate(0, 0, 1)) {
-				run++
-			} else {
-				run = 1
-			}
-			if run > bestStreak {
-				bestStreak = run
+	// Kiểm tra chuỗi hiện tại còn sống tới hôm nay không:
+	// - Nếu thắng hôm nay (gap == 0) hoặc hôm qua (gap == 1): giữ nguyên streak.
+	// - Nếu bỏ lỡ đúng hôm qua (gap == 2) và còn freeze: chuỗi vẫn đang được giữ (sẽ tiêu khi thắng hôm nay).
+	// - Ngược lại: chuỗi hiện tại = 0.
+	currentStreak := 0
+	if lastWinDate != "" {
+		gap, ok := daysBetweenYYYYMMDD(lastWinDate, todayKey)
+		if ok {
+			if gap == 0 || gap == 1 || (gap == 2 && freezes > 0) {
+				currentStreak = streak
 			}
 		}
 	}
@@ -328,6 +440,7 @@ func CalculateStreak(games []GameRecord, now time.Time) StreakSummary {
 			Date:    key,
 			Count:   cnt,
 			Active:  cnt > 0,
+			Frozen:  frozenDays[key],
 			IsToday: key == todayKey,
 		}
 	}
@@ -335,6 +448,7 @@ func CalculateStreak(games []GameRecord, now time.Time) StreakSummary {
 	return StreakSummary{
 		CurrentStreak: currentStreak,
 		BestStreak:    bestStreak,
+		Freezes:       freezes,
 		PlayedToday:   playedToday,
 		TodayCount:    todayCount,
 		WeekDays:      weekDays,
@@ -349,30 +463,41 @@ func BuildDashboard(hasSaved bool, now time.Time) DashboardData {
 	totalPlayed := 0
 	totalWon := 0
 	bestScore := 0
-	for _, ds := range st.ByDiff {
+	levelStats := make(map[string]LevelStatSummary, 6)
+	for diff, ds := range st.ByDiff {
 		totalPlayed += ds.Played
 		totalWon += ds.Won
 		if ds.BestScore > bestScore {
 			bestScore = ds.BestScore
 		}
+		levelStats[diff] = LevelStatSummary{
+			GamesWon:    ds.Won,
+			BestTimeSec: ds.BestTime,
+			BestScore:   ds.BestScore,
+		}
 	}
 	totalPerfect := 0
+	lastDiff := "medium"
 	for _, g := range h.Games {
 		if g.IsPerfectWin {
 			totalPerfect++
 		}
+		if g.Difficulty != "" {
+			lastDiff = g.Difficulty
+		}
 	}
 
 	return DashboardData{
-		HasSavedGame: hasSaved,
-		Streak:       CalculateStreak(h.Games, now),
-		CurrentWeek:  CalculateWeeklyBrainPower(h.Games, now, 0),
-		LastWeek:     CalculateWeeklyBrainPower(h.Games, now, -1),
-		TotalPlayed:  totalPlayed,
-		TotalWon:     totalWon,
-		TotalPerfect: totalPerfect,
-		BestScore:    bestScore,
-		Stats:        st,
+		HasSavedGame:   hasSaved,
+		LastDifficulty: lastDiff,
+		Streak:         CalculateStreak(h.Games, now),
+		CurrentWeek:    CalculateWeeklyBrainPower(h.Games, now, 0),
+		LastWeek:       CalculateWeeklyBrainPower(h.Games, now, -1),
+		TotalPlayed:    totalPlayed,
+		TotalWon:       totalWon,
+		TotalPerfect:   totalPerfect,
+		BestScore:      bestScore,
+		LevelStats:     levelStats,
+		Stats:          st,
 	}
 }
-

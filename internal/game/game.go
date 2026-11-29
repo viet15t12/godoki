@@ -81,11 +81,15 @@ type Game struct {
 	score          int
 	combo          int
 	elapsedSec     int
-	status         string
-	finished       bool
-	autoClearNotes bool
-	undoStack      [][]cellDelta
-	redoStack      [][]cellDelta
+	status           string
+	finished         bool
+	autoClearNotes   bool
+	usedManualPencil bool
+	usedQuickPencil  bool
+	resumed          bool
+	startedAt        string
+	undoStack        [][]cellDelta
+	redoStack        [][]cellDelta
 }
 
 // FinishResult trả về kết quả khi ván kết thúc (thắng/thua).
@@ -149,6 +153,7 @@ func newFromGrids(puzzle, solution sudoku.Grid, d sudoku.Difficulty) *Game {
 		maxMistakes:    defaultMaxMistakes,
 		status:         "playing",
 		autoClearNotes: true,
+		startedAt:      time.Now().Format(time.RFC3339),
 	}
 	for i, v := range puzzle {
 		if v != 0 {
@@ -327,6 +332,7 @@ func (g *Game) ToggleNote(idx, n int) error {
 
 	before := *cell
 	cell.Notes ^= 1 << n
+	g.usedManualPencil = true
 	g.pushCommand([]cellDelta{{idx: idx, before: before, after: *cell}})
 	return nil
 }
@@ -341,6 +347,7 @@ func (g *Game) AutoNotes(overwrite bool) error {
 	if g.status != "playing" {
 		return ErrGameFinished
 	}
+	g.usedQuickPencil = true
 
 	var grid sudoku.Grid
 	for i, c := range g.cells {
@@ -624,9 +631,12 @@ type savedGame struct {
 	MaxMistakes int          `json:"maxMistakes"`
 	HintsUsed   int          `json:"hintsUsed"`
 	UndoUsed    int          `json:"undoUsed"`
-	Score       int          `json:"score"`
-	Combo       int          `json:"combo"`
-	ElapsedSec  int          `json:"elapsedSec"`
+	Score            int          `json:"score"`
+	Combo            int          `json:"combo"`
+	ElapsedSec       int          `json:"elapsedSec"`
+	StartedAt        string       `json:"startedAt,omitempty"`
+	UsedManualPencil bool         `json:"usedManualPencil,omitempty"`
+	UsedQuickPencil  bool         `json:"usedQuickPencil,omitempty"`
 }
 
 // Status trả về trạng thái hiện tại của ván ("playing" | "won" | "lost").
@@ -656,7 +666,8 @@ func (g *Game) Finish(elapsedSec int) (FinishResult, error) {
 	}
 	g.elapsedSec = elapsedSec
 	if g.status == "won" {
-		g.score += winBonus(g.difficulty, elapsedSec)
+		streakNow := storage.CalculateStreak(storage.LoadHistory().Games, time.Now()).CurrentStreak
+		g.score = CalculateGameScore(g.difficulty, elapsedSec, g.mistakes, g.hintsUsed, streakNow)
 	}
 	g.finished = true
 
@@ -689,12 +700,21 @@ func (g *Game) Finish(elapsedSec int) (FinishResult, error) {
 	_ = storage.SaveStats(st)
 	if g.status == "won" {
 		_ = storage.AppendGameRecord(storage.GameRecord{
-			Difficulty:   diffKey,
-			DurationSec:  elapsedSec,
-			Score:        g.score,
-			Mistakes:     g.mistakes,
-			IsPerfectWin: g.mistakes == 0 && g.hintsUsed == 0 && g.undoUsed == 0,
-			CompletedAt:  time.Now().Format(time.RFC3339),
+			Difficulty:       diffKey,
+			DurationSec:      elapsedSec,
+			Score:            g.score,
+			Mistakes:         g.mistakes,
+			Hints:            g.hintsUsed,
+			IsPerfectWin:     g.mistakes == 0 && g.hintsUsed == 0,
+			CompletedAt:      time.Now().Format(time.RFC3339),
+			StartedAt:        g.startedAt,
+			Puzzle:           g.puzzle.String(),
+			DifficultyScore:  g.difficultyScore,
+			HardestTech:      g.hardestTech,
+			UsedManualPencil: g.usedManualPencil,
+			UsedQuickPencil:  g.usedQuickPencil,
+			NotesCorrect:     true,
+			Resumed:          g.resumed,
 		})
 	}
 	_ = storage.Remove(saveFileName)
@@ -723,9 +743,12 @@ func (g *Game) Save(elapsedSec int) error {
 		MaxMistakes: g.maxMistakes,
 		HintsUsed:   g.hintsUsed,
 		UndoUsed:    g.undoUsed,
-		Score:       g.score,
-		Combo:       g.combo,
-		ElapsedSec:  g.elapsedSec,
+		Score:            g.score,
+		Combo:            g.combo,
+		ElapsedSec:       g.elapsedSec,
+		StartedAt:        g.startedAt,
+		UsedManualPencil: g.usedManualPencil,
+		UsedQuickPencil:  g.usedQuickPencil,
 	}
 	return storage.WriteJSON(saveFileName, sg)
 }
@@ -753,20 +776,28 @@ func Load() (*Game, error) {
 	if err != nil {
 		return nil, err
 	}
+	started := sg.StartedAt
+	if started == "" {
+		started = time.Now().Format(time.RFC3339)
+	}
 	return &Game{
-		puzzle:         sg.Puzzle,
-		solution:       sg.Solution,
-		cells:          sg.Cells,
-		difficulty:     d,
-		shareCode:      sg.ShareCode,
-		mistakes:       sg.Mistakes,
-		maxMistakes:    sg.MaxMistakes,
-		hintsUsed:      sg.HintsUsed,
-		undoUsed:       sg.UndoUsed,
-		score:          sg.Score,
-		combo:          sg.Combo,
-		elapsedSec:     sg.ElapsedSec,
-		status:         "playing",
-		autoClearNotes: true,
+		puzzle:           sg.Puzzle,
+		solution:         sg.Solution,
+		cells:            sg.Cells,
+		difficulty:       d,
+		shareCode:        sg.ShareCode,
+		mistakes:         sg.Mistakes,
+		maxMistakes:      sg.MaxMistakes,
+		hintsUsed:        sg.HintsUsed,
+		undoUsed:         sg.UndoUsed,
+		score:            sg.Score,
+		combo:            sg.Combo,
+		elapsedSec:       sg.ElapsedSec,
+		status:           "playing",
+		autoClearNotes:   true,
+		usedManualPencil: sg.UsedManualPencil,
+		usedQuickPencil:  sg.UsedQuickPencil,
+		resumed:          true,
+		startedAt:        started,
 	}, nil
 }
