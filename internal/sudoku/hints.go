@@ -122,6 +122,36 @@ func NextStepWithCandidates(g Grid, cands [81]uint16) (Step, bool) {
 	if s, ok := findXWing(g, cands); ok {
 		return s, true
 	}
+	if s, ok := findNakedSubset(g, cands, 4, TechNakedQuad); ok {
+		return s, true
+	}
+	if s, ok := findHiddenSubset(g, cands, 4, TechHiddenQuad); ok {
+		return s, true
+	}
+	if s, ok := findFish(g, cands, 3, TechSwordfish); ok {
+		return s, true
+	}
+	if s, ok := findXYWing(g, cands); ok {
+		return s, true
+	}
+	if s, ok := findXYZWing(g, cands); ok {
+		return s, true
+	}
+	if s, ok := findUniqueRectangle(g, cands); ok {
+		return s, true
+	}
+	if s, ok := findFish(g, cands, 4, TechJellyfish); ok {
+		return s, true
+	}
+	if s, ok := findSimpleColoring(g, cands); ok {
+		return s, true
+	}
+	if s, ok := findAIC(g, cands); ok {
+		return s, true
+	}
+	if s, ok := findForcingChain(g, cands); ok {
+		return s, true
+	}
 	return Step{}, false
 }
 
