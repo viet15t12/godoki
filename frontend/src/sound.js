@@ -1,10 +1,22 @@
-// sound.js — tổng hợp âm thanh hiệu ứng (SFX) thuần Web Audio API, không cần file audio ngoài.
-// Hỗ trợ mở khoá đồng bộ trên WebKitGTK / Safari / WebView2 và tăng mức âm lượng rõ ràng, êm tai.
+// sound.js — âm thanh hiệu ứng (SFX): ưu tiên backend Go bản địa trên Linux (tránh lỗi WebKitGTK
+// im lặng Web Audio API) và tự fallback sang Web Audio API thuần trên Windows / macOS / trình duyệt.
 import { state } from './state.js';
+import { hasNativeAudio, playNativeSound } from './api.js';
 
 let audioCtx = null;
 let masterGain = null;
 let unlocked = false;
+let nativeAudioState = 'unknown'; // 'unknown' | 'yes' | 'no'
+
+if (typeof window !== 'undefined') {
+  hasNativeAudio()
+    .then((ok) => {
+      nativeAudioState = ok ? 'yes' : 'no';
+    })
+    .catch(() => {
+      nativeAudioState = 'no';
+    });
+}
 
 function isEnabled() {
   return state.settings?.soundEnabled !== false;
@@ -132,9 +144,32 @@ function playTone(
 // Thang ngũ cung C trưởng để âm đặt số liên tiếp (combo) nghe mượt và hứng thú.
 const COMBO_NOTES = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
 
+function dispatchSound(name, arg, webAudioFn) {
+  if (!isEnabled()) return;
+  if (nativeAudioState === 'yes') {
+    playNativeSound(name, arg).catch(() => {});
+    return;
+  }
+  if (nativeAudioState === 'unknown') {
+    playNativeSound(name, arg)
+      .then((handled) => {
+        nativeAudioState = handled ? 'yes' : 'no';
+        if (!handled && isEnabled()) {
+          withContext(webAudioFn);
+        }
+      })
+      .catch(() => {
+        nativeAudioState = 'no';
+        if (isEnabled()) withContext(webAudioFn);
+      });
+    return;
+  }
+  withContext(webAudioFn);
+}
+
 /** Chạm / di chuyển chọn ô nhẹ nhàng. */
 export function playSelect() {
-  withContext((ctx) => {
+  dispatchSound('select', 0, (ctx) => {
     playTone(ctx, {
       type: 'triangle',
       freq: 520,
@@ -149,8 +184,8 @@ export function playSelect() {
 
 /** Điền số đúng — cao độ nâng nhẹ theo chuỗi combo. */
 export function playPlace(combo = 0) {
-  withContext((ctx) => {
-    const idx = Math.max(0, Math.min(COMBO_NOTES.length - 1, Math.floor(combo)));
+  const idx = Math.max(0, Math.min(COMBO_NOTES.length - 1, Math.floor(combo)));
+  dispatchSound('place', idx, (ctx) => {
     const root = COMBO_NOTES[idx];
     playTone(ctx, {
       type: 'sine',
@@ -173,7 +208,7 @@ export function playPlace(combo = 0) {
 
 /** Ghi chú bút chì (nháp) — tiếng gõ mảnh, cao và gọn. */
 export function playNote() {
-  withContext((ctx) => {
+  dispatchSound('note', 0, (ctx) => {
     playTone(ctx, {
       type: 'sine',
       freq: 920,
@@ -187,7 +222,7 @@ export function playNote() {
 
 /** Tự điền nháp nhanh toàn bàn. */
 export function playAutoNotes() {
-  withContext((ctx) => {
+  dispatchSound('autoNotes', 0, (ctx) => {
     const notes = [659.25, 783.99, 987.77];
     notes.forEach((freq, i) => {
       playTone(ctx, {
@@ -203,7 +238,7 @@ export function playAutoNotes() {
 
 /** Xoá số hoặc nháp. */
 export function playErase() {
-  withContext((ctx) => {
+  dispatchSound('erase', 0, (ctx) => {
     playTone(ctx, {
       type: 'triangle',
       freq: 340,
@@ -217,7 +252,7 @@ export function playErase() {
 
 /** Hoàn tác (Undo). */
 export function playUndo() {
-  withContext((ctx) => {
+  dispatchSound('undo', 0, (ctx) => {
     playTone(ctx, {
       type: 'sine',
       freq: 440,
@@ -230,7 +265,7 @@ export function playUndo() {
 
 /** Làm lại (Redo). */
 export function playRedo() {
-  withContext((ctx) => {
+  dispatchSound('redo', 0, (ctx) => {
     playTone(ctx, {
       type: 'sine',
       freq: 350,
@@ -243,7 +278,7 @@ export function playRedo() {
 
 /** Bật / tắt chế độ (Bút chì, Tia chớp, Âm thanh). */
 export function playToggle(on = true) {
-  withContext((ctx) => {
+  dispatchSound('toggle', on ? 1 : 0, (ctx) => {
     playTone(ctx, {
       type: 'sine',
       freq: on ? 460 : 520,
@@ -256,7 +291,7 @@ export function playToggle(on = true) {
 
 /** Hiện gợi ý. */
 export function playHint() {
-  withContext((ctx) => {
+  dispatchSound('hint', 0, (ctx) => {
     playTone(ctx, {
       type: 'sine',
       freq: 659.25,
@@ -276,7 +311,7 @@ export function playHint() {
 
 /** Điền số sai — âm trầm ấm, rõ lỗi nhưng không gắt. */
 export function playWrong() {
-  withContext((ctx) => {
+  dispatchSound('wrong', 0, (ctx) => {
     playTone(ctx, {
       type: 'sawtooth',
       freq: 185,
@@ -300,7 +335,7 @@ export function playWrong() {
 
 /** Hoàn thành 1 hàng, 1 cột hoặc 1 khối 3×3. */
 export function playUnitComplete() {
-  withContext((ctx) => {
+  dispatchSound('unitComplete', 0, (ctx) => {
     const notes = [523.25, 659.25, 783.99];
     notes.forEach((freq, i) => {
       playTone(ctx, {
@@ -324,7 +359,7 @@ export function playUnitComplete() {
 
 /** Hoàn thành đủ cả 9 ô của một chữ số. */
 export function playDigitComplete() {
-  withContext((ctx) => {
+  dispatchSound('digitComplete', 0, (ctx) => {
     const notes = [783.99, 1046.5];
     notes.forEach((freq, i) => {
       playTone(ctx, {
@@ -340,7 +375,7 @@ export function playDigitComplete() {
 
 /** Đạt mốc 50% bàn cờ. */
 export function playHalfway() {
-  withContext((ctx) => {
+  dispatchSound('halfway', 0, (ctx) => {
     const notes = [587.33, 739.99, 880.0];
     notes.forEach((freq, i) => {
       playTone(ctx, {
@@ -356,7 +391,7 @@ export function playHalfway() {
 
 /** Giải xong ván Sudoku (Chiến thắng) — hợp âm rải Cmaj7 rộn ràng. */
 export function playWin() {
-  withContext((ctx) => {
+  dispatchSound('win', 0, (ctx) => {
     const arpeggio = [523.25, 659.25, 783.99, 987.77, 1046.5];
     arpeggio.forEach((freq, i) => {
       const isLast = i === arpeggio.length - 1;
@@ -396,7 +431,7 @@ export function playWin() {
 
 /** Thua ván (hết lượt sai) — chuỗi nốt đi xuống nhẹ nhàng. */
 export function playLose() {
-  withContext((ctx) => {
+  dispatchSound('lose', 0, (ctx) => {
     const notes = [329.63, 293.66, 261.63, 220.0];
     notes.forEach((freq, i) => {
       const isLast = i === notes.length - 1;
@@ -414,7 +449,7 @@ export function playLose() {
 
 /** Mở khoá thành tựu mới. */
 export function playAchievement() {
-  withContext((ctx) => {
+  dispatchSound('achievement', 0, (ctx) => {
     const notes = [880.0, 1108.73, 1318.51];
     notes.forEach((freq, i) => {
       playTone(ctx, {

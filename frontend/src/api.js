@@ -294,3 +294,6 @@ export const saveSettings = (settings) =>
     mockSettings = { ...mockSettings, ...settings };
     return null;
   }, settings);
+export const hasNativeAudio = () => call('HasNativeAudio', () => false);
+export const playNativeSound = (name, arg = 0) =>
+  call('PlaySound', () => false, name, arg);

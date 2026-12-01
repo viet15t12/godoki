@@ -57,6 +57,22 @@ function nextQuickDigit(remaining, current) {
   return 0;
 }
 
+function stepAvailableDigit(remaining, current, dir) {
+  const stepDir = dir >= 0 ? 1 : -1;
+  if (!current || current < 1 || current > 9) {
+    for (let i = 0; i < 9; i++) {
+      const d = stepDir > 0 ? i + 1 : 9 - i;
+      if (!remaining || remaining[d] > 0) return d;
+    }
+    return 0;
+  }
+  for (let step = 1; step <= 9; step++) {
+    const candidate = ((((current - 1 + stepDir * step) % 9) + 9) % 9) + 1;
+    if (!remaining || remaining[candidate] > 0) return candidate;
+  }
+  return 0;
+}
+
 function makeToolButton({ icon, label, tooltip, ariaLabel, className = 'tool-btn', onClick }) {
   const btn = document.createElement('button');
   btn.type = 'button';
@@ -98,8 +114,8 @@ export function mountNumpad(numpadRoot, toolbarRoot) {
   const noteBtn = makeToolButton({
     icon: 'pencil',
     label: 'Bút chì',
-    tooltip: 'Bút chì (P)',
-    ariaLabel: 'Bật hoặc tắt chế độ bút chì (P)',
+    tooltip: 'Bút chì (P / Chuột phải)',
+    ariaLabel: 'Bật hoặc tắt chế độ bút chì (P hoặc chuột phải)',
     className: 'tool-btn stacked',
     onClick: toggleMode,
   });
@@ -144,7 +160,7 @@ export function mountNumpad(numpadRoot, toolbarRoot) {
   const lightningBtn = makeToolButton({
     icon: 'bolt',
     label: 'Tia chớp',
-    tooltip: 'Chế độ Tia chớp — Chọn số trước rồi chạm nhanh các ô (L)',
+    tooltip: 'Chế độ Tia chớp — Chọn số trước, lăn chuột để đổi số (L)',
     ariaLabel: 'Bật hoặc tắt chế độ Tia chớp (L)',
     className: 'tool-btn stacked',
     onClick: toggleLightningMode,
@@ -494,6 +510,7 @@ export function mountNumpad(numpadRoot, toolbarRoot) {
       const n = Number(e.key);
       if (state.settings?.lightningMode) {
         if ((state.view?.remaining?.[n] ?? 1) > 0) {
+          if (state.quickDigit !== n) playSelect();
           state.set({ quickDigit: n });
         }
         return;
@@ -556,6 +573,61 @@ export function mountNumpad(numpadRoot, toolbarRoot) {
     }
   });
 
+  // Chuột phải trong ván chơi: bật/tắt chế độ bút chì.
+  document.addEventListener('contextmenu', (e) => {
+    if (state.screen !== 'game' || state.modal || state.view?.status !== 'playing') return;
+    if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+    e.preventDefault();
+    toggleMode();
+  });
+
+  // Lăn chuột trong chế độ Tia chớp: đổi số theo thứ tự trong các số còn chọn được.
+  let wheelAccum = 0;
+  let lastWheelTs = 0;
+  document.addEventListener(
+    'wheel',
+    (e) => {
+      if (
+        state.screen !== 'game' ||
+        state.modal ||
+        state.view?.status !== 'playing' ||
+        !state.settings?.lightningMode
+      ) {
+        return;
+      }
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      if (e.deltaY === 0) return;
+
+      e.preventDefault();
+
+      const now = performance.now();
+      if (now - lastWheelTs > 250) {
+        wheelAccum = 0;
+      }
+      lastWheelTs = now;
+
+      let dir = 0;
+      if (e.deltaMode !== 0 || Math.abs(e.deltaY) >= 40) {
+        dir = e.deltaY > 0 ? 1 : -1;
+        wheelAccum = 0;
+      } else {
+        wheelAccum += e.deltaY;
+        if (Math.abs(wheelAccum) >= 40) {
+          dir = wheelAccum > 0 ? 1 : -1;
+          wheelAccum = 0;
+        }
+      }
+      if (dir === 0) return;
+
+      const next = stepAvailableDigit(state.view?.remaining, state.quickDigit, dir);
+      if (next > 0 && next !== state.quickDigit) {
+        playSelect();
+        state.set({ quickDigit: next });
+      }
+    },
+    { passive: false }
+  );
+
   state.subscribe((s) => {
     const playing = s.view?.status === 'playing';
     const rem = s.view?.remaining;
@@ -566,13 +638,13 @@ export function mountNumpad(numpadRoot, toolbarRoot) {
 
     noteBtn.classList.toggle('active', noteActive);
     noteBtn.setAttribute('aria-pressed', noteActive ? 'true' : 'false');
-    noteBtn.title = noteActive ? 'Bút chì: ĐANG BẬT (P)' : 'Bút chì (P)';
+    noteBtn.title = noteActive ? 'Bút chì: ĐANG BẬT (P / Chuột phải)' : 'Bút chì (P / Chuột phải)';
 
     lightningBtn.classList.toggle('active', lightningActive);
     lightningBtn.setAttribute('aria-pressed', lightningActive ? 'true' : 'false');
     lightningBtn.title = lightningActive
-      ? 'Chế độ Tia chớp: ĐANG BẬT (L)'
-      : 'Chế độ Tia chớp — Chọn số trước rồi chạm nhanh các ô (L)';
+      ? 'Chế độ Tia chớp: ĐANG BẬT — Lăn chuột để đổi số (L)'
+      : 'Chế độ Tia chớp — Chọn số trước, lăn chuột để đổi số (L)';
 
     autoNotesBtn.disabled = !playing;
     eraseBtn.disabled = !playing || s.selected < 0 || selLocked;

@@ -13,6 +13,7 @@ import (
 
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 
+	"sudoku/internal/audio"
 	"sudoku/internal/game"
 	"sudoku/internal/storage"
 	"sudoku/internal/sudoku"
@@ -28,6 +29,7 @@ func NewApp() *App { return &App{} }
 func (a *App) startup(ctx context.Context) {
 	a.ctx = ctx
 	_, _ = storage.MigrateIfNeeded(time.Now())
+	go audio.Default()
 	sudoku.DefaultPool().Start()
 }
 
@@ -204,4 +206,14 @@ func (a *App) SaveSettings(s storage.Settings) error {
 		a.game.SetAutoClearNotes(s.AutoClearNotes)
 	}
 	return storage.SaveSettings(s)
+}
+
+// HasNativeAudio trả về true nếu backend Go hỗ trợ phát âm thanh bản địa (Linux).
+func (a *App) HasNativeAudio() bool {
+	return audio.Default().Available()
+}
+
+// PlaySound phát hiệu ứng âm thanh qua backend bản địa.
+func (a *App) PlaySound(name string, arg int) bool {
+	return audio.Default().Play(name, arg)
 }
