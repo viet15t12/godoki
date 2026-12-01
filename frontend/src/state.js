@@ -11,6 +11,8 @@
 export const THEMES = [
   { id: 'dark', label: 'Tối mặc định' },
   { id: 'mono', label: 'Trắng đen' },
+  { id: 'mono-v2', label: 'Trắng đen v2' },
+  { id: 'mono-dark', label: 'Đen trắng' },
   { id: 'cream', label: 'Vàng nhạt' },
   { id: 'sky', label: 'Xanh dương sáng' },
   { id: 'navy', label: 'Xanh đen' },
@@ -20,6 +22,7 @@ export const THEMES = [
   { id: 'red', label: 'Đỏ' },
   { id: 'pink', label: 'Hồng' },
   { id: 'winter', label: 'Winter Noel', icon: 'snowflake' },
+  { id: 'winter-v2', label: 'Winter Noel v2', icon: 'christmas-tree' },
 ];
 
 export const state = {

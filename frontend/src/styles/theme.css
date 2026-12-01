@@ -22,11 +22,13 @@
 
 /* Token màu 6 cấp độ cho các theme nền sáng (tương phản >= 4.5:1) */
 [data-theme='mono'],
+[data-theme='mono-v2'],
 [data-theme='cream'],
 [data-theme='sky'],
 [data-theme='mint'],
 [data-theme='lavender'],
-[data-theme='pink'] {
+[data-theme='pink'],
+[data-theme='winter-v2'] {
   --lv-easy: #16a34a;
   --lv-medium: #0284c7;
   --lv-hard: #ca8a04;
@@ -353,4 +355,91 @@
   --overlay-bg: rgba(6, 15, 28, 0.74);
   --shadow: 0 14px 38px rgba(4, 12, 24, 0.52);
   --quick-glow: 0 0 0 2px #7dd3fc;
+}
+
+/* 12. Trắng đen v2 — Đơn sắc trắng cải thiện độ tương phản, đường kẻ và highlight rõ ràng */
+[data-theme='mono-v2'] {
+  --bg: #f1f3f5;
+  --surface: #ffffff;
+  --surface-alt: #eef0f4;
+  --surface-2: #e5e7eb;
+  --surface-hover: #dde2ea;
+  --grid-line: #9ca3af;
+  --grid-line-strong: #09090b;
+  --text: #09090b;
+  --text-dim: #3f3f46;
+  --text-user: #1d4ed8;
+  --text-note: #374151;
+  --accent: #111827;
+  --accent-text: #ffffff;
+  --highlight: rgba(29, 78, 216, 0.11);
+  --same-number: rgba(29, 78, 216, 0.23);
+  --hl-selected: rgba(29, 78, 216, 0.34);
+  --hl-note-bg: #111827;
+  --hl-note-text: #ffffff;
+  --error: #dc2626;
+  --error-bg: rgba(220, 38, 38, 0.15);
+  --success: #15803d;
+  --success-bg: rgba(21, 128, 61, 0.14);
+  --overlay-bg: rgba(9, 9, 11, 0.54);
+  --shadow: 0 14px 34px rgba(0, 0, 0, 0.12);
+  --quick-glow: 0 0 0 2.5px #111827;
+}
+
+/* 13. Đen trắng — Giao diện đen hiện đại, ma trận các ô trắng viền đen sắc nét */
+[data-theme='mono-dark'] {
+  --bg: #0c0e12;
+  --surface: #151820;
+  --surface-alt: #1b1f2a;
+  --surface-2: #1f2431;
+  --surface-hover: #282e3f;
+  --grid-line: #2e3547;
+  --grid-line-strong: #58617a;
+  --text: #f3f4f6;
+  --text-dim: #9ca3af;
+  --text-user: #ffffff;
+  --text-note: #a1a1aa;
+  --accent: #f4f4f5;
+  --accent-text: #09090b;
+  --highlight: rgba(255, 255, 255, 0.09);
+  --same-number: rgba(255, 255, 255, 0.19);
+  --hl-selected: rgba(255, 255, 255, 0.28);
+  --hl-note-bg: rgba(255, 255, 255, 0.24);
+  --hl-note-text: #ffffff;
+  --error: #f87171;
+  --error-bg: rgba(248, 113, 113, 0.16);
+  --success: #4ade80;
+  --success-bg: rgba(74, 222, 128, 0.15);
+  --overlay-bg: rgba(5, 6, 9, 0.78);
+  --shadow: 0 18px 44px rgba(0, 0, 0, 0.60);
+  --quick-glow: 0 0 0 2px #ffffff;
+}
+
+/* 14. Winter Noel v2 — Ông già Noel & Cây thông Noel, tông trắng – đỏ – xanh lá */
+[data-theme='winter-v2'] {
+  --bg: #f6faf6;
+  --surface: #ffffff;
+  --surface-alt: #ebf5ed;
+  --surface-2: #edf5ee;
+  --surface-hover: #dfeee2;
+  --grid-line: #bed9c4;
+  --grid-line-strong: #146b3a;
+  --text: #12291c;
+  --text-dim: #3d634d;
+  --text-user: #c81d25;
+  --text-note: #276742;
+  --accent: #c81d25;
+  --accent-text: #ffffff;
+  --highlight: rgba(20, 107, 58, 0.10);
+  --same-number: rgba(200, 29, 37, 0.17);
+  --hl-selected: rgba(200, 29, 37, 0.28);
+  --hl-note-bg: #146b3a;
+  --hl-note-text: #ffffff;
+  --error: #b91c1c;
+  --error-bg: rgba(220, 38, 38, 0.16);
+  --success: #15803d;
+  --success-bg: rgba(21, 128, 61, 0.14);
+  --overlay-bg: rgba(14, 34, 23, 0.48);
+  --shadow: 0 14px 36px rgba(20, 107, 58, 0.16);
+  --quick-glow: 0 0 0 2.5px #146b3a;
 }

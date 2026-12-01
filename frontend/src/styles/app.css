@@ -846,6 +846,108 @@ button:focus-visible {
     0 0 26px rgba(125, 211, 252, 0.12);
 }
 
+/* Theme Trắng đen v2: tăng độ sắc nét của ô đang chọn & viền ma trận */
+[data-theme='mono-v2'] #board {
+  border-width: 3px;
+}
+
+[data-theme='mono-v2'] .cell.selected {
+  box-shadow: inset 0 0 0 2px #111827;
+}
+
+/* Theme Đen trắng: giao diện tối hiện đại nhưng ma trận Sudoku trắng viền đen */
+[data-theme='mono-dark'] #board {
+  --surface: #ffffff;
+  --surface-alt: #f1f3f6;
+  --surface-hover: #e4e8ef;
+  --grid-line: #9ca3af;
+  --grid-line-strong: #09090b;
+  --text: #09090b;
+  --text-user: #1d4ed8;
+  --text-note: #3f3f46;
+  --accent: #09090b;
+  --highlight: rgba(15, 23, 42, 0.09);
+  --same-number: rgba(29, 78, 216, 0.22);
+  --hl-selected: rgba(29, 78, 216, 0.34);
+  --hl-note-bg: #09090b;
+  --hl-note-text: #ffffff;
+  --error: #dc2626;
+  --error-bg: rgba(220, 38, 38, 0.15);
+  border: 3px solid #09090b;
+  box-shadow:
+    0 18px 46px rgba(0, 0, 0, 0.66),
+    0 0 0 1px rgba(255, 255, 255, 0.16);
+}
+
+[data-theme='mono-dark'] #board .cell.selected {
+  box-shadow: inset 0 0 0 2px #09090b;
+}
+
+/* Theme Winter Noel v2: nền tuyết trắng ánh đỏ - xanh lá, cây thông & ông già Noel */
+[data-theme='winter-v2'] body {
+  background:
+    radial-gradient(circle at 12% 10%, rgba(200, 29, 37, 0.10), transparent 42%),
+    radial-gradient(circle at 88% 12%, rgba(20, 107, 58, 0.12), transparent 44%),
+    radial-gradient(circle at 85% 90%, rgba(200, 29, 37, 0.08), transparent 46%),
+    radial-gradient(circle at 15% 88%, rgba(20, 107, 58, 0.10), transparent 46%),
+    linear-gradient(180deg, #ffffff 0%, #f4faf5 55%, #eef7f0 100%);
+}
+
+[data-theme='winter-v2'] #board {
+  border-color: #146b3a;
+  box-shadow:
+    0 16px 38px rgba(20, 107, 58, 0.16),
+    0 0 0 2px rgba(200, 29, 37, 0.18);
+}
+
+[data-theme='winter-v2'] .winter-badge {
+  background: rgba(200, 29, 37, 0.12);
+  border-color: rgba(20, 107, 58, 0.35);
+  color: #146b3a;
+  animation: none;
+}
+
+[data-theme='winter-v2'] .snowflake {
+  color: #93c5ab;
+}
+
+[data-theme='winter-v2'] .snowflake-dot {
+  background: radial-gradient(circle, #ffffff 30%, rgba(167, 217, 185, 0.7) 80%, transparent 100%);
+  box-shadow: 0 0 5px rgba(20, 107, 58, 0.28);
+}
+
+#winter-v2-decor-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 4;
+}
+
+.noel-decor {
+  position: fixed;
+  bottom: 12px;
+  width: clamp(68px, 8.5vw, 118px);
+  height: auto;
+  opacity: 0.88;
+  filter: drop-shadow(0 6px 14px rgba(18, 41, 28, 0.14));
+}
+
+.noel-decor-tree {
+  left: 16px;
+}
+
+.noel-decor-santa {
+  right: 16px;
+}
+
+@media (max-width: 720px) {
+  .noel-decor {
+    width: 56px;
+    opacity: 0.65;
+  }
+}
+
 .winter-badge {
   display: inline-flex;
   align-items: center;

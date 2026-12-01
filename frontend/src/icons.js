@@ -17,6 +17,7 @@ import starSvg from '../assets/icons/star.svg?raw';
 import trophyHeroSvg from '../assets/icons/trophy-hero.svg?raw';
 import emptyStatsSvg from '../assets/icons/empty-stats.svg?raw';
 import snowflakeSvg from '../assets/icons/snowflake.svg?raw';
+import christmasTreeSvg from '../assets/icons/christmas-tree.svg?raw';
 import brainSvg from '../assets/icons/brain.svg?raw';
 import flameSvg from '../assets/icons/flame.svg?raw';
 import homeSvg from '../assets/icons/home.svg?raw';
@@ -51,6 +52,7 @@ const ICONS = {
   'trophy-hero': trophyHeroSvg,
   'empty-stats': emptyStatsSvg,
   snowflake: snowflakeSvg,
+  'christmas-tree': christmasTreeSvg,
   brain: brainSvg,
   flame: flameSvg,
   home: homeSvg,
@@ -117,6 +119,15 @@ export function createThemePreviewSvg(themeId) {
   const by = 9;
   const size = 36;
   const cell = size / 3;
+  const isMonoDark = themeId === 'mono-dark';
+  const bSurface = isMonoDark ? '#ffffff' : 'var(--surface)';
+  const bSurfaceAlt = isMonoDark ? '#f1f3f6' : 'var(--surface-alt)';
+  const bLineStrong = isMonoDark ? '#09090b' : 'var(--grid-line-strong)';
+  const bHighlight = isMonoDark ? 'rgba(15, 23, 42, 0.09)' : 'var(--highlight)';
+  const bSelected = isMonoDark ? 'rgba(29, 78, 216, 0.34)' : 'var(--hl-selected)';
+  const bText = isMonoDark ? '#09090b' : 'var(--text)';
+  const bTextUser = isMonoDark ? '#1d4ed8' : 'var(--text-user)';
+  const bError = isMonoDark ? '#dc2626' : 'var(--error)';
 
   svg.appendChild(
     svgEl('rect', {
@@ -125,8 +136,8 @@ export function createThemePreviewSvg(themeId) {
       width: size,
       height: size,
       rx: 3,
-      fill: 'var(--surface)',
-      stroke: 'var(--grid-line-strong)',
+      fill: bSurface,
+      stroke: bLineStrong,
       'stroke-width': 1.2,
     })
   );
@@ -141,7 +152,7 @@ export function createThemePreviewSvg(themeId) {
             y: by + r * cell + 0.5,
             width: cell - 1,
             height: cell - 1,
-            fill: 'var(--surface-alt)',
+            fill: bSurfaceAlt,
           })
         );
       }
@@ -155,7 +166,7 @@ export function createThemePreviewSvg(themeId) {
       y: by,
       width: cell,
       height: size,
-      fill: 'var(--highlight)',
+      fill: bHighlight,
     })
   );
   svg.appendChild(
@@ -164,7 +175,7 @@ export function createThemePreviewSvg(themeId) {
       y: by + cell,
       width: cell,
       height: cell,
-      fill: 'var(--hl-selected)',
+      fill: bSelected,
     })
   );
 
@@ -176,7 +187,7 @@ export function createThemePreviewSvg(themeId) {
         y1: by,
         x2: bx + i * cell,
         y2: by + size,
-        stroke: 'var(--grid-line-strong)',
+        stroke: bLineStrong,
         'stroke-width': 1,
       })
     );
@@ -186,18 +197,18 @@ export function createThemePreviewSvg(themeId) {
         y1: by + i * cell,
         x2: bx + size,
         y2: by + i * cell,
-        stroke: 'var(--grid-line-strong)',
+        stroke: bLineStrong,
         'stroke-width': 1,
       })
     );
   }
 
   // Chấm tượng trưng số đề (--text), số người chơi (--text-user), số lỗi (--error)
-  svg.appendChild(svgEl('circle', { cx: bx + 6, cy: by + 6, r: 2.3, fill: 'var(--text)' }));
-  svg.appendChild(svgEl('circle', { cx: bx + 30, cy: by + 6, r: 2.3, fill: 'var(--text)' }));
-  svg.appendChild(svgEl('circle', { cx: bx + 18, cy: by + 18, r: 2.5, fill: 'var(--text-user)' }));
-  svg.appendChild(svgEl('circle', { cx: bx + 6, cy: by + 30, r: 2.3, fill: 'var(--text-user)' }));
-  svg.appendChild(svgEl('circle', { cx: bx + 30, cy: by + 30, r: 2.1, fill: 'var(--error)' }));
+  svg.appendChild(svgEl('circle', { cx: bx + 6, cy: by + 6, r: 2.3, fill: bText }));
+  svg.appendChild(svgEl('circle', { cx: bx + 30, cy: by + 6, r: 2.3, fill: bText }));
+  svg.appendChild(svgEl('circle', { cx: bx + 18, cy: by + 18, r: 2.5, fill: bTextUser }));
+  svg.appendChild(svgEl('circle', { cx: bx + 6, cy: by + 30, r: 2.3, fill: bTextUser }));
+  svg.appendChild(svgEl('circle', { cx: bx + 30, cy: by + 30, r: 2.1, fill: bError }));
 
   // Cụm nút thu nhỏ bên phải
   svg.appendChild(
@@ -256,6 +267,24 @@ export function createThemePreviewSvg(themeId) {
     svg.appendChild(svgEl('circle', { cx: 34, cy: 4.5, r: 1.1, fill: '#ffffff', opacity: 0.85 }));
     svg.appendChild(svgEl('circle', { cx: 64, cy: 4.8, r: 1.3, fill: '#bae6fd', opacity: 0.9 }));
     svg.appendChild(svgEl('circle', { cx: 44, cy: 49, r: 1.2, fill: '#ffffff', opacity: 0.75 }));
+  }
+
+  // Trang trí cây thông Noel & ông già Noel thu nhỏ cho theme Winter Noel v2
+  if (themeId === 'winter-v2') {
+    // Cây thông Noel thu nhỏ
+    svg.appendChild(svgEl('polygon', { points: '52.5,31.5 48.2,37.8 56.8,37.8', fill: '#146b3a' }));
+    svg.appendChild(svgEl('polygon', { points: '52.5,35.2 47.4,41.8 57.6,41.8', fill: '#1b7a46' }));
+    svg.appendChild(svgEl('rect', { x: 51.6, y: 41.8, width: 1.8, height: 2.4, fill: '#7c4a21' }));
+    svg.appendChild(svgEl('circle', { cx: 52.5, cy: 31.2, r: 1.2, fill: '#f59e0b' }));
+    svg.appendChild(svgEl('circle', { cx: 51.4, cy: 37.2, r: 0.9, fill: '#dc2626' }));
+    svg.appendChild(svgEl('circle', { cx: 54.0, cy: 39.6, r: 0.9, fill: '#f59e0b' }));
+
+    // Ông già Noel thu nhỏ
+    svg.appendChild(svgEl('circle', { cx: 61.5, cy: 37.8, r: 2.6, fill: '#fde2c4' }));
+    svg.appendChild(svgEl('path', { d: 'M58.9,38.4 C58.9,41.6 64.1,41.6 64.1,38.4 Z', fill: '#ffffff' }));
+    svg.appendChild(svgEl('polygon', { points: '58.6,36.2 61.5,31.6 64.4,36.2', fill: '#c81d25' }));
+    svg.appendChild(svgEl('rect', { x: 58.4, y: 35.6, width: 6.2, height: 1.3, rx: 0.6, fill: '#ffffff' }));
+    svg.appendChild(svgEl('circle', { cx: 61.5, cy: 31.4, r: 1.1, fill: '#ffffff' }));
   }
 
   return svg;

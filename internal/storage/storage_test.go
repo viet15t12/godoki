@@ -66,6 +66,8 @@ func TestNormalizeTheme(t *testing.T) {
 	cases := map[string]string{
 		"dark":        "dark",
 		"mono":        "mono",
+		"mono-v2":     "mono-v2",
+		"mono-dark":   "mono-dark",
 		"cream":       "cream",
 		"sky":         "sky",
 		"navy":        "navy",
@@ -75,6 +77,7 @@ func TestNormalizeTheme(t *testing.T) {
 		"red":         "red",
 		"pink":        "pink",
 		"winter":      "winter",
+		"winter-v2":   "winter-v2",
 		"light":       "sky",
 		"unknown":     "dark",
 		"":            "dark",

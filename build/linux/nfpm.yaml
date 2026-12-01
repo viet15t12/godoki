@@ -7,7 +7,7 @@ priority: optional
 maintainer: viet15t12 <viet15t12@users.noreply.github.com>
 description: |
   Godoki — Offline Sudoku desktop app built with Go & Wails.
-  No ads, 8 built-in themes, smart hints, notes, and statistics.
+  No ads, 14 built-in themes, smart hints, notes, SFX audio, and statistics.
 homepage: https://github.com/viet15t12/godoki
 contents:
   - src: ./build/bin/godoki

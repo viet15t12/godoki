@@ -42,7 +42,7 @@ func DefaultSettings() Settings {
 // NormalizeTheme chuẩn hoá tên theme hợp lệ.
 func NormalizeTheme(theme string) string {
 	switch theme {
-	case "dark", "mono", "cream", "sky", "navy", "mint", "purple-dark", "lavender", "red", "pink", "winter":
+	case "dark", "mono", "mono-v2", "mono-dark", "cream", "sky", "navy", "mint", "purple-dark", "lavender", "red", "pink", "winter", "winter-v2":
 		return theme
 	case "light":
 		return "sky"

@@ -71,7 +71,9 @@ function mountTopbar(root, { onGoHome }) {
   winterBadge.className = 'winter-badge hidden';
   winterBadge.title = 'Winter Noel';
   winterBadge.setAttribute('aria-hidden', 'true');
-  winterBadge.appendChild(createIcon('snowflake', 'icon icon-sm'));
+  const winterFlakeIcon = createIcon('snowflake', 'icon icon-sm');
+  const winterTreeIcon = createIcon('christmas-tree', 'icon icon-sm hidden');
+  winterBadge.append(winterFlakeIcon, winterTreeIcon);
 
   const streakPill = document.createElement('button');
   streakPill.type = 'button';
@@ -146,7 +148,12 @@ function mountTopbar(root, { onGoHome }) {
     soundBtn.title = soundOn ? 'Âm thanh: Đang bật (M)' : 'Âm thanh: Đã tắt (M)';
     soundBtn.setAttribute('aria-label', soundOn ? 'Tắt âm thanh (M)' : 'Bật âm thanh (M)');
 
-    winterBadge.classList.toggle('hidden', s.settings?.theme !== 'winter');
+    const curTheme = s.settings?.theme;
+    const isWinter = curTheme === 'winter' || curTheme === 'winter-v2';
+    winterBadge.classList.toggle('hidden', !isWinter);
+    winterFlakeIcon.classList.toggle('hidden', curTheme !== 'winter');
+    winterTreeIcon.classList.toggle('hidden', curTheme !== 'winter-v2');
+    winterBadge.title = curTheme === 'winter-v2' ? 'Winter Noel v2' : 'Winter Noel';
     const curStreak = s.dashboard?.streak?.currentStreak ?? 0;
     streakText.textContent = String(curStreak);
     streakPill.classList.toggle('is-lit', curStreak > 0);
