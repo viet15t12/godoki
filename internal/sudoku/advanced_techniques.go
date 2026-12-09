@@ -773,4 +773,3 @@ func findForcingChain(g Grid, cands [81]uint16) (Step, bool) {
 	}
 	return Step{}, false
 }
-

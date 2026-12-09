@@ -346,4 +346,3 @@ func findNakedSubset(g Grid, cands [81]uint16, n int, tech Technique) (Step, boo
 	}
 	return Step{}, false
 }
-

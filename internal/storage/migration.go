@@ -214,4 +214,3 @@ func MigrateIfNeeded(now time.Time) (bool, error) {
 	}
 	return MigrateInDir(dir, now)
 }
-

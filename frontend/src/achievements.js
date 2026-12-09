@@ -263,4 +263,3 @@ export function renderAchievementsModal({ items = [], onClose }) {
   render();
   return modal;
 }
-

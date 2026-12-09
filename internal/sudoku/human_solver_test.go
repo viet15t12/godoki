@@ -152,4 +152,3 @@ func TestHumanSolveNeverEliminatesTrueSolution(t *testing.T) {
 		verifyStepsSafe(t, p, full, res.Steps)
 	}
 }
-

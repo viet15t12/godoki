@@ -64,4 +64,3 @@ export function getLevelMeta(id) {
 export function getLevelLabel(id) {
   return getLevelMeta(id).label;
 }
-

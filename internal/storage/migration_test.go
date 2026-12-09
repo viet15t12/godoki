@@ -101,4 +101,3 @@ func TestMigrate4To6Levels(t *testing.T) {
 		t.Fatalf("lần chạy thứ 2 không idempotent: migrated=%v err=%v", migrated2, err2)
 	}
 }
-

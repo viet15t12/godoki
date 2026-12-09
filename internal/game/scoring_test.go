@@ -29,4 +29,3 @@ func TestCalculateGameScoreEdgeCases(t *testing.T) {
 		t.Fatalf("high penalty extreme = %d, muốn 230", slow)
 	}
 }
-

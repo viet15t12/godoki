@@ -18,7 +18,7 @@ import {
   playNote,
   playAutoNotes,
   playErase,
-  playUndo
+  playUndo,
   playRedo,
   playToggle,
   playHint,
@@ -302,7 +302,7 @@ export function mountNumpad(numpadRoot, toolbarRoot) {
     const enabled = state.settings?.soundEnabled === false;
     const nextSettings = { ...state.settings, soundEnabled: enabled };
     state.set({ settings: nextSettings });
-    saveSettings(nextSettings).catch(() => { });
+    saveSettings(nextSettings).catch(() => {});
     if (enabled) playToggle(true);
   }
 
@@ -330,7 +330,7 @@ export function mountNumpad(numpadRoot, toolbarRoot) {
     }
     playToggle(enabled);
     state.set({ settings: nextSettings, quickDigit: nextQuick });
-    saveSettings(nextSettings).catch(() => { });
+    saveSettings(nextSettings).catch(() => {});
   }
 
   async function handleAutoNotesTrigger() {
