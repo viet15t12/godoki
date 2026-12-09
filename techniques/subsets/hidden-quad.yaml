@@ -1,0 +1,52 @@
+id: hidden-quad
+category: subsets
+level: 3
+phase: 1
+name:
+  en: Hidden Quadruple
+  vi: Bộ bốn ẩn (Hidden Quad)
+summary:
+  en: "Four digits are restricted to the same four cells of a house, allowing all other candidates in those four cells to be eliminated."
+  vi: "Bốn chữ số chỉ xuất hiện trong cùng bốn ô của một vùng, cho phép loại bỏ mọi ứng viên khác nằm trong bốn ô đó."
+rule:
+  en: |
+    If four digits only appear as candidates within the exact same four cells of a house, those four cells must contain those four digits.
+    All other candidates in those four cells can be eliminated.
+  vi: |
+    Nếu bốn chữ số chỉ xuất hiện làm ứng viên trong đúng bốn ô của một vùng, bốn ô đó chắc chắn chứa bốn chữ số ấy.
+    Mọi ứng viên khác nằm trong bốn ô này đều bị loại bỏ.
+how_to_find:
+  en: |
+    Hidden Quads are complementary to Naked Subsets in the same house; look for four digits absent from all other cells in a house.
+  vi: |
+    Hidden Quad thường đi đôi với Naked Subset ở phần còn lại của cùng vùng; tìm bốn chữ số không xuất hiện ở bất kỳ ô nào khác trong vùng.
+related: [hidden-triple, naked-quad]
+examples:
+  - id: 1
+    grid: "000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    cands: "1267,168,279,89,12,23,34,45,15,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,"
+    result:
+      eliminations: [r1c1#1, r1c1#2, r1c2#1, r1c3#2]
+      placements: []
+    frames:
+      - caption:
+          en: "Inspect row 1 for digits 6, 7, 8, and 9."
+          vi: "Xét hàng 1 cho các chữ số 6, 7, 8 và 9."
+        marks:
+          - {houses: [r1], role: house}
+      - caption:
+          en: "Digits 6, 7, 8, and 9 appear exclusively in r1c1, r1c2, r1c3, and r1c4 — a Hidden Quad."
+          vi: "Bốn chữ số 6, 7, 8 và 9 chỉ xuất hiện trong r1c1, r1c2, r1c3 và r1c4 — tạo thành Hidden Quad."
+        marks:
+          - {cells: [r1c1], digits: [6, 7], role: base}
+          - {cells: [r1c2], digits: [6, 8], role: base}
+          - {cells: [r1c3], digits: [7, 9], role: base}
+          - {cells: [r1c4], digits: [8, 9], role: base}
+      - caption:
+          en: "Eliminate all other candidates from those four cells: r1c1#1, r1c1#2, r1c2#1, and r1c3#2."
+          vi: "Loại mọi ứng viên khác khỏi bốn ô đó: r1c1#1, r1c1#2, r1c2#1 và r1c3#2."
+        marks:
+          - {cells: [r1c1], digits: [1, 2], role: elim}
+          - {cells: [r1c2], digit: 1, role: elim}
+          - {cells: [r1c3], digit: 2, role: elim}
+

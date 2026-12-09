@@ -1,0 +1,50 @@
+id: hidden-triple
+category: subsets
+level: 3
+phase: 1
+name:
+  en: Hidden Triple
+  vi: Bộ ba ẩn (Hidden Triple)
+summary:
+  en: "Three digits are restricted to the same three cells of a house, allowing all other candidates in those three cells to be removed."
+  vi: "Ba chữ số chỉ xuất hiện trong cùng ba ô của một vùng, cho phép loại bỏ mọi ứng viên khác nằm trong ba ô đó."
+rule:
+  en: |
+    If three digits A, B, and C appear only within the same three cells of a row, column, or box, those three cells must hold A, B, and C.
+    Any other candidates present in those three cells can be eliminated.
+  vi: |
+    Nếu ba chữ số A, B, C chỉ có thể đặt vào cùng ba ô trong một hàng, cột hoặc khối, thì ba ô đó bắt buộc chứa A, B, C.
+    Mọi ứng viên ngoài {A, B, C} trong ba ô này đều bị loại.
+how_to_find:
+  en: |
+    Find three digits in a house that each appear in 2 or 3 cells, and whose combined cell locations total exactly 3 cells.
+  vi: |
+    Tìm ba chữ số trong một vùng mà mỗi số chỉ nằm ở 2 hoặc 3 ô, và tổng số ô chứa cả ba số đó đúng bằng 3 ô.
+related: [hidden-pair, naked-triple, hidden-quad]
+examples:
+  - id: 1
+    grid: "000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    cands: "1247,23,1248,35,36,2478,56,59,69,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,"
+    result:
+      eliminations: [r1c1#1, r1c1#2, r1c3#1, r1c3#2, r1c6#2]
+      placements: []
+    frames:
+      - caption:
+          en: "Look at row 1 and track digits 4, 7, and 8."
+          vi: "Xét hàng 1 và theo dõi các chữ số 4, 7 và 8."
+        marks:
+          - {houses: [r1], role: house}
+      - caption:
+          en: "Digits 4, 7, and 8 appear only in r1c1, r1c3, and r1c6 — forming a Hidden Triple {4, 7, 8}."
+          vi: "Ba chữ số 4, 7 và 8 chỉ xuất hiện trong r1c1, r1c3 và r1c6 — tạo thành Hidden Triple {4, 7, 8}."
+        marks:
+          - {cells: [r1c1], digits: [4, 7], role: base}
+          - {cells: [r1c3], digits: [4, 8], role: base}
+          - {cells: [r1c6], digits: [4, 7, 8], role: base}
+      - caption:
+          en: "Eliminate all other candidates from those three cells: 1 and 2 from r1c1 and r1c3, and 2 from r1c6."
+          vi: "Loại mọi ứng viên khác khỏi ba ô này: loại 1, 2 ở r1c1 và r1c3, loại 2 ở r1c6."
+        marks:
+          - {cells: [r1c1, r1c3], digits: [1, 2], role: elim}
+          - {cells: [r1c6], digit: 2, role: elim}
+

@@ -1,0 +1,49 @@
+id: two-string-kite
+category: sdp
+level: 3
+phase: 1
+name:
+  en: 2-String Kite
+  vi: Diều hai dây (2-String Kite)
+summary:
+  en: "A strong link in a row and a strong link in a column meet inside a common 3×3 box; the cell at the intersection of their two outer endpoints can eliminate that digit."
+  vi: "Một liên kết mạnh trên hàng và một liên kết mạnh trên cột giao nhau trong cùng một khối 3×3; ô nằm tại giao điểm của hai đầu tự do còn lại có thể loại chữ số đó."
+rule:
+  en: |
+    If digit D has only two candidates in a row and only two in a column, and one candidate from each lies in the same 3×3 box (in different cells), then both inner candidates cannot be true simultaneously.
+    Therefore at least one of the two outer endpoints must be D, eliminating D from the cell that sees both outer endpoints.
+  vi: |
+    Nếu chữ số D chỉ có đúng 2 vị trí trên một hàng và 2 vị trí trên một cột, và mỗi bên có một đầu nằm trong cùng khối 3×3 (khác ô), thì hai đầu trong khối không thể cùng đúng.
+    Do đó ít nhất một trong hai đầu ngoài chắc chắn là D, loại D khỏi ô nhìn thấy cả hai đầu ngoài ấy.
+how_to_find:
+  en: |
+    Pick a digit with a 2-candidate row and a 2-candidate column that each have one endpoint inside the same box. Check the intersection of the other two endpoints.
+  vi: |
+    Với một chữ số, tìm một hàng có 2 ứng viên và một cột có 2 ứng viên cùng có một đầu nằm trong một khối 3×3, rồi kiểm tra ô giao giữa hai đầu còn lại.
+related: [skyscraper, empty-rectangle]
+examples:
+  - id: 1
+    grid: "000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    cands: ",,,,,,,,,,16,,,,,,68,,,,26,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,36,,,,,69,,,,,,,,,,"
+    result:
+      eliminations: [r8c8#6]
+      placements: []
+    frames:
+      - caption:
+          en: "Row 2 has a strong link for 6 (r2c2–r2c8) and column 3 has a strong link for 6 (r3c3–r8c3)."
+          vi: "Hàng 2 có liên kết mạnh cho 6 (r2c2–r2c8) và cột 3 có liên kết mạnh cho 6 (r3c3–r8c3)."
+        marks:
+          - {cells: [r2c2, r2c8, r3c3, r8c3], digit: 6, role: base}
+          - {links: [[r2c2#6, r2c8#6], [r3c3#6, r8c3#6]], type: strong}
+      - caption:
+          en: "Endpoints r2c2 and r3c3 meet in box 1 (weak link), forcing either r2c8 or r8c3 to be 6."
+          vi: "Hai đầu r2c2 và r3c3 cùng nằm trong khối 1 (liên kết yếu), buộc r2c8 hoặc r8c3 phải là 6."
+        marks:
+          - {houses: [b1], role: house}
+          - {links: [[r2c2#6, r3c3#6]], type: weak}
+          - {cells: [r2c8, r8c3], digit: 6, role: target}
+      - caption:
+          en: "Cell r8c8 sees both r2c8 and r8c3, so eliminate 6 from r8c8."
+          vi: "Ô r8c8 nhìn thấy đồng thời cả r2c8 và r8c3, nên loại 6 khỏi r8c8."
+        marks:
+          - {cells: [r8c8], digit: 6, role: elim}

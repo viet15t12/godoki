@@ -1,0 +1,47 @@
+id: unique-rectangle-1
+category: uniqueness
+level: 4
+phase: 1
+name:
+  en: Unique Rectangle Type 1
+  vi: Hình chữ nhật duy nhất loại 1 (UR Type 1)
+summary:
+  en: "When four cells across two rows, two columns, and two boxes form a rectangle with three cells holding only {A, B} and the fourth holding {A, B} plus extra candidates, A and B can be eliminated from the fourth cell."
+  vi: "Khi bốn ô trải trên hai hàng, hai cột và hai khối tạo thành hình chữ nhật có ba ô chỉ chứa {A, B} và ô thứ tư chứa {A, B} kèm ứng viên khác, ta loại được A và B khỏi ô thứ tư."
+rule:
+  en: |
+    A valid Sudoku puzzle has exactly one unique solution.
+    If all four corners of a rectangle spanning exactly two boxes contained only {A, B}, those digits could be swapped to create two valid solutions (a deadly pattern). Therefore the fourth corner must take one of its extra candidates, eliminating A and B from it.
+  vi: |
+    Một đề Sudoku chuẩn chỉ có duy nhất một lời giải.
+    Nếu cả bốn góc của hình chữ nhật nằm trên đúng hai khối chỉ chứa {A, B}, ta có thể tráo đổi A và B tạo ra hai nghiệm hợp lệ (mẫu chết). Vì vậy ô góc thứ tư bắt buộc chọn ứng viên ngoài {A, B}, loại được A và B khỏi ô đó.
+how_to_find:
+  en: |
+    Look for three bivalue cells with the exact same pair {A, B} forming three corners of a rectangle inside two boxes, then inspect the fourth corner for extra candidates.
+  vi: |
+    Tìm ba ô chỉ có đúng hai ứng viên giống nhau {A, B} tạo thành ba góc của một hình chữ nhật trên đúng hai khối, rồi kiểm tra ô góc thứ tư.
+related: [unique-rectangle-2, bug-plus-1]
+examples:
+  - id: 1
+    grid: "000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    cands: ",,,,,,,,,,48,48,,,,,,,,,,,,,,,,,,,,,,,,,,48,468,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,"
+    result:
+      eliminations: [r5c3#4, r5c3#8]
+      placements: []
+    frames:
+      - caption:
+          en: "Three corners of the rectangle (r2c2, r2c3, r5c2) span two boxes and contain only {4, 8}."
+          vi: "Ba góc của hình chữ nhật (r2c2, r2c3, r5c2) nằm trên hai khối và chỉ chứa đúng cặp {4, 8}."
+        marks:
+          - {cells: [r2c2, r2c3, r5c2], digits: [4, 8], role: base}
+      - caption:
+          en: "The fourth corner r5c3 holds {4, 6, 8}. If it were 4 or 8, the four cells would form a deadly pattern with two solutions."
+          vi: "Ô góc thứ tư r5c3 chứa {4, 6, 8}. Nếu ô này là 4 hoặc 8 thì 4 ô sẽ tạo mẫu hai nghiệm."
+        marks:
+          - {cells: [r5c3], role: warn}
+      - caption:
+          en: "To preserve uniqueness, eliminate 4 and 8 from r5c3 (leaving 6)."
+          vi: "Để đảm bảo nghiệm duy nhất, loại 4 và 8 khỏi r5c3 (còn lại 6)."
+        marks:
+          - {cells: [r5c3], digits: [4, 8], role: elim}
+

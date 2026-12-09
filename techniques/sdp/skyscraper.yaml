@@ -1,0 +1,48 @@
+id: skyscraper
+category: sdp
+level: 3
+phase: 1
+name:
+  en: Skyscraper
+  vi: Skyscraper
+summary:
+  en: "Two strong links of the same digit in two rows (or columns) share one aligned endpoint column (or row); any cell seeing both unaligned endpoints can eliminate that digit."
+  vi: "Hai liên kết mạnh của cùng một chữ số trên hai hàng (hoặc cột) chung một cột (hoặc hàng) chân; mọi ô nhìn thấy đồng thời cả hai đỉnh còn lại đều loại được chữ số đó."
+rule:
+  en: |
+    Suppose digit D has exactly two candidates in row A and two in row B, with one pair sharing the same column (the base).
+    Because the two base cells cannot both be D, at least one of the two roof cells must be D — so any cell that sees both roof cells cannot contain D.
+  vi: |
+    Giả sử chữ số D có đúng hai vị trí ở hàng A và hai vị trí ở hàng B, trong đó hai đầu chân nằm cùng một cột.
+    Vì hai ô chân không thể cùng là D, ít nhất một trong hai ô đỉnh bắt buộc là D — nên mọi ô nhìn thấy cả hai ô đỉnh đều không thể chứa D.
+how_to_find:
+  en: |
+    Look for an almost-X-Wing: two rows (or columns) with two candidates of the same digit where one column matches and the other is slightly offset.
+  vi: |
+    Tìm mẫu gần giống X-Wing: hai hàng (hoặc cột) cùng có đúng 2 ứng viên của một chữ số, trong đó một đầu thẳng cột còn đầu kia lệch nhau.
+related: [x-wing, two-string-kite]
+examples:
+  - id: 1
+    grid: "000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    cands: ",,,,,,,,,,14,,,,,46,48,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,24,,,,,49,47,,,,,,,,,,,,,,,,,,,"
+    result:
+      eliminations: [r2c8#4, r7c7#4]
+      placements: []
+    frames:
+      - caption:
+          en: "Row 2 has only two candidates for 4 (r2c2, r2c7) and row 7 also has only two (r7c2, r7c8)."
+          vi: "Hàng 2 chỉ có hai ứng viên 4 (r2c2, r2c7) và hàng 7 cũng chỉ có hai ứng viên 4 (r7c2, r7c8)."
+        marks:
+          - {cells: [r2c2, r2c7, r7c2, r7c8], digit: 4, role: base}
+          - {links: [[r2c2#4, r2c7#4], [r7c2#4, r7c8#4]], type: strong}
+      - caption:
+          en: "The base cells r2c2 and r7c2 share column 2, so at least one roof (r2c7 or r7c8) must be 4."
+          vi: "Hai chân r2c2 và r7c2 nằm cùng cột 2, nên ít nhất một trong hai đỉnh (r2c7 hoặc r7c8) bắt buộc là 4."
+        marks:
+          - {links: [[r2c2#4, r7c2#4]], type: weak}
+          - {cells: [r2c7, r7c8], digit: 4, role: target}
+      - caption:
+          en: "Eliminate 4 from cells seeing both roofs: r2c8 and r7c7."
+          vi: "Loại 4 khỏi các ô nhìn thấy đồng thời cả hai đỉnh: r2c8 và r7c7."
+        marks:
+          - {cells: [r2c8, r7c7], digit: 4, role: elim}

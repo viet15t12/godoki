@@ -1,0 +1,51 @@
+id: x-wing
+category: fish
+level: 3
+phase: 1
+name:
+  en: X-Wing
+  vi: X-Wing
+summary:
+  en: "When a digit is restricted to the same two columns in two different rows, it can be eliminated from all other cells in those two columns (and vice versa for columns/rows)."
+  vi: "Khi một chữ số chỉ có thể nằm ở đúng cùng hai cột trên hai hàng khác nhau, ta có thể loại chữ số đó khỏi mọi ô còn lại trên hai cột ấy (và tương tự khi đổi vai trò hàng/cột)."
+rule:
+  en: |
+    In two base rows, if candidate D appears only in the same two cover columns, then D must occupy one of the two diagonal pairs of the rectangle.
+    Either way, both cover columns receive their D inside those two rows, so D cannot appear anywhere else in those two columns.
+  vi: |
+    Nếu trên hai hàng cơ sở, ứng viên D chỉ xuất hiện ở đúng cùng hai cột phủ, thì D bắt buộc nằm trên một trong hai đường chéo của hình chữ nhật tạo bởi 4 ô đó.
+    Dù rơi vào đường chéo nào, cả hai cột phủ đều đã có D ở hai hàng này, nên D bị loại khỏi mọi ô còn lại trên hai cột đó.
+how_to_find:
+  en: |
+    Focus on one digit at a time. Scan for rows (or columns) that contain only two candidates of that digit, then check if another row (or column) aligns on the exact same two columns (or rows).
+  vi: |
+    Xét lần lượt từng chữ số. Tìm các hàng (hoặc cột) chỉ có đúng 2 vị trí cho chữ số đó, rồi kiểm tra xem có hàng (hoặc cột) thứ hai nào thẳng hàng trên đúng hai cột (hoặc hàng) ấy không.
+related: [swordfish, skyscraper]
+examples:
+  - id: 1
+    grid: "000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    cands: ",,,,,,,,,,,25,,,,58,,,,,,,,,,,,,,156,,,,,,,,,,,,,,,,,,35,,,,59,,,,,,,,,,,,,,,,,,456,,,,,,,,,,,"
+    result:
+      eliminations: [r4c3#5, r8c7#5]
+      placements: []
+    frames:
+      - caption:
+          en: "In row 2, digit 5 has only two possible cells: r2c3 and r2c7."
+          vi: "Trên hàng 2, chữ số 5 chỉ có hai vị trí có thể là r2c3 và r2c7."
+        marks:
+          - {houses: [r2], role: house}
+          - {cells: [r2c3, r2c7], digit: 5, role: base}
+          - {links: [[r2c3#5, r2c7#5]], type: strong}
+      - caption:
+          en: "In row 6, digit 5 is also restricted to the exact same two columns: r6c3 and r6c7 — forming an X-Wing."
+          vi: "Trên hàng 6, chữ số 5 cũng chỉ nằm ở đúng cùng hai cột: r6c3 và r6c7 — tạo thành X-Wing."
+        marks:
+          - {houses: [r6], role: house}
+          - {cells: [r6c3, r6c7], digit: 5, role: base}
+          - {links: [[r6c3#5, r6c7#5]], type: strong}
+      - caption:
+          en: "Columns 3 and 7 must get their 5 from rows 2 and 6, so eliminate 5 from r4c3 and r8c7."
+          vi: "Cột 3 và cột 7 chắc chắn nhận chữ số 5 từ hàng 2 và hàng 6, nên loại 5 khỏi r4c3 và r8c7."
+        marks:
+          - {houses: [c3, c7], role: cover}
+          - {cells: [r4c3, r8c7], digit: 5, role: elim}

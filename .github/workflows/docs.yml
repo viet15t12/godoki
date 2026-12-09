@@ -32,9 +32,10 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements-docs.txt
 
-      - name: Validate YAML and generate SVGs
+      - name: Validate YAML, verify examples, and generate SVGs
         run: |
           python tools/validate.py
+          python tests/test_examples.py
           python tools/gen_svg.py
 
       - name: Build MkDocs site

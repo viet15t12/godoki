@@ -60,3 +60,10 @@ nav:
   - Kỹ thuật giải:
       - Đơn lẻ (Singles): techniques/singles.md
       - Giao điểm (Intersections): techniques/intersections.md
+      - Tập con (Subsets): techniques/subsets.md
+      - Nhóm Fish: techniques/fish.md
+      - Mẫu đơn chữ số (SDP): techniques/sdp.md
+      - Tính duy nhất (Uniqueness): techniques/uniqueness.md
+      - Kỹ thuật cánh (Wings): techniques/wings.md
+      - Tô màu (Coloring): techniques/coloring.md
+      - Chuỗi và vòng (Chains): techniques/chains.md

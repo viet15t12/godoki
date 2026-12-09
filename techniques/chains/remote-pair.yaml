@@ -1,0 +1,47 @@
+id: remote-pair
+category: chains
+level: 5
+phase: 1
+name:
+  en: Remote Pair
+  vi: Cặp từ xa (Remote Pair)
+summary:
+  en: "An even-length chain of linked bivalue cells all containing the exact same pair {A, B} guarantees its endpoints hold opposite values — eliminating both A and B from any cell seeing both endpoints."
+  vi: "Một chuỗi có số ô chẵn gồm các ô hai ứng viên liên kết với nhau cùng chứa đúng cặp {A, B} đảm bảo hai đầu chuỗi mang giá trị đối nhau — loại được cả A và B khỏi mọi ô nhìn thấy cả hai đầu."
+rule:
+  en: |
+    Along a chain of identical bivalue cells {A, B} where consecutive cells share a house, values strictly alternate (A–B–A–B...).
+    When the chain has an even number of cells (4, 6, ...), its two endpoints must contain one A and one B. Any cell seeing both endpoints can eliminate both A and B.
+  vi: |
+    Dọc theo chuỗi các ô giống hệt nhau {A, B} mà hai ô kế tiếp nhìn thấy nhau, giá trị luôn luân phiên (A–B–A–B...).
+    Khi chuỗi có số ô chẵn (4, 6, ...), hai ô đầu cuối chắc chắn gồm một ô là A và một ô là B. Mọi ô nhìn thấy cả hai đầu đều loại được cả A lẫn B.
+how_to_find:
+  en: |
+    Look for a frequently repeating bivalue pair {A, B} on the board. Link them into alternating chains of 4 or more cells and check cells seeing two opposite-parity nodes.
+  vi: |
+    Tìm một cặp ứng viên {A, B} xuất hiện ở nhiều ô trên bàn cờ. Nối chúng thành chuỗi từ 4 ô trở lên và kiểm tra các ô nhìn thấy hai nút khác màu/khác chẵn lẻ.
+related: [simple-colors, xy-chain]
+examples:
+  - id: 1
+    grid: "000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    cands: ",,,,,,,,,,29,,259,,,29,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,29,,,29,,,,,,,,,,,,,,,,,,,,"
+    result:
+      eliminations: [r2c4#2, r2c4#9]
+      placements: []
+    frames:
+      - caption:
+          en: "Four linked bivalue cells all contain the identical pair {2, 9}: r2c2 – r2c7 – r7c7 – r7c4."
+          vi: "Bốn ô liên kết với nhau cùng chứa đúng cặp ứng viên {2, 9}: r2c2 – r2c7 – r7c7 – r7c4."
+        marks:
+          - {links: [[r2c2, r2c7], [r2c7, r7c7], [r7c7, r7c4]], type: strong}
+      - caption:
+          en: "Color alternating parities: A (r2c2, r7c7) and B (r2c7, r7c4). Endpoints r2c2 and r7c4 must hold opposite digits from {2, 9}."
+          vi: "Tô luân phiên A (r2c2, r7c7) và B (r2c7, r7c4). Hai đầu r2c2 và r7c4 bắt buộc nhận hai chữ số ngược nhau trong {2, 9}."
+        marks:
+          - {cells: [r2c2, r7c7], role: color-a}
+          - {cells: [r2c7, r7c4], role: color-b}
+      - caption:
+          en: "Cell r2c4 sees both r2c2 and r7c4, so eliminate both 2 and 9 from r2c4."
+          vi: "Ô r2c4 nhìn thấy đồng thời cả r2c2 và r7c4, nên loại cả 2 và 9 khỏi r2c4."
+        marks:
+          - {cells: [r2c4], digits: [2, 9], role: elim}

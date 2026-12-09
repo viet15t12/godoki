@@ -1,0 +1,47 @@
+id: bug-plus-1
+category: uniqueness
+level: 4
+phase: 1
+name:
+  en: BUG+1
+  vi: BUG+1
+summary:
+  en: "When every unsolved cell has exactly two candidates except a single cell with three, that cell must take the candidate that appears three times in its row, column, and box."
+  vi: "Khi mọi ô trống trên bàn cờ đều chỉ còn đúng 2 ứng viên ngoại trừ duy nhất một ô còn 3 ứng viên, ô đó bắt buộc nhận chữ số xuất hiện 3 lần trên hàng, cột và khối của nó."
+rule:
+  en: |
+    A Bivalue Universal Grave (BUG) occurs when every empty cell has 2 candidates and every candidate appears twice in every house — a deadly pattern with two solutions.
+    With one extra candidate (+1) in a single trivalue cell, that extra candidate (the one appearing 3 times in its houses) must be true to prevent the BUG state.
+  vi: |
+    Trạng thái BUG xảy ra khi mọi ô trống chỉ còn 2 ứng viên và mỗi ứng viên xuất hiện đúng 2 lần trong từng vùng — dẫn đến 2 lời giải.
+    Khi chỉ có duy nhất một ô có 3 ứng viên (dư 1 ứng viên), chữ số xuất hiện 3 lần trong hàng/cột/khối của ô đó bắt buộc là đáp án để tránh trạng thái BUG.
+how_to_find:
+  en: |
+    Near the end of a puzzle, check if all remaining empty cells are bivalue except one trivalue cell. Count the three candidates in that cell's row (or column/box) to find the one occurring three times.
+  vi: |
+    Ở giai đoạn cuối ván, kiểm tra xem toàn bộ ô trống còn lại có phải đều chỉ có 2 ứng viên trừ đúng 1 ô có 3 ứng viên không. Đếm trong hàng (hoặc cột/khối) của ô đó để tìm chữ số xuất hiện 3 lần.
+related: [unique-rectangle-1, unique-rectangle-2]
+examples:
+  - id: 1
+    grid: "000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    cands: ",,,,,,,,,,,,,58,,,,,,,,,,,,,,,,,,,,,,,25,,,,258,,,58,,,,,,,,,,,,,,,,,,,,,,,,25,,,,,,,,,,,,,"
+    result:
+      eliminations: []
+      placements: [r5c5#5]
+    frames:
+      - caption:
+          en: "All remaining unsolved cells have 2 candidates except a single trivalue cell: r5c5 {2, 5, 8}."
+          vi: "Mọi ô chưa giải đều chỉ còn 2 ứng viên ngoại trừ duy nhất một ô có 3 ứng viên: r5c5 {2, 5, 8}."
+        marks:
+          - {cells: [r5c5], role: warn}
+      - caption:
+          en: "In row 5 and column 5, digit 5 appears three times (the BUG+1 candidate)."
+          vi: "Trên hàng 5 và cột 5, chữ số 5 xuất hiện 3 lần — chính là ứng viên phá trạng thái BUG."
+        marks:
+          - {houses: [r5, c5], role: house}
+          - {cells: [r5c5], digit: 5, role: base}
+      - caption:
+          en: "Place 5 in r5c5 to avoid a deadly two-solution BUG state."
+          vi: "Điền 5 vào r5c5 để tránh trạng thái hai nghiệm BUG."
+        marks:
+          - {cells: [r5c5], digit: 5, role: place}

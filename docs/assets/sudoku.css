@@ -104,6 +104,8 @@ html:not([data-sd-lang]) .lang-en { display: none !important; }
 .sd-level-2 { border-color: var(--sd-link); color: var(--sd-link); }
 .sd-level-3 { border-color: var(--sd-off); color: var(--sd-off); }
 .sd-level-4 { border-color: var(--sd-warn); color: var(--sd-warn); }
+.sd-level-5 { border-color: var(--sd-als-a); color: var(--sd-col-a); }
+.sd-level-6 { border-color: var(--sd-elim); color: var(--sd-elim); }
 
 /* Lesson widget container */
 .sd-lesson {

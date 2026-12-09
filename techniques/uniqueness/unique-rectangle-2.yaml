@@ -1,0 +1,48 @@
+id: unique-rectangle-2
+category: uniqueness
+level: 4
+phase: 1
+name:
+  en: Unique Rectangle Type 2
+  vi: Hình chữ nhật duy nhất loại 2 (UR Type 2)
+summary:
+  en: "When two roof cells of a Unique Rectangle share the exact same single extra candidate X, at least one of them must be X — eliminating X from any cell that sees both roof cells."
+  vi: "Khi hai ô mái của Hình chữ nhật duy nhất cùng có thêm đúng một ứng viên phụ X, ít nhất một trong hai ô đó phải là X — loại X khỏi mọi ô nhìn thấy cả hai ô mái."
+rule:
+  en: |
+    In a 2-box rectangle with floor cells {A, B} and two roof cells {A, B, X}, if neither roof cell were X, the rectangle would collapse into a deadly {A, B} pattern.
+    Therefore X must appear in one of the two roof cells, so X can be eliminated from all peers common to both roof cells.
+  vi: |
+    Trong hình chữ nhật nằm trên hai khối gồm hai ô sàn {A, B} và hai ô mái cùng chứa {A, B, X}, nếu cả hai ô mái đều không phải X thì sẽ tạo mẫu hai nghiệm {A, B}.
+    Vì vậy ít nhất một trong hai ô mái phải nhận X, loại được X khỏi mọi ô cùng nhìn thấy cả hai ô mái.
+how_to_find:
+  en: |
+    Find two bivalue floor cells {A, B} in the same row/column and box, then check if the matching roof pair in another box both hold {A, B, X}.
+  vi: |
+    Tìm cặp ô sàn {A, B} trong cùng một khối, rồi kiểm tra hai ô đối diện ở khối thứ hai xem cả hai có cùng dạng {A, B, X} không.
+related: [unique-rectangle-1, bug-plus-1]
+examples:
+  - id: 1
+    grid: "000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    cands: ",,,,,,,,,,37,37,,,,,,,,,,,,,,,,,,,,,,,,,19,379,379,,,,259,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,"
+    result:
+      eliminations: [r5c1#9, r5c7#9]
+      placements: []
+    frames:
+      - caption:
+          en: "Floor cells r2c2 and r2c3 both contain only {3, 7}."
+          vi: "Hai ô sàn r2c2 và r2c3 đều chỉ chứa {3, 7}."
+        marks:
+          - {cells: [r2c2, r2c3], digits: [3, 7], role: base}
+      - caption:
+          en: "Roof cells r5c2 and r5c3 both hold {3, 7, 9} — sharing the single extra candidate 9."
+          vi: "Hai ô mái r5c2 và r5c3 cùng chứa {3, 7, 9} — cùng có đúng một ứng viên phụ là 9."
+        marks:
+          - {cells: [r5c2, r5c3], digit: 9, role: target}
+          - {links: [[r5c2#9, r5c3#9]], type: strong}
+      - caption:
+          en: "At least one of r5c2 or r5c3 must be 9 to avoid a deadly pattern; eliminate 9 from r5c1 and r5c7."
+          vi: "Ít nhất một trong hai ô r5c2 hoặc r5c3 phải là 9 để tránh hai nghiệm; loại 9 khỏi r5c1 và r5c7."
+        marks:
+          - {cells: [r5c1, r5c7], digit: 9, role: elim}
+

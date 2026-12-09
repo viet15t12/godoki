@@ -1,0 +1,49 @@
+id: xyz-wing
+category: wings
+level: 4
+phase: 1
+name:
+  en: XYZ-Wing
+  vi: Cánh XYZ (XYZ-Wing)
+summary:
+  en: "A trivalue pivot {X, Y, Z} sees two bivalue pincers {X, Z} and {Y, Z}; one of the three cells must be Z, eliminating Z from any cell that sees all three."
+  vi: "Một ô trụ ba ứng viên {X, Y, Z} nhìn thấy hai ô cánh {X, Z} và {Y, Z}; một trong ba ô này chắc chắn là Z, loại Z khỏi mọi ô nhìn thấy đồng thời cả ba ô."
+rule:
+  en: |
+    If the pivot {X, Y, Z} is Z, then Z is placed at the pivot; if it is X, then the {X, Z} pincer is Z; if it is Y, then the {Y, Z} pincer is Z.
+    Because Z must be in one of these three cells, any cell seeing the pivot and both pincers can eliminate Z.
+  vi: |
+    Nếu ô trụ {X, Y, Z} là Z thì xong; nếu là X thì cánh {X, Z} là Z; nếu là Y thì cánh {Y, Z} là Z.
+    Vì Z bắt buộc nằm ở một trong ba ô này, mọi ô nhìn thấy đồng thời cả ô trụ lẫn hai ô cánh đều loại được Z.
+how_to_find:
+  en: |
+    Find a trivalue cell {X, Y, Z} and pair it with one bivalue cell inside the same box and another along the same row or column. Target cells lie inside the pivot's box on that same row or column.
+  vi: |
+    Tìm một ô 3 ứng viên {X, Y, Z}, ghép với một ô cánh 2 ứng viên trong cùng khối và một ô cánh trên cùng hàng hoặc cột. Ô bị loại nằm trong khối của ô trụ và trên cùng hàng/cột đó.
+related: [xy-wing]
+examples:
+  - id: 1
+    grid: "000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    cands: ",,17,,,,,,,,137,257,,,,,37,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,"
+    result:
+      eliminations: [r2c3#7]
+      placements: []
+    frames:
+      - caption:
+          en: "Pivot cell r2c2 holds three candidates {1, 3, 7}."
+          vi: "Ô trụ r2c2 chứa ba ứng viên {1, 3, 7}."
+        marks:
+          - {cells: [r2c2], digits: [1, 3, 7], role: target}
+      - caption:
+          en: "Pincers r1c3 {1, 7} (in box 1) and r2c8 {3, 7} (in row 2) both see r2c2 and share digit 7."
+          vi: "Hai cánh r1c3 {1, 7} (trong khối 1) và r2c8 {3, 7} (trên hàng 2) đều nhìn thấy r2c2 và chung số 7."
+        marks:
+          - {cells: [r1c3], digits: [1, 7], role: base}
+          - {cells: [r2c8], digits: [3, 7], role: base}
+          - {links: [[r2c2#1, r1c3#1], [r2c2#3, r2c8#3]], type: weak}
+      - caption:
+          en: "Cell r2c3 sees all three cells (r2c2, r1c3, and r2c8), so eliminate 7 from r2c3."
+          vi: "Ô r2c3 nhìn thấy đồng thời cả ba ô (r2c2, r1c3 và r2c8), nên loại 7 khỏi r2c3."
+        marks:
+          - {cells: [r2c3], digit: 7, role: elim}
+

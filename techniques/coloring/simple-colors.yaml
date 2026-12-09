@@ -1,0 +1,49 @@
+id: simple-colors
+category: coloring
+level: 4
+phase: 1
+name:
+  en: Simple Colors
+  vi: Tô màu đơn (Simple Colors)
+summary:
+  en: "Color chains of strong links for a single digit using two alternating colors (A and B); either every A is true or every B is true, enabling Trap and Wrap eliminations."
+  vi: "Tô xen kẽ hai màu (A và B) dọc theo các liên kết mạnh của một chữ số; hoặc mọi ô màu A đúng hoặc mọi ô màu B đúng, từ đó loại ứng viên theo luật Bẫy (Trap) hoặc Trùng màu (Wrap)."
+rule:
+  en: |
+    Build a connected component of conjugate pairs (strong links) for digit D and alternate colors A and B.
+    - Color Trap: Any uncolored cell that sees both a color-A cell and a color-B cell cannot be D.
+    - Color Wrap: If two cells of the same color see each other, that entire color is false and the opposite color is true.
+  vi: |
+    Nối các cặp liên hợp (liên kết mạnh) của chữ số D rồi tô xen kẽ hai màu A và B.
+    - Bẫy màu (Color Trap): Mọi ô chưa tô nhìn thấy đồng thời cả màu A và màu B đều không thể là D.
+    - Trùng màu (Color Wrap): Nếu hai ô cùng màu nhìn thấy nhau thì toàn bộ màu đó sai và màu còn lại đúng.
+how_to_find:
+  en: |
+    Pick a digit with several conjugate pairs. Start coloring one pair A/B, propagate along strong links, and scan for uncolored cells seeing both colors or two same-colored cells in one house.
+  vi: |
+    Chọn chữ số có nhiều cặp liên hợp. Tô màu A/B xen kẽ dọc theo các liên kết mạnh rồi tìm ô chưa tô nhìn thấy cả hai màu, hoặc hai ô cùng màu nằm trong cùng một vùng.
+related: [x-chain, skyscraper]
+examples:
+  - id: 1
+    grid: "000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    cands: ",,,,,,,,,,13,,36,,,38,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,23,,,39,,,,,,,,,,,,,,,,,,,,"
+    result:
+      eliminations: [r2c4#3]
+      placements: []
+    frames:
+      - caption:
+          en: "Trace strong links for digit 3: r2c2–r2c7 (row 2), r2c7–r7c7 (col 7), and r7c7–r7c4 (row 7)."
+          vi: "Nối các liên kết mạnh của chữ số 3: r2c2–r2c7 (hàng 2), r2c7–r7c7 (cột 7) và r7c7–r7c4 (hàng 7)."
+        marks:
+          - {links: [[r2c2#3, r2c7#3], [r2c7#3, r7c7#3], [r7c7#3, r7c4#3]], type: strong}
+      - caption:
+          en: "Alternate colors A (r2c2, r7c7) and B (r2c7, r7c4). Either all A's are 3 or all B's are 3."
+          vi: "Tô xen kẽ màu A (r2c2, r7c7) và màu B (r2c7, r7c4). Hoặc toàn bộ A là 3, hoặc toàn bộ B là 3."
+        marks:
+          - {cells: [r2c2, r7c7], role: color-a}
+          - {cells: [r2c7, r7c4], role: color-b}
+      - caption:
+          en: "Color Trap: r2c4 sees color A (r2c2 on row 2) and color B (r7c4 on col 4), so eliminate 3 from r2c4."
+          vi: "Bẫy màu: r2c4 nhìn thấy cả màu A (r2c2 cùng hàng 2) và màu B (r7c4 cùng cột 4), nên loại 3 khỏi r2c4."
+        marks:
+          - {cells: [r2c4], digit: 3, role: elim}

@@ -11,3 +11,17 @@
 
 ### Cách tìm
 {{ sudoku_how_to_find("locked-candidates-pointing") }}
+
+---
+
+## Ứng viên khoá loại 2 (Claiming)
+{{ sudoku_meta("locked-candidates-claiming") }}
+{{ sudoku_summary("locked-candidates-claiming") }}
+
+{{ sudoku_lesson("locked-candidates-claiming", 1) }}
+
+### Luật suy luận
+{{ sudoku_rule("locked-candidates-claiming") }}
+
+### Cách tìm
+{{ sudoku_how_to_find("locked-candidates-claiming") }}

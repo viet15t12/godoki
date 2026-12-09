@@ -1,0 +1,48 @@
+id: swordfish
+category: fish
+level: 4
+phase: 1
+name:
+  en: Swordfish
+  vi: Swordfish
+summary:
+  en: "A 3×3 generalization of X-Wing: when a digit in three rows is confined to the same three columns, it can be eliminated from all other cells in those three columns."
+  vi: "Mở rộng 3×3 của X-Wing: khi một chữ số trên ba hàng chỉ nằm gọn trong cùng ba cột, ta có thể loại chữ số đó khỏi mọi ô còn lại trên ba cột ấy."
+rule:
+  en: |
+    If three base rows each contain candidate D in 2 or 3 cells, and all those cells fall within the same three cover columns, then those three rows claim all three instances of D in those three columns.
+    Eliminate D from every other cell in the three cover columns.
+  vi: |
+    Nếu ba hàng cơ sở đều chỉ có ứng viên D ở 2 hoặc 3 vị trí và toàn bộ các vị trí ấy đều rơi vào cùng ba cột phủ, thì ba hàng này chiếm trọn ba chữ số D của ba cột đó.
+    Loại D khỏi mọi ô khác nằm trên ba cột phủ.
+how_to_find:
+  en: |
+    For a chosen digit, look for three rows (or columns) with 2–3 candidates whose column (or row) indices overlap into a combined set of exactly three columns (or rows).
+  vi: |
+    Với một chữ số đang xét, tìm ba hàng (hoặc cột) chỉ có 2–3 ứng viên sao cho tập hợp các cột (hoặc hàng) chứa chúng gộp lại chỉ đúng 3 cột (hoặc hàng).
+related: [x-wing]
+examples:
+  - id: 1
+    grid: "000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    cands: ",27,,,,,,,,,17,,,47,,,,,,,,,,,,,,,,,,37,,,,,,,,,79,,,67,,,,,,,,,,,,,,,,,,,,,57,,,,,,78,,,,,,,,,37,"
+    result:
+      eliminations: [r1c2#7, r4c5#7, r9c8#7]
+      placements: []
+    frames:
+      - caption:
+          en: "Check digit 7 in rows 2, 5, and 8."
+          vi: "Xét chữ số 7 trên các hàng 2, 5 và 8."
+        marks:
+          - {houses: [r2, r5, r8], role: house}
+      - caption:
+          en: "All candidates of 7 in rows 2, 5, and 8 lie exclusively in columns 2, 5, and 8 — forming a Swordfish."
+          vi: "Toàn bộ ứng viên 7 trên hàng 2, 5, 8 đều nằm gọn trong cột 2, 5 và 8 — tạo thành Swordfish."
+        marks:
+          - {cells: [r2c2, r2c5, r5c5, r5c8, r8c2, r8c8], digit: 7, role: base}
+          - {links: [[r2c2#7, r2c5#7], [r5c5#7, r5c8#7], [r8c2#7, r8c8#7]], type: strong}
+      - caption:
+          en: "Eliminate 7 from all other cells in columns 2, 5, and 8: r1c2#7, r4c5#7, and r9c8#7."
+          vi: "Loại 7 khỏi mọi ô còn lại trên cột 2, 5 và 8: r1c2#7, r4c5#7 và r9c8#7."
+        marks:
+          - {houses: [c2, c5, c8], role: cover}
+          - {cells: [r1c2, r4c5, r9c8], digit: 7, role: elim}

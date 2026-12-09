@@ -1,0 +1,48 @@
+id: locked-candidates-claiming
+category: intersections
+level: 2
+phase: 1
+name:
+  en: Locked Candidates Type 2 (Claiming)
+  vi: Ứng viên khoá loại 2 (Claiming)
+summary:
+  en: "When all candidates of a digit in a row or column lie inside a single 3×3 box, that digit can be eliminated from all other cells in that box."
+  vi: "Khi mọi ứng viên của một chữ số trên một hàng hoặc cột đều nằm gọn trong một khối 3×3, ta có thể loại chữ số đó khỏi các ô còn lại trong khối ấy."
+rule:
+  en: |
+    Every row and column must contain each digit 1–9 once.
+    If a digit can only be placed inside one 3×3 box along a row (or column), then that box's instance of the digit must lie on that row (or column), eliminating it from the rest of the box.
+  vi: |
+    Mỗi hàng và cột phải chứa đủ mỗi chữ số 1–9 đúng một lần.
+    Nếu toàn bộ ứng viên của chữ số D trên một hàng (hoặc cột) đều nằm trong cùng một khối 3×3, thì chữ số D của khối đó chắc chắn nằm trên hàng (hoặc cột) này — do đó loại được D khỏi các ô khác trong cùng khối.
+how_to_find:
+  en: |
+    Scan each row and column for a digit whose candidates all fall within the same 3-cell chute of a single box. Then check the other two rows/columns of that box for eliminations.
+  vi: |
+    Duyệt từng hàng và cột để tìm chữ số có mọi ứng viên rơi vào cùng một khối 3×3. Sau đó kiểm tra các hàng/cột còn lại trong khối đó để loại ứng viên trùng.
+related: [locked-candidates-pointing]
+examples:
+  - id: 1
+    grid: "003496782600000000089000000000000000000000000000000000000000000000000000000000000"
+    cands: "15,15,,,,,,,,,247,2457,,,,,,,1457,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,"
+    result:
+      eliminations: [r2c3#5, r3c1#5]
+      placements: []
+    frames:
+      - caption:
+          en: "Look at row 1 for candidate 5."
+          vi: "Xét ứng viên 5 trên hàng 1."
+        marks:
+          - {houses: [r1], role: house}
+      - caption:
+          en: "In row 1, candidate 5 only appears in r1c1 and r1c2 — both belong to box 1."
+          vi: "Trên hàng 1, ứng viên 5 chỉ xuất hiện ở r1c1 và r1c2 — cả hai đều nằm trong khối 1."
+        marks:
+          - {cells: [r1c1, r1c2], digit: 5, role: base}
+          - {links: [[r1c1#5, r1c2#5]], type: strong}
+      - caption:
+          en: "Therefore box 1's digit 5 must lie in row 1; eliminate 5 from r2c3 and r3c1."
+          vi: "Do đó chữ số 5 của khối 1 chắc chắn nằm ở hàng 1; loại ứng viên 5 khỏi r2c3 và r3c1."
+        marks:
+          - {houses: [b1], role: house}
+          - {cells: [r2c3, r3c1], digit: 5, role: elim}

@@ -1,0 +1,49 @@
+id: empty-rectangle
+category: sdp
+level: 3
+phase: 1
+name:
+  en: Empty Rectangle
+  vi: Hình chữ nhật rỗng (Empty Rectangle)
+summary:
+  en: "When all candidates of a digit in a 3×3 box fit inside one row and one column, combining that box with an external strong link eliminates the digit at the opposite intersection."
+  vi: "Khi toàn bộ ứng viên của một chữ số trong một khối 3×3 nằm gọn trên một hàng và một cột, kết hợp khối đó với một liên kết mạnh bên ngoài sẽ loại được chữ số ấy tại giao điểm đối diện."
+rule:
+  en: |
+    In an Empty Rectangle box, every candidate of digit D lies on either row R or column C (leaving a 2×2 corner empty of D).
+    If an external strong link connects row R to another row R2, then placing D at the intersection of R2 and C would clear both row R and column C of the box — a contradiction. Thus D is eliminated from (R2, C).
+  vi: |
+    Trong một khối có dạng Empty Rectangle, mọi ứng viên D đều nằm trên hàng R hoặc cột C.
+    Nếu có liên kết mạnh bên ngoài nối từ hàng R sang hàng R2, thì giả sử đặt D tại giao điểm (R2, C) sẽ xoá sạch D ở cả hàng R lẫn cột C trong khối — mâu thuẫn. Vì vậy loại được D ở ô (R2, C).
+how_to_find:
+  en: |
+    Find a box where all candidates of digit D lie along one row and one column. From that row (or column), look for a conjugate pair in a perpendicular column (or row) and check the opposite corner.
+  vi: |
+    Tìm khối 3×3 mà mọi ứng viên D đều nằm trên 1 hàng và 1 cột. Từ hàng (hoặc cột) đó, tìm một cặp liên hợp vuông góc bên ngoài rồi kiểm tra ô giao điểm đối diện.
+related: [two-string-kite, skyscraper]
+examples:
+  - id: 1
+    grid: "000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    cands: ",,19,,,,,,,29,39,,,,,49,,,,,59,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,69,,,,79,,,,,,,,,,,,,,,,,,,,"
+    result:
+      eliminations: [r7c3#9]
+      placements: []
+    frames:
+      - caption:
+          en: "In box 1, all candidates of 9 lie on row 2 (r2c1, r2c2) and column 3 (r1c3, r3c3) — an Empty Rectangle."
+          vi: "Trong khối 1, mọi ứng viên 9 đều nằm trên hàng 2 (r2c1, r2c2) và cột 3 (r1c3, r3c3) — tạo thành Empty Rectangle."
+        marks:
+          - {houses: [b1], role: house}
+          - {cells: [r1c3, r2c1, r2c2, r3c3], digit: 9, role: base}
+      - caption:
+          en: "Column 7 has a strong link for 9 between r2c7 (on row 2) and r7c7."
+          vi: "Cột 7 có liên kết mạnh cho 9 giữa r2c7 (thuộc hàng 2) và r7c7."
+        marks:
+          - {cells: [r2c7, r7c7], digit: 9, role: target}
+          - {links: [[r2c7#9, r7c7#9]], type: strong}
+          - {links: [[r2c2#9, r2c7#9]], type: weak}
+      - caption:
+          en: "If r7c3 were 9, then r7c7≠9 → r2c7=9, leaving no 9 in box 1. Eliminate 9 from r7c3."
+          vi: "Nếu r7c3 là 9 thì r7c7≠9 → r2c7=9, khiến khối 1 không còn chỗ cho 9. Loại 9 khỏi r7c3."
+        marks:
+          - {cells: [r7c3], digit: 9, role: elim}

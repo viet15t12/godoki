@@ -1,0 +1,48 @@
+id: hidden-pair
+category: subsets
+level: 2
+phase: 1
+name:
+  en: Hidden Pair
+  vi: Cặp ẩn (Hidden Pair)
+summary:
+  en: "Two digits appear as candidates in only the same two cells of a house, allowing all other candidates in those two cells to be eliminated."
+  vi: "Hai chữ số chỉ xuất hiện làm ứng viên trong đúng cùng hai ô của một vùng, cho phép loại bỏ mọi ứng viên khác nằm trong hai ô đó."
+rule:
+  en: |
+    If two digits A and B can only be placed in the exact same two cells of a row, column, or box, then those two cells must contain A and B in some order.
+    All other candidates in those two cells can be safely removed.
+  vi: |
+    Nếu hai chữ số A và B chỉ có thể nằm trong đúng hai ô giống nhau của một hàng, cột hoặc khối, thì hai ô đó bắt buộc chứa A và B.
+    Mọi ứng viên khác trong hai ô này đều có thể loại bỏ.
+how_to_find:
+  en: |
+    Within a house, count how many cells contain each missing digit. Look for two digits that occur in exactly the same two cells.
+  vi: |
+    Trong một vùng, đếm số ô chứa từng ứng viên còn thiếu. Tìm hai chữ số chỉ cùng xuất hiện ở đúng hai ô giống hệt nhau.
+related: [naked-pair, hidden-triple]
+examples:
+  - id: 1
+    grid: "100400000000000000000000000000000000000000000000000000000000000000000000000000000"
+    cands: ",2368,235,,2579,579,2379,3689,579,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,"
+    result:
+      eliminations: [r1c2#2, r1c2#3, r1c8#3, r1c8#9]
+      placements: []
+    frames:
+      - caption:
+          en: "Examine row 1 and check where digits 6 and 8 can go."
+          vi: "Xét hàng 1 và kiểm tra các vị trí có thể đặt chữ số 6 và 8."
+        marks:
+          - {houses: [r1], role: house}
+      - caption:
+          en: "Both 6 and 8 appear only in r1c2 and r1c8 — forming a Hidden Pair {6, 8}."
+          vi: "Cả hai chữ số 6 và 8 chỉ xuất hiện ở r1c2 và r1c8 — tạo thành Hidden Pair {6, 8}."
+        marks:
+          - {cells: [r1c2, r1c8], digits: [6, 8], role: base}
+      - caption:
+          en: "Remove all other candidates from r1c2 (2, 3) and r1c8 (3, 9)."
+          vi: "Loại bỏ mọi ứng viên khác trong r1c2 (2, 3) và r1c8 (3, 9)."
+        marks:
+          - {cells: [r1c2], digits: [2, 3], role: elim}
+          - {cells: [r1c8], digits: [3, 9], role: elim}
+

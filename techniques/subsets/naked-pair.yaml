@@ -1,0 +1,48 @@
+id: naked-pair
+category: subsets
+level: 2
+phase: 1
+name:
+  en: Naked Pair
+  vi: Cặp trần (Naked Pair)
+summary:
+  en: "Two cells in the same house contain only the exact same two candidates, locking those two digits to those two cells and eliminating them from all other cells in the house."
+  vi: "Hai ô trong cùng một hàng, cột hoặc khối chỉ chứa đúng cùng hai ứng viên; hai chữ số này bị khoá vào hai ô đó và bị loại khỏi mọi ô còn lại trong vùng."
+rule:
+  en: |
+    If two cells in the same row, column, or box each have only the same pair of candidates {A, B}, then one cell must be A and the other must be B.
+    Neither A nor B can appear in any other cell of that house.
+  vi: |
+    Nếu hai ô trong cùng một hàng, cột hoặc khối chỉ có đúng hai ứng viên giống hệt nhau {A, B}, thì một ô chắc chắn là A và ô kia chắc chắn là B.
+    Vì vậy A và B không thể xuất hiện ở bất kỳ ô nào khác trong vùng đó.
+how_to_find:
+  en: |
+    Look for bivalue cells (cells with exactly two candidates) in the same row, column, or box that share an identical pair of digits.
+  vi: |
+    Tìm các ô chỉ còn đúng 2 ứng viên trong cùng hàng, cột hoặc khối có cặp số giống hệt nhau.
+related: [hidden-pair, naked-triple]
+examples:
+  - id: 1
+    grid: "005008020000000000000000000000000000000000000000000000000000000000000000000000000"
+    cands: "37,1379,,37,1467,,1469,,469,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,"
+    result:
+      eliminations: [r1c2#3, r1c2#7, r1c5#7]
+      placements: []
+    frames:
+      - caption:
+          en: "Examine the candidates in row 1."
+          vi: "Quan sát các ứng viên trên hàng 1."
+        marks:
+          - {houses: [r1], role: house}
+      - caption:
+          en: "Cells r1c1 and r1c4 both contain only candidates {3, 7} — forming a Naked Pair."
+          vi: "Hai ô r1c1 và r1c4 đều chỉ chứa đúng cặp ứng viên {3, 7} — tạo thành Naked Pair."
+        marks:
+          - {cells: [r1c1, r1c4], digits: [3, 7], role: base}
+      - caption:
+          en: "Eliminate 3 and 7 from all other cells in row 1: r1c2#3, r1c2#7, and r1c5#7."
+          vi: "Loại 3 và 7 khỏi mọi ô khác trên hàng 1: r1c2#3, r1c2#7 và r1c5#7."
+        marks:
+          - {cells: [r1c2], digits: [3, 7], role: elim}
+          - {cells: [r1c5], digit: 7, role: elim}
+

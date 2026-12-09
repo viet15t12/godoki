@@ -1,0 +1,51 @@
+id: naked-quad
+category: subsets
+level: 3
+phase: 1
+name:
+  en: Naked Quadruple
+  vi: Bộ bốn trần (Naked Quad)
+summary:
+  en: "Four cells in a house together contain only four distinct candidates, locking those four digits to those four cells and eliminating them from all other cells in the house."
+  vi: "Bốn ô trong cùng một vùng có tổng hợp ứng viên chỉ gồm đúng bốn chữ số; bốn số đó bị khoá vào bốn ô này và bị loại khỏi các ô còn lại trong vùng."
+rule:
+  en: |
+    When the union of candidates across four cells in the same row, column, or box contains exactly four digits, those four digits must occupy those four cells.
+    Eliminate those four digits from every other cell in the same house.
+  vi: |
+    Khi hợp các ứng viên của bốn ô trong cùng một hàng, cột hoặc khối chỉ gồm đúng bốn chữ số, bốn chữ số đó chắc chắn nằm ở bốn ô này.
+    Loại cả bốn chữ số khỏi mọi ô còn lại trong cùng vùng.
+how_to_find:
+  en: |
+    In a house with 5 or more empty cells, check if four cells with 2–4 candidates each share a combined pool of just 4 digits.
+  vi: |
+    Trong một vùng có từ 5 ô trống trở lên, kiểm tra xem có 4 ô (mỗi ô 2–4 ứng viên) chỉ dùng chung đúng 4 chữ số hay không.
+related: [naked-triple, hidden-quad]
+examples:
+  - id: 1
+    grid: "000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    cands: "12,23,34,14,156,257,678,589,689,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,"
+    result:
+      eliminations: [r1c5#1, r1c6#2]
+      placements: []
+    frames:
+      - caption:
+          en: "Check the candidates across row 1."
+          vi: "Quan sát các ứng viên trên hàng 1."
+        marks:
+          - {houses: [r1], role: house}
+      - caption:
+          en: "Cells r1c1 {1,2}, r1c2 {2,3}, r1c3 {3,4}, and r1c4 {1,4} use only {1, 2, 3, 4} — a Naked Quad."
+          vi: "Bốn ô r1c1 {1,2}, r1c2 {2,3}, r1c3 {3,4} và r1c4 {1,4} chỉ chứa {1, 2, 3, 4} — tạo thành Naked Quad."
+        marks:
+          - {cells: [r1c1], digits: [1, 2], role: base}
+          - {cells: [r1c2], digits: [2, 3], role: base}
+          - {cells: [r1c3], digits: [3, 4], role: base}
+          - {cells: [r1c4], digits: [1, 4], role: base}
+      - caption:
+          en: "Eliminate 1 from r1c5 and 2 from r1c6."
+          vi: "Loại 1 khỏi r1c5 và loại 2 khỏi r1c6."
+        marks:
+          - {cells: [r1c5], digit: 1, role: elim}
+          - {cells: [r1c6], digit: 2, role: elim}
+

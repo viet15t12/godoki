@@ -1,0 +1,49 @@
+id: x-chain
+category: chains
+level: 5
+phase: 1
+name:
+  en: X-Chain
+  vi: Chuỗi X (X-Chain)
+summary:
+  en: "An alternating chain of strong and weak links on a single digit starting and ending with strong links; at least one endpoint must be true, eliminating that digit from any cell seeing both endpoints."
+  vi: "Chuỗi luân phiên liên kết mạnh và liên kết yếu trên cùng một chữ số, bắt đầu và kết thúc bằng liên kết mạnh; ít nhất một đầu chuỗi phải đúng, loại chữ số đó khỏi mọi ô nhìn thấy cả hai đầu."
+rule:
+  en: |
+    An X-Chain alternates strong links (if A is false, B is true) and weak links (if B is true, C is false) on a single digit D, with an odd number of links so both ends are strong.
+    If one endpoint is false, following the chain forces the other endpoint to be true. Thus any cell seeing both endpoints cannot contain D.
+  vi: |
+    Chuỗi X gồm các liên kết mạnh (nếu A sai thì B đúng) và liên kết yếu (nếu B đúng thì C sai) xen kẽ trên cùng một chữ số D, có số liên kết lẻ để hai đầu đều là liên kết mạnh.
+    Nếu một đầu sai thì chuỗi suy luận kéo theo đầu kia chắc chắn đúng, nên mọi ô nhìn thấy cả hai đầu đều loại được D.
+how_to_find:
+  en: |
+    Pick a digit with several conjugate pairs (strong links). Connect separate strong links via weak links (two candidates in the same house) until two endpoints can both see a target cell.
+  vi: |
+    Chọn chữ số có nhiều cặp liên hợp (liên kết mạnh). Nối các liên kết mạnh rời rạc thông qua liên kết yếu (cùng hàng/cột/khối) cho đến khi hai đầu chuỗi cùng nhìn thấy một ô chứa ứng viên đó.
+related: [simple-colors, skyscraper, two-string-kite]
+examples:
+  - id: 1
+    grid: "000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    cands: ",,,,,,,,,,18,,,,28,,,,,,,,,,,,,,,,,,,,,,,38,,,,48,,58,,,,,,,,,,,,,,,,,,,,,68,,,,,,78,,,,,,,,,,"
+    result:
+      eliminations: [r5c2#8]
+      placements: []
+    frames:
+      - caption:
+          en: "Start with strong links for 8 in rows 2 (r2c2–r2c6), 5 (r5c6–r5c8), and 8 (r8c8–r8c2)."
+          vi: "Xét ba liên kết mạnh của chữ số 8 ở hàng 2 (r2c2–r2c6), hàng 5 (r5c6–r5c8) và hàng 8 (r8c8–r8c2)."
+        marks:
+          - {links: [[r2c2#8, r2c6#8], [r5c6#8, r5c8#8], [r8c8#8, r8c2#8]], type: strong}
+      - caption:
+          en: "Connect them with weak links in col 6 (r2c6–r5c6) and col 8 (r5c8–r8c8) to form a 5-link X-Chain between r2c2 and r8c2."
+          vi: "Nối chúng bằng liên kết yếu trên cột 6 (r2c6–r5c6) và cột 8 (r5c8–r8c8) tạo thành chuỗi X dài 5 mắt xích giữa r2c2 và r8c2."
+        marks:
+          - {links: [[r2c6#8, r5c6#8], [r5c8#8, r8c8#8]], type: weak}
+          - {cells: [r2c2, r5c6, r8c8], digit: 8, role: chain-off}
+          - {cells: [r2c6, r5c8, r8c2], digit: 8, role: chain-on}
+      - caption:
+          en: "At least one of r2c2 or r8c2 must be 8; cell r5c2 sees both in column 2, so eliminate 8 from r5c2."
+          vi: "Ít nhất một trong hai đầu r2c2 hoặc r8c2 phải là 8; ô r5c2 nằm cùng cột 2 nhìn thấy cả hai, nên loại 8 khỏi r5c2."
+        marks:
+          - {cells: [r5c2], digit: 8, role: elim}
+

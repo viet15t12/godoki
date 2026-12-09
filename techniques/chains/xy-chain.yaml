@@ -1,0 +1,48 @@
+id: xy-chain
+category: chains
+level: 5
+phase: 1
+name:
+  en: XY-Chain
+  vi: Chuỗi XY (XY-Chain)
+summary:
+  en: "A chain of bivalue cells where each cell shares one candidate with the next and both endpoints share a common digit Z; at least one endpoint must be Z, eliminating Z from any cell seeing both endpoints."
+  vi: "Chuỗi các ô hai ứng viên nối tiếp nhau sao cho mỗi ô kề nhau dùng chung một ứng viên và hai đầu chuỗi cùng có chữ số Z; ít nhất một đầu phải là Z, loại Z khỏi mọi ô nhìn thấy cả hai đầu."
+rule:
+  en: |
+    An XY-Chain generalizes XY-Wing to any length. Starting with endpoint A {Z, X}, if A is not Z then A must be X, forcing the next bivalue cell {X, Y} to be Y, and so on until the final endpoint {W, Z} is forced to be Z.
+    Therefore at least one endpoint holds Z, eliminating Z from every cell seeing both endpoints.
+  vi: |
+    XY-Chain là mở rộng của XY-Wing với độ dài tuỳ ý. Giả sử đầu A {Z, X} không phải Z thì A phải là X, kéo theo ô kế {X, Y} là Y, tiếp tục dây chuyền cho tới khi đầu cuối {W, Z} bắt buộc là Z.
+    Do đó ít nhất một trong hai đầu chắc chắn là Z, loại Z khỏi mọi ô nhìn thấy cả hai đầu.
+how_to_find:
+  en: |
+    Start from a bivalue cell {Z, X} and follow connected bivalue peers, matching the second digit of each cell to the first digit of the next, until you reach another cell containing Z that shares a peer with the starting cell.
+  vi: |
+    Bắt đầu từ một ô 2 ứng viên {Z, X}, đi lần lượt qua các ô 2 ứng viên liên quan có chung ứng viên nối tiếp cho tới khi gặp ô chứa Z và có ô giao nhìn thấy cả đầu lẫn cuối.
+related: [xy-wing, remote-pair, x-chain]
+examples:
+  - id: 1
+    grid: "000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    cands: ",,,,,,,,,,14,,,,16,,,,,,,,,,,,,,47,,,,,,,,,,,,,,,,,,49,,,,69,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,"
+    result:
+      eliminations: [r4c2#4]
+      placements: []
+    frames:
+      - caption:
+          en: "Follow four linked bivalue cells: r2c2 {4,1} → r2c6 {1,6} → r6c6 {6,9} → r6c2 {9,4}."
+          vi: "Xét chuỗi 4 ô hai ứng viên liên tiếp: r2c2 {4,1} → r2c6 {1,6} → r6c6 {6,9} → r6c2 {9,4}."
+        marks:
+          - {cells: [r2c2, r2c6, r6c6, r6c2], role: house}
+          - {links: [[r2c2#1, r2c6#1], [r2c6#6, r6c6#6], [r6c6#9, r6c2#9]], type: weak}
+      - caption:
+          en: "If r2c2 is not 4, then r2c2=1 → r2c6=6 → r6c6=9 → r6c2=4. Either way, at least one endpoint is 4."
+          vi: "Nếu r2c2 ≠ 4 thì r2c2=1 → r2c6=6 → r6c6=9 → r6c2=4. Dù thế nào cũng có ít nhất một đầu là 4."
+        marks:
+          - {cells: [r2c2, r6c2], digit: 4, role: target}
+      - caption:
+          en: "Cell r4c2 sees both r2c2 and r6c2 in column 2, so eliminate 4 from r4c2."
+          vi: "Ô r4c2 nằm trên cột 2 nhìn thấy cả r2c2 và r6c2, nên loại 4 khỏi r4c2."
+        marks:
+          - {cells: [r4c2], digit: 4, role: elim}
+
