@@ -1,0 +1,80 @@
+id: unique-rectangle-5
+category: uniqueness
+level: 4
+phase: 2
+name:
+  en: Unique Rectangle Type 5
+  vi: Hình chữ nhật duy nhất loại 5 (UR Type 5)
+summary:
+  en: When two diagonal corners of a Unique Rectangle share the same single extra
+    candidate X, at least one of them must be X — eliminating X from any cell seeing
+    both diagonal corners.
+  vi: Khi hai góc chéo nhau của Hình chữ nhật duy nhất cùng có đúng một ứng viên phụ
+    X, ít nhất một trong hai góc phải là X — loại X khỏi mọi ô nhìn thấy cả hai góc
+    chéo đó.
+rule:
+  en: 'With two diagonal floor cells {A, B} and two diagonal roof cells {A, B, X}
+    spanning two boxes, at least one roof cell must be X to avoid the deadly pattern.
+
+    Any cell that sees both diagonal roof cells (via one roof''s box and the other
+    roof''s line) can eliminate X.'
+  vi: 'Với hai góc chéo là ô sàn {A, B} và hai góc chéo kia là ô mái {A, B, X} nằm
+    trên hai khối, ít nhất một ô mái phải nhận X để tránh mẫu hai nghiệm.
+
+    Mọi ô nhìn thấy đồng thời cả hai ô mái chéo đó (qua khối của ô này và hàng/cột
+    của ô kia) đều loại được X.'
+how_to_find:
+  en: Look for a UR where the extra candidate X sits in two diagonally opposite corners.
+    Check the cells inside each roof's box that align on the other roof's row or column.
+  vi: Tìm UR có ứng viên phụ X nằm ở hai góc đối chéo nhau. Kiểm tra các ô cùng khối
+    với góc này và thẳng hàng/cột với góc chéo kia.
+related:
+- unique-rectangle-2
+- unique-rectangle-6
+examples:
+- id: 1
+  grid: '000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  cands: ',15,,,,,,,,,37,357,,,,,,,,,,,,,,,,,,,,,,,,,,357,37,,,,,,,,,25,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,'
+  result:
+    eliminations:
+    - r1c2#5
+    - r6c3#5
+    placements: []
+  frames:
+  - caption:
+      en: Diagonal floor cells r2c2 and r5c3 contain only {3, 7}.
+      vi: Hai ô sàn đối chéo r2c2 và r5c3 chỉ chứa {3, 7}.
+    marks:
+    - cells:
+      - r2c2
+      - r5c3
+      digits:
+      - 3
+      - 7
+      role: base
+  - caption:
+      en: Diagonal roof cells r2c3 and r5c2 both hold {3, 5, 7}; at least one of them
+        must be 5.
+      vi: Hai ô mái đối chéo r2c3 và r5c2 đều chứa {3, 5, 7}; ít nhất một trong hai
+        ô phải là 5.
+    marks:
+    - cells:
+      - r2c3
+      - r5c2
+      digit: 5
+      role: target
+    - links:
+      - - r2c3#5
+        - r5c2#5
+      type: strong
+  - caption:
+      en: r1c2 sees r2c3 (box 1) and r5c2 (col 2); r6c3 sees r2c3 (col 3) and r5c2
+        (box 4). Eliminate 5 from both.
+      vi: r1c2 nhìn thấy r2c3 (khối 1) và r5c2 (cột 2); r6c3 nhìn thấy r2c3 (cột 3)
+        và r5c2 (khối 4). Loại 5 khỏi cả hai ô.
+    marks:
+    - cells:
+      - r1c2
+      - r6c3
+      digit: 5
+      role: elim

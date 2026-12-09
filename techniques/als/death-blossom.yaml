@@ -1,0 +1,90 @@
+id: death-blossom
+category: als
+level: 6
+phase: 3
+name:
+  en: Death Blossom
+  vi: Death Blossom
+summary:
+  en: A stem cell with K candidates links each candidate to its own petal ALS, and
+    every petal contains a common digit Z; whatever value the stem takes, one petal
+    must contain Z, eliminating Z from any cell seeing all Z's in all petals.
+  vi: Một ô gốc (stem) có K ứng viên, mỗi ứng viên nối với một cánh ALS riêng và mọi
+    cánh đều chứa chung chữ số Z; dù ô gốc chọn số nào thì một cánh cũng bắt buộc
+    chứa Z, loại Z khỏi mọi ô nhìn thấy toàn bộ Z của tất cả các cánh.
+rule:
+  en: 'Each candidate D of the stem cell sees all D''s in its corresponding petal
+    ALS.
+
+    Whichever digit the stem cell takes, that digit is removed from its petal, locking
+    the petal and forcing Z to appear in it. Therefore any cell outside the petals
+    that sees all Z''s in every petal cannot be Z.'
+  vi: 'Mỗi ứng viên D của ô gốc đều nhìn thấy mọi ứng viên D trong cánh ALS tương
+    ứng.
+
+    Dù ô gốc nhận chữ số nào, cánh tương ứng sẽ mất chữ số đó và bị khoá thành tập
+    chứa Z. Vì vậy mọi ô bên ngoài nhìn thấy toàn bộ Z ở tất cả các cánh đều loại
+    được Z.'
+how_to_find:
+  en: Start with a 2- or 3-candidate stem cell and attach one petal ALS per candidate
+    such that all petals share a target digit Z.
+  vi: Chọn một ô gốc có 2–3 ứng viên rồi ghép mỗi ứng viên với một cánh ALS riêng
+    sao cho tất cả các cánh cùng chứa một chữ số mục tiêu Z.
+related:
+- als-xz
+- als-xy-wing
+- als-chain
+examples:
+- id: 1
+  grid: '000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  cands: ',,,,,,,,,,13,,,15,57,,,,,,,,,,,,,,,,,,479,,,,,,,,,,,,,,38,,,,78,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,'
+  result:
+    eliminations:
+    - r4c6#7
+    placements: []
+  frames:
+  - caption:
+      en: Stem cell r2c2 holds {1, 3}.
+      vi: Ô gốc (stem) r2c2 chứa {1, 3}.
+    marks:
+    - cells:
+      - r2c2
+      digits:
+      - 1
+      - 3
+      role: base
+  - caption:
+      en: Petal 1 {r2c5, r2c6} links on 1 (row 2) and forces r2c6=7; Petal 2 {r6c2,
+        r6c6} links on 3 (col 2) and forces r6c6=7.
+      vi: Cánh 1 {r2c5, r2c6} nối qua 1 (hàng 2) kéo theo r2c6=7; Cánh 2 {r6c2, r6c6}
+        nối qua 3 (cột 2) kéo theo r6c6=7.
+    marks:
+    - cells:
+      - r2c5
+      - r2c6
+      role: als-a
+    - cells:
+      - r6c2
+      - r6c6
+      role: als-b
+    - links:
+      - - r2c2#1
+        - r2c5#1
+      - - r2c2#3
+        - r6c2#3
+      type: weak
+    - cells:
+      - r2c6
+      - r6c6
+      digit: 7
+      role: target
+  - caption:
+      en: Either r2c6 or r6c6 must be 7; cell r4c6 sees both on column 6, so eliminate
+        7 from r4c6.
+      vi: Một trong hai ô r2c6 hoặc r6c6 chắc chắn là 7; ô r4c6 nhìn thấy cả hai trên
+        cột 6, nên loại 7 khỏi r4c6.
+    marks:
+    - cells:
+      - r4c6
+      digit: 7
+      role: elim

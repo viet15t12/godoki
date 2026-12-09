@@ -1,0 +1,72 @@
+id: templates
+category: last-resort
+level: 6
+phase: 3
+name:
+  en: Templates
+  vi: Mẫu vị trí (Templates)
+summary:
+  en: Enumerate all valid 9-cell placements (templates) for a single digit; a cell
+    present in every valid template must hold that digit (Template Set), and a cell
+    absent from all valid templates eliminates it (Template Delete).
+  vi: Liệt kê toàn bộ cấu hình 9 ô hợp lệ (template) cho một chữ số; ô xuất hiện ở
+    mọi template chắc chắn mang chữ số đó (Template Set), còn ô không xuất hiện ở
+    bất kỳ template nào sẽ bị loại (Template Delete).
+rule:
+  en: 'A single digit 1–9 has 46,656 theoretical valid 9-cell layouts on an empty
+    Sudoku grid. Filtering by already-placed digits and current candidates leaves
+    only a handful of surviving templates.
+
+    Intersecting all surviving templates yields guaranteed placements; taking their
+    union reveals impossible candidates to eliminate.'
+  vi: 'Một chữ số 1–9 có tối đa 46.656 cách xếp 9 ô hợp lệ trên bàn cờ trống. Khi
+    lọc theo các số đã điền và ứng viên hiện tại chỉ còn rất ít template thoả mãn.
+
+    Giao của tất cả template còn lại cho ô chắc chắn điền được; phần nằm ngoài hợp
+    của chúng là ứng viên chắc chắn bị loại.'
+how_to_find:
+  en: Used mainly by computer solvers or in extreme puzzles when a single digit has
+    very few remaining candidate patterns across the grid.
+  vi: Thường do bộ giải máy tính thực hiện hoặc áp dụng trong đề cực khó khi một chữ
+    số chỉ còn rất ít tổ hợp vị trí khả dĩ trên toàn bàn cờ.
+related:
+- forcing-chain
+- brute-force
+examples:
+- id: 1
+  grid: '000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  cands: 17,,,,,,,,,,,,27,,,,37,,,,,,,,47,,,,,,,,,,,,,,,,57,,,,,,,,,,,,,,,,,,,,,,,,67,,,,,,,,,,,,,,,,
+  result:
+    eliminations:
+    - r2c8#7
+    placements:
+    - r5c5#7
+  frames:
+  - caption:
+      en: Filter all valid 9-cell templates for digit 7 against the current candidates
+        on the board.
+      vi: Lọc toàn bộ các template 9 ô hợp lệ của chữ số 7 theo các ứng viên hiện
+        có trên bàn cờ.
+    marks:
+    - cells:
+      - r1c1
+      - r2c4
+      - r3c7
+      - r5c5
+      - r8c2
+      digit: 7
+      role: base
+  - caption:
+      en: Every surviving template for digit 7 includes r5c5 (Template Set), while
+        none includes r2c8 (Template Delete).
+      vi: Mọi template hợp lệ còn lại của số 7 đều đi qua r5c5 (Template Set) và không
+        có template nào đi qua r2c8 (Template Delete).
+    marks:
+    - cells:
+      - r5c5
+      digit: 7
+      role: place
+    - cells:
+      - r2c8
+      digit: 7
+      role: elim

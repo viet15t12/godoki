@@ -1,0 +1,71 @@
+id: franken-fish
+category: fish
+level: 5
+phase: 3
+name:
+  en: Franken / Mutant Fish
+  vi: Fish phức hợp (Franken / Mutant Fish)
+summary:
+  en: Generalized Fish where base sets or cover sets include 3×3 boxes in addition
+    to rows and columns (Franken uses boxes on one side; Mutant mixes rows, columns,
+    and boxes on both sides).
+  vi: Mở rộng của Fish cho phép dùng cả khối 3×3 làm tập cơ sở hoặc tập phủ (Franken
+    dùng khối ở một phía; Mutant trộn hàng, cột và khối ở cả hai phía).
+rule:
+  en: If N non-overlapping base houses (rows/columns/boxes) contain all candidates
+    of digit D inside N cover houses, then every other cell in the cover houses cannot
+    contain D.
+  vi: Nếu N vùng cơ sở không giao nhau (hàng/cột/khối) chứa toàn bộ ứng viên D nằm
+    gọn trong N vùng phủ, thì mọi ô khác thuộc N vùng phủ đều không thể chứa D.
+how_to_find:
+  en: Combine a row (or column) with a 3×3 box whose candidates of digit D all fall
+    into the same two columns (or rows) — a Franken X-Wing.
+  vi: Ghép một hàng (hoặc cột) với một khối 3×3 sao cho toàn bộ ứng viên D của chúng
+    đều rơi vào cùng hai cột (hoặc hai hàng) — tạo Franken X-Wing.
+related:
+- x-wing
+- finned-x-wing
+- swordfish
+examples:
+- id: 1
+  grid: '000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  cands: ',,,,,,,,,12,,25,,,,,,,,,,,,,,,,26,,,,,,,,,,,27,,,,,,,28,,,,,,,,,,,,,,,,,,29,,,,,,,,,,,24,,,,,,'
+  result:
+    eliminations:
+    - r8c1#2
+    - r9c3#2
+    placements: []
+  frames:
+  - caption:
+      en: 'Base sets: row 2 and box 4. All candidates of 2 in both base sets lie exclusively
+        in columns 1 and 3.'
+      vi: Tập cơ sở gồm hàng 2 và khối 4. Toàn bộ ứng viên 2 trong cả hai vùng đều
+        nằm gọn ở cột 1 và cột 3.
+    marks:
+    - houses:
+      - r2
+      - b4
+      role: house
+    - cells:
+      - r2c1
+      - r2c3
+      - r4c1
+      - r5c3
+      - r6c1
+      digit: 2
+      role: base
+  - caption:
+      en: Columns 1 and 3 are covered by row 2 and box 4, so eliminate 2 from r8c1
+        and r9c3.
+      vi: Cột 1 và cột 3 đã bị phủ kín bởi hàng 2 và khối 4, nên loại 2 khỏi r8c1
+        và r9c3.
+    marks:
+    - houses:
+      - c1
+      - c3
+      role: cover
+    - cells:
+      - r8c1
+      - r9c3
+      digit: 2
+      role: elim

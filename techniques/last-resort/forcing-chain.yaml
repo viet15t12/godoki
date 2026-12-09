@@ -1,0 +1,79 @@
+id: forcing-chain
+category: last-resort
+level: 6
+phase: 3
+name:
+  en: Forcing Chain
+  vi: Chuỗi ép buộc (Forcing Chain)
+summary:
+  en: Test every candidate of a cell (or every position of a digit in a house); if
+    all branches independently imply the same placement or elimination, that conclusion
+    is guaranteed true.
+  vi: Thử lần lượt từng ứng viên của một ô (hoặc từng vị trí của một chữ số trong
+    một vùng); nếu mọi nhánh suy luận đều dẫn tới cùng một kết luận thì kết luận đó
+    chắc chắn đúng.
+rule:
+  en: 'In a Verity Forcing Chain, every possible option in a starting cell (or house)
+    is followed via simple singles/implications.
+
+    If every single branch forces the same cell to take digit D (or lose digit D),
+    then that result holds unconditionally.'
+  vi: 'Trong Chuỗi ép buộc hội tụ (Verity Forcing Chain), ta lần theo hệ quả của từng
+    khả năng tại một ô (hoặc một vùng).
+
+    Nếu mọi nhánh đều cùng suy ra một ô nhận chữ số D (hoặc loại chữ số D), kết quả
+    đó chắc chắn đúng.'
+how_to_find:
+  en: Pick a bivalue cell (or a conjugate pair) in a dense region of bivalue cells
+    and trace both branches to see where their consequences converge.
+  vi: Chọn một ô hai ứng viên (hoặc một cặp liên hợp) ở khu vực có nhiều ô 2 ứng viên
+    và lần theo cả hai nhánh để tìm điểm hội tụ.
+related:
+- forcing-net
+- xy-chain
+- aic
+examples:
+- id: 1
+  grid: '000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  cands: ',,,,,,,,,,14,,,,,16,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,48,,,,,689,,,,,,,,,,,,,,,,,,,,'
+  result:
+    eliminations: []
+    placements:
+    - r7c7#9
+  frames:
+  - caption:
+      en: Start from bivalue cell r2c2 {1, 4} and test both possibilities.
+      vi: Bắt đầu từ ô hai ứng viên r2c2 {1, 4} và xét cả hai trường hợp.
+    marks:
+    - cells:
+      - r2c2
+      digits:
+      - 1
+      - 4
+      role: base
+  - caption:
+      en: 'Branch 1: r2c2=1 → r2c7=6 → r7c7≠6. Branch 2: r2c2=4 → r7c2=8 → r7c7≠8.
+        Both branches force r7c7=9 (when 6/8 are paired).'
+      vi: 'Nhánh 1: r2c2=1 → r2c7=6; Nhánh 2: r2c2=4 → r7c2=8 — cả hai nhánh cùng
+        hội tụ ép r7c7 = 9.'
+    marks:
+    - links:
+      - - r2c2#1
+        - r2c7#1
+      - - r2c7#6
+        - r7c7#6
+      type: strong
+    - links:
+      - - r2c2#4
+        - r7c2#4
+      - - r7c2#8
+        - r7c7#8
+      type: weak
+  - caption:
+      en: Since both branches converge on the same outcome, place 9 in r7c7.
+      vi: Vì mọi nhánh đều dẫn về cùng một kết quả, điền 9 vào r7c7.
+    marks:
+    - cells:
+      - r7c7
+      digit: 9
+      role: place

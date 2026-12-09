@@ -1,0 +1,85 @@
+id: unique-rectangle-6
+category: uniqueness
+level: 4
+phase: 2
+name:
+  en: Unique Rectangle Type 6
+  vi: Hình chữ nhật duy nhất loại 6 (UR Type 6)
+summary:
+  en: When two diagonal corners are {A, B} and one UR digit (A) forms an X-Wing restricted
+    exclusively to the four rectangle corners, A can be eliminated from the two roof
+    corners.
+  vi: Khi hai góc đối chéo chỉ chứa {A, B} và một trong hai chữ số (A) tạo thành X-Wing
+    chỉ nằm trong đúng bốn góc hình chữ nhật, ta loại được A khỏi hai góc mái.
+rule:
+  en: 'If digit A appears nowhere else in the two rows and two columns of the rectangle,
+    placing A in either roof corner forces A into the opposite roof corner and B into
+    both floor corners — creating a deadly pattern.
+
+    Therefore A must be eliminated from both diagonal roof corners.'
+  vi: 'Nếu chữ số A không xuất hiện ở bất kỳ ô nào khác trên hai hàng và hai cột của
+    hình chữ nhật, thì đặt A vào một ô mái sẽ kéo theo ô mái đối diện cũng là A và
+    hai ô sàn là B — tạo mẫu hai nghiệm.
+
+    Do đó loại A khỏi cả hai ô mái đối chéo.'
+how_to_find:
+  en: Look for a UR with diagonal {A, B} floors where one of the digits A or B has
+    no other candidates anywhere in the UR's two rows and two columns.
+  vi: Tìm UR có hai ô sàn đối chéo {A, B} mà một chữ số trong cặp không còn ứng viên
+    nào khác trên cả hai hàng và hai cột của UR.
+related:
+- unique-rectangle-4
+- unique-rectangle-5
+- x-wing
+examples:
+- id: 1
+  grid: '000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  cands: ',,,,,,,,,,37,379,,,,,,,,,,,,,,,,,,,,,,,,,,347,37,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,'
+  result:
+    eliminations:
+    - r2c3#3
+    - r5c2#3
+    placements: []
+  frames:
+  - caption:
+      en: Diagonal floor cells r2c2 and r5c3 hold {3, 7}; roof cells r2c3 and r5c2
+        have extra candidates.
+      vi: Hai ô sàn đối chéo r2c2 và r5c3 chứa {3, 7}; hai ô mái r2c3 và r5c2 có thêm
+        ứng viên phụ.
+    marks:
+    - cells:
+      - r2c2
+      - r5c3
+      digits:
+      - 3
+      - 7
+      role: base
+  - caption:
+      en: Digit 3 is restricted solely to the four corners across rows 2, 5 and columns
+        2, 3 (an X-Wing).
+      vi: Chữ số 3 chỉ xuất hiện đúng ở bốn góc trên hàng 2, 5 và cột 2, 3 (tạo thành
+        X-Wing).
+    marks:
+    - houses:
+      - r2
+      - r5
+      - c2
+      - c3
+      role: house
+    - links:
+      - - r2c2#3
+        - r2c3#3
+      - - r5c2#3
+        - r5c3#3
+      type: strong
+  - caption:
+      en: Placing 3 in r2c3 or r5c2 forces a deadly pattern; eliminate 3 from both
+        r2c3 and r5c2.
+      vi: Đặt 3 vào r2c3 hoặc r5c2 đều ép thành mẫu hai nghiệm; loại 3 khỏi cả r2c3
+        và r5c2.
+    marks:
+    - cells:
+      - r2c3
+      - r5c2
+      digit: 3
+      role: elim

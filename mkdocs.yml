@@ -65,5 +65,8 @@ nav:
       - Mẫu đơn chữ số (SDP): techniques/sdp.md
       - Tính duy nhất (Uniqueness): techniques/uniqueness.md
       - Kỹ thuật cánh (Wings): techniques/wings.md
+      - Kỹ thuật đặc biệt (Misc): techniques/misc.md
       - Tô màu (Coloring): techniques/coloring.md
       - Chuỗi và vòng (Chains): techniques/chains.md
+      - Tập gần khoá (ALS): techniques/als.md
+      - Phương án cuối cùng (Last Resort): techniques/last-resort.md

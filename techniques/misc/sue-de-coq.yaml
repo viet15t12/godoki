@@ -1,0 +1,104 @@
+id: sue-de-coq
+category: misc
+level: 5
+phase: 2
+name:
+  en: Sue de Coq
+  vi: Sue de Coq
+summary:
+  en: Two (or three) cells at the intersection of a line and a box hold N+2 candidates
+    that split cleanly between one ALS in the line and one disjoint ALS in the box,
+    eliminating both digit groups from the rest of the line and box.
+  vi: Hai (hoặc ba) ô nằm tại giao điểm giữa một hàng/cột và một khối chứa tập ứng
+    viên tách đôi vừa khít vào một tập phụ trên hàng/cột và một tập phụ rời nhau trong
+    khối, giúp loại ứng viên ở cả hai vùng.
+rule:
+  en: 'Take 2 intersection cells in a row and box holding 4 candidates {A, B, C, D}.
+    If a cell elsewhere in the row holds {A, B} and a cell elsewhere in the box holds
+    {C, D}, those 4 cells lock {A, B, C, D}.
+
+    Consequently, {A, B} are eliminated from all other cells in the row and {C, D}
+    from all other cells in the box.'
+  vi: 'Xét 2 ô giao giữa một hàng và một khối chứa 4 ứng viên {A, B, C, D}. Nếu có
+    một ô khác trên hàng chỉ chứa {A, B} và một ô khác trong khối chỉ chứa {C, D},
+    thì 4 ô này khoá trọn {A, B, C, D}.
+
+    Do đó loại {A, B} khỏi phần còn lại của hàng và loại {C, D} khỏi phần còn lại
+    của khối.'
+how_to_find:
+  en: Look at 2–3 unsolved cells inside a box/line intersection with 4–5 total candidates,
+    then check if a bivalue cell in the same line and another in the same box partition
+    those candidates.
+  vi: Quan sát 2–3 ô ở giao điểm hàng/cột với khối có tổng cộng 4–5 ứng viên, rồi
+    tìm một ô 2 ứng viên cùng hàng/cột và một ô 2 ứng viên cùng khối chia đôi trọn
+    vẹn tập chữ số đó.
+related:
+- als-xz
+- als-xy-wing
+examples:
+- id: 1
+  grid: '000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  cands: 1245,1245,,,167,,12,,268,478,,45,,,,,,,,579,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+  result:
+    eliminations:
+    - r1c5#1
+    - r1c9#2
+    - r2c1#4
+    - r3c2#5
+    placements: []
+  frames:
+  - caption:
+      en: Intersection cells r1c1 and r1c2 (row 1 ∩ box 1) together contain four candidates
+        {1, 2, 4, 5}.
+      vi: Hai ô giao r1c1 và r1c2 (hàng 1 ∩ khối 1) cùng chứa 4 ứng viên {1, 2, 4,
+        5}.
+    marks:
+    - cells:
+      - r1c1
+      - r1c2
+      digits:
+      - 1
+      - 2
+      - 4
+      - 5
+      role: base
+  - caption:
+      en: Row 1 has r1c7 {1, 2} and box 1 has r2c3 {4, 5}, cleanly partitioning {1,
+        2, 4, 5} across 4 cells.
+      vi: Hàng 1 có ô r1c7 {1, 2} và khối 1 có ô r2c3 {4, 5}, chia đôi vừa khít tập
+        {1, 2, 4, 5} trên 4 ô.
+    marks:
+    - cells:
+      - r1c7
+      digits:
+      - 1
+      - 2
+      role: als-a
+    - cells:
+      - r2c3
+      digits:
+      - 4
+      - 5
+      role: als-b
+  - caption:
+      en: Eliminate {1, 2} from the rest of row 1 (r1c5#1, r1c9#2) and {4, 5} from
+        the rest of box 1 (r2c1#4, r3c2#5).
+      vi: Loại {1, 2} khỏi phần còn lại của hàng 1 (r1c5#1, r1c9#2) và loại {4, 5}
+        khỏi phần còn lại của khối 1 (r2c1#4, r3c2#5).
+    marks:
+    - cells:
+      - r1c5
+      digit: 1
+      role: elim
+    - cells:
+      - r1c9
+      digit: 2
+      role: elim
+    - cells:
+      - r2c1
+      digit: 4
+      role: elim
+    - cells:
+      - r3c2
+      digit: 5
+      role: elim

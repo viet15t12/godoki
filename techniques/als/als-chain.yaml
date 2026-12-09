@@ -1,0 +1,89 @@
+id: als-chain
+category: als
+level: 6
+phase: 3
+name:
+  en: ALS Chain
+  vi: Chuỗi ALS (ALS Chain)
+summary:
+  en: A chain of four or more ALSs connected sequentially by Restricted Common Candidates;
+    any outside cell seeing all common Z candidates in the first and last ALS eliminates
+    Z.
+  vi: Chuỗi gồm từ bốn tập ALS trở lên nối tiếp nhau bằng các ứng viên ràng buộc (RCC);
+    mọi ô bên ngoài nhìn thấy toàn bộ ứng viên Z ở ALS đầu và ALS cuối đều loại được
+    Z.
+rule:
+  en: 'Generalizing ALS-XZ (length 2) and ALS-XY-Wing (length 3), an ALS Chain links
+    ALS1 –(X1)– ALS2 –(X2)– ... –(Xk)– ALSn with adjacent RCCs distinct.
+
+    If Z were false in ALS1, X1 is forced in ALS1 → removed from ALS2 → X2 is forced
+    in ALS2 → ... → Z is forced in ALSn. Hence Z is eliminated from any cell seeing
+    all Z''s in ALS1 and ALSn.'
+  vi: 'Mở rộng từ ALS-XZ (2 tập) và ALS-XY-Wing (3 tập), chuỗi ALS nối tiếp ALS1 –(X1)–
+    ALS2 –...– ALSn với các RCC kề nhau khác biệt.
+
+    Nếu Z sai ở ALS1 thì dây chuyền buộc Z phải đúng ở ALSn, nên loại được Z khỏi
+    mọi ô nhìn thấy toàn bộ Z ở cả ALS đầu và cuối.'
+how_to_find:
+  en: Chain small ALSs (starting with bivalue cells and 2-cell ALSs) via distinct
+    RCCs until the first and last ALS share a candidate Z with a common outside peer.
+  vi: Nối các ALS nhỏ (bắt đầu từ ô 2 ứng viên và ALS 2 ô) qua các RCC khác nhau cho
+    tới khi ALS đầu và cuối cùng có ứng viên Z và có ô ngoài nhìn thấy cả hai.
+related:
+- als-xz
+- als-xy-wing
+- death-blossom
+examples:
+- id: 1
+  grid: '000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  cands: 24,,,23,36,,,,,,,,,,,,,,478,,,,,,,,,,,,,,,,,,49,,,,69,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+  result:
+    eliminations:
+    - r3c1#4
+    placements: []
+  frames:
+  - caption:
+      en: 'Four ALSs: A={r1c1}({2,4}), B={r1c4,r1c5}({2,3,6}), C={r5c5}({6,9}), D={r5c1}({4,9}).'
+      vi: 'Bốn tập ALS: A={r1c1}({2,4}), B={r1c4,r1c5}({2,3,6}), C={r5c5}({6,9}) và
+        D={r5c1}({4,9}).'
+    marks:
+    - cells:
+      - r1c1
+      role: als-a
+    - cells:
+      - r1c4
+      - r1c5
+      role: als-b
+    - cells:
+      - r5c5
+      role: als-c
+    - cells:
+      - r5c1
+      role: als-a
+  - caption:
+      en: Linked by RCCs 2 (row 1), 6 (col 5), and 9 (row 5), at least one of r1c1
+        or r5c1 must be 4.
+      vi: Nối tiếp qua các RCC 2 (hàng 1), 6 (cột 5) và 9 (hàng 5), ít nhất một trong
+        hai ô r1c1 hoặc r5c1 phải là 4.
+    marks:
+    - links:
+      - - r1c1#2
+        - r1c4#2
+      - - r1c5#6
+        - r5c5#6
+      - - r5c5#9
+        - r5c1#9
+      type: weak
+    - cells:
+      - r1c1
+      - r5c1
+      digit: 4
+      role: target
+  - caption:
+      en: Cell r3c1 sees both r1c1 and r5c1 in column 1, so eliminate 4 from r3c1.
+      vi: Ô r3c1 nhìn thấy cả r1c1 và r5c1 trên cột 1, nên loại 4 khỏi r3c1.
+    marks:
+    - cells:
+      - r3c1
+      digit: 4
+      role: elim

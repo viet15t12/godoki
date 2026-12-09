@@ -1,0 +1,85 @@
+id: turbot-fish
+category: sdp
+level: 3
+phase: 1
+name:
+  en: Turbot Fish
+  vi: Turbot Fish
+summary:
+  en: A general single-digit pattern linking two strong links with one weak link (generalizing
+    Skyscraper and 2-String Kite) to eliminate the digit from any cell seeing both
+    endpoints.
+  vi: Mẫu tổng quát trên một chữ số nối hai liên kết mạnh bằng một liên kết yếu (bao
+    gồm cả Skyscraper và 2-String Kite), loại chữ số đó khỏi mọi ô nhìn thấy cả hai
+    đầu.
+rule:
+  en: 'Any 3-link alternating chain (strong – weak – strong) on a single digit D forces
+    at least one of its two endpoints to be D.
+
+    Any cell that sees both endpoints can eliminate D.'
+  vi: 'Mọi chuỗi luân phiên 3 mắt xích (mạnh – yếu – mạnh) trên cùng một chữ số D
+    đều buộc ít nhất một trong hai đầu phải là D.
+
+    Mọi ô nhìn thấy đồng thời cả hai đầu đều loại được D.'
+how_to_find:
+  en: Find a box conjugate pair (strong link) and connect one end via a row or column
+    weak link to another conjugate pair, then check the intersection of the two free
+    endpoints.
+  vi: Tìm một cặp liên hợp trong khối (liên kết mạnh), nối một đầu qua liên kết yếu
+    trên hàng/cột tới một cặp liên hợp thứ hai rồi kiểm tra ô giao hai đầu tự do.
+related:
+- skyscraper
+- two-string-kite
+- x-chain
+examples:
+- id: 1
+  grid: '000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  cands: ',15,,,,,,,,,,25,,,,,35,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,459,,,,,,56,,,,,,,,,,,,,,,,,,,'
+  result:
+    eliminations:
+    - r7c2#5
+    placements: []
+  frames:
+  - caption:
+      en: Box 1 has a strong link on 5 (r1c2–r2c3) and column 8 has a strong link
+        on 5 (r2c8–r7c8).
+      vi: Khối 1 có liên kết mạnh cho 5 (r1c2–r2c3) và cột 8 có liên kết mạnh cho
+        5 (r2c8–r7c8).
+    marks:
+    - houses:
+      - b1
+      role: house
+    - cells:
+      - r1c2
+      - r2c3
+      - r2c8
+      - r7c8
+      digit: 5
+      role: base
+    - links:
+      - - r1c2#5
+        - r2c3#5
+      - - r2c8#5
+        - r7c8#5
+      type: strong
+  - caption:
+      en: Row 2 connects r2c3 and r2c8 weakly, forcing either r1c2 or r7c8 to be 5.
+      vi: Hàng 2 nối yếu r2c3 với r2c8, buộc r1c2 hoặc r7c8 phải là 5.
+    marks:
+    - links:
+      - - r2c3#5
+        - r2c8#5
+      type: weak
+    - cells:
+      - r1c2
+      - r7c8
+      digit: 5
+      role: target
+  - caption:
+      en: Cell r7c2 sees both r1c2 (col 2) and r7c8 (row 7), so eliminate 5 from r7c2.
+      vi: Ô r7c2 nhìn thấy cả r1c2 (cột 2) và r7c8 (hàng 7), nên loại 5 khỏi r7c2.
+    marks:
+    - cells:
+      - r7c2
+      digit: 5
+      role: elim

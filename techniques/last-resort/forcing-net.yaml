@@ -1,0 +1,85 @@
+id: forcing-net
+category: last-resort
+level: 6
+phase: 3
+name:
+  en: Forcing Net
+  vi: Mạng ép buộc (Forcing Net)
+summary:
+  en: A branching implication network where one assumption splits into multiple simultaneous
+    consequences that interact to produce a contradiction (eliminating the assumption)
+    or a converged result.
+  vi: Mạng suy luận phân nhánh trong đó một giả thiết tách ra nhiều hệ quả đồng thời
+    tác động lẫn nhau, tạo ra mâu thuẫn (để loại giả thiết) hoặc hội tụ về cùng một
+    kết luận.
+rule:
+  en: 'Unlike a linear Forcing Chain, a Forcing Net allows a single assumption (e.g.,
+    cell A = D) to trigger two or more parallel implications whose combined effect
+    empties a cell or creates a duplicate in a house.
+
+    Because the assumption leads to a contradiction, candidate D is eliminated from
+    cell A.'
+  vi: 'Khác với Chuỗi ép buộc tuyến tính, Mạng ép buộc cho phép một giả thiết (ví
+    dụ ô A = D) sinh ra từ hai nhánh hệ quả song song cùng lúc, hợp lại làm một ô
+    khác mất hết ứng viên hoặc trùng số trong một vùng.
+
+    Vì giả thiết dẫn đến mâu thuẫn, ta loại D khỏi ô A.'
+how_to_find:
+  en: Assume a candidate in a well-connected cell and propagate all immediate singles
+    simultaneously across the board until a contradiction appears.
+  vi: Giả sử một ứng viên ở ô có nhiều liên kết rồi lan truyền đồng thời mọi hệ quả
+    trực tiếp cho tới khi xuất hiện mâu thuẫn.
+related:
+- forcing-chain
+- kraken-fish
+- brute-force
+examples:
+- id: 1
+  grid: '000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  cands: ',,,,,,,,,,37,,,,,35,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,38,,,,,58,,,,,,,,,,,,,,,,,,,,,,,,,,,,,'
+  result:
+    eliminations:
+    - r2c2#3
+    placements: []
+  frames:
+  - caption:
+      en: Assume r2c2 = 3 and follow its parallel consequences across row 2 and column
+        2.
+      vi: Giả sử r2c2 = 3 và theo dõi hai nhánh hệ quả song song trên hàng 2 và cột
+        2.
+    marks:
+    - cells:
+      - r2c2
+      digit: 3
+      role: warn
+  - caption:
+      en: Simultaneously, r2c2=3 forces r2c7=5 (row 2) AND r6c2=8 (col 2).
+      vi: Đồng thời, r2c2=3 kéo theo r2c7=5 (hàng 2) VÀ r6c2=8 (cột 2).
+    marks:
+    - links:
+      - - r2c2#3
+        - r2c7#3
+      - - r2c2#3
+        - r6c2#3
+      type: weak
+    - cells:
+      - r2c7
+      digit: 5
+      role: chain-on
+    - cells:
+      - r6c2
+      digit: 8
+      role: chain-on
+  - caption:
+      en: Together r2c7=5 and r6c2=8 wipe out both candidates {5, 8} of r6c7 (contradiction!)
+        — eliminate 3 from r2c2.
+      vi: Cả r2c7=5 và r6c2=8 cùng xoá sạch cặp ứng viên {5, 8} của r6c7 (mâu thuẫn!)
+        — loại 3 khỏi r2c2.
+    marks:
+    - cells:
+      - r6c7
+      role: warn
+    - cells:
+      - r2c2
+      digit: 3
+      role: elim

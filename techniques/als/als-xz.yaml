@@ -1,0 +1,88 @@
+id: als-xz
+category: als
+level: 5
+phase: 2
+name:
+  en: ALS-XZ
+  vi: ALS-XZ
+summary:
+  en: Two Almost Locked Sets (ALS) sharing a Restricted Common Candidate X and another
+    common candidate Z cannot both lose Z, eliminating Z from any cell seeing all
+    Z's in both sets.
+  vi: Hai Tập gần khoá (ALS) có chung một ứng viên bị ràng buộc X (RCC) và một ứng
+    viên chung Z không thể cùng mất Z, giúp loại Z khỏi mọi ô nhìn thấy toàn bộ Z
+    ở cả hai tập.
+rule:
+  en: 'An Almost Locked Set (ALS) is a group of N cells in one house containing N+1
+    candidates. Removing any one digit turns it into a Locked Set.
+
+    If ALS A and ALS B share a restricted common digit X (every X in A sees every
+    X in B) and another common digit Z, then X cannot be placed in both sets — so
+    at least one set must contain Z. Eliminate Z from any outside cell seeing all
+    Z''s in both A and B.'
+  vi: 'Tập gần khoá (ALS) là nhóm N ô trong cùng một vùng chứa N+1 ứng viên; chỉ cần
+    mất đi 1 chữ số là nó trở thành Naked Subset.
+
+    Nếu ALS A và ALS B có chung một ứng viên ràng buộc X (mọi X ở A đều nhìn thấy
+    mọi X ở B) và một chữ số chung Z, thì hai tập không thể cùng chọn X — suy ra ít
+    nhất một tập phải chứa Z. Loại Z khỏi mọi ô bên ngoài nhìn thấy toàn bộ Z của
+    cả A và B.'
+how_to_find:
+  en: Find two small ALSs (1–3 cells each) that share two digits X and Z where all
+    X candidates mutually see each other, then check cells seeing all Z candidates
+    in both ALSs.
+  vi: Tìm hai ALS nhỏ (1–3 ô) có chung hai chữ số X và Z sao cho mọi ứng viên X giữa
+    hai tập đều nhìn thấy nhau, rồi kiểm tra các ô nhìn thấy tất cả Z của cả hai ALS.
+related:
+- als-xy-wing
+- als-chain
+- sue-de-coq
+examples:
+- id: 1
+  grid: '000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  cands: 15,135,,,,459,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,37,,,,57,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+  result:
+    eliminations:
+    - r1c6#5
+    placements: []
+  frames:
+  - caption:
+      en: 'ALS A (row 1): r1c1 {1,5} and r1c2 {1,3,5} — 2 cells with 3 candidates
+        {1, 3, 5}.'
+      vi: 'ALS A (hàng 1): r1c1 {1,5} và r1c2 {1,3,5} — 2 ô chứa 3 ứng viên {1, 3,
+        5}.'
+    marks:
+    - cells:
+      - r1c1
+      - r1c2
+      role: als-a
+  - caption:
+      en: 'ALS B (row 5): r5c2 {3,7} and r5c6 {5,7} — 2 cells with {3, 5, 7}. Restricted
+        common X = 3 (col 2), common Z = 5.'
+      vi: 'ALS B (hàng 5): r5c2 {3,7} và r5c6 {5,7} — 2 ô chứa {3, 5, 7}. Ứng viên
+        ràng buộc X = 3 (cột 2), chữ số chung Z = 5.'
+    marks:
+    - cells:
+      - r5c2
+      - r5c6
+      role: als-b
+    - links:
+      - - r1c2#3
+        - r5c2#3
+      type: weak
+    - cells:
+      - r1c1
+      - r1c2
+      - r5c6
+      digit: 5
+      role: target
+  - caption:
+      en: r1c6 sees all 5's in both ALS A (row 1) and ALS B (col 6), so eliminate
+        5 from r1c6.
+      vi: Ô r1c6 nhìn thấy mọi số 5 ở cả ALS A (hàng 1) và ALS B (cột 6), nên loại
+        5 khỏi r1c6.
+    marks:
+    - cells:
+      - r1c6
+      digit: 5
+      role: elim

@@ -1,0 +1,82 @@
+id: hidden-rectangle
+category: uniqueness
+level: 4
+phase: 2
+name:
+  en: Hidden Rectangle
+  vi: Hình chữ nhật ẩn (Hidden Rectangle)
+summary:
+  en: A Unique Rectangle with only one bivalue floor cell {A, B}; if digit A has strong
+    links in both the opposite row and opposite column, B can be eliminated from the
+    corner opposite the floor.
+  vi: Hình chữ nhật duy nhất chỉ cần một ô sàn hai ứng viên {A, B}; nếu chữ số A có
+    liên kết mạnh trên cả hàng đối diện lẫn cột đối diện, ta loại được B khỏi ô góc
+    đối diện ô sàn.
+rule:
+  en: 'Given one floor cell {A, B} and three corners with extra candidates, suppose
+    digit A appears nowhere else in the opposite corner''s row or column.
+
+    If the opposite corner were B, then A would be forced into both adjacent corners
+    and B into the floor — creating a deadly {A, B} pattern. Eliminate B from the
+    opposite corner.'
+  vi: 'Với một ô sàn {A, B} và ba góc còn lại đều có ứng viên phụ, giả sử chữ số A
+    không còn xuất hiện ở nơi nào khác trên hàng và cột đi qua góc đối diện.
+
+    Nếu góc đối diện nhận B thì A bị ép vào hai góc kề và B vào ô sàn — tạo mẫu hai
+    nghiệm {A, B}. Loại B khỏi góc đối diện.'
+how_to_find:
+  en: Start from any bivalue cell {A, B} that forms a 2-box rectangle with three cells
+    containing {A, B}. Check whether A (or B) is limited to the rectangle on the opposite
+    corner's row and column.
+  vi: Bắt đầu từ một ô hai ứng viên {A, B} tạo hình chữ nhật 2 khối với ba ô cùng
+    chứa {A, B}. Kiểm tra xem A (hoặc B) có chỉ nằm trong hình chữ nhật trên hàng
+    và cột của góc đối diện không.
+related:
+- unique-rectangle-4
+- unique-rectangle-6
+examples:
+- id: 1
+  grid: '000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  cands: ',,,,,,,,,,48,248,,,,,,,,,,,,,,,,,,,,,,,,,,468,489,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,'
+  result:
+    eliminations:
+    - r5c3#8
+    placements: []
+  frames:
+  - caption:
+      en: Only r2c2 is a bivalue floor {4, 8}; the other three corners all carry extra
+        candidates.
+      vi: Chỉ có r2c2 là ô sàn hai ứng viên {4, 8}; cả ba góc còn lại đều có ứng viên
+        phụ.
+    marks:
+    - cells:
+      - r2c2
+      digits:
+      - 4
+      - 8
+      role: base
+  - caption:
+      en: Digit 4 has strong links on both opposite row 5 (r5c2–r5c3) and opposite
+        column 3 (r2c3–r5c3).
+      vi: Chữ số 4 có liên kết mạnh trên cả hàng đối diện 5 (r5c2–r5c3) và cột đối
+        diện 3 (r2c3–r5c3).
+    marks:
+    - houses:
+      - r5
+      - c3
+      role: house
+    - links:
+      - - r5c2#4
+        - r5c3#4
+      - - r2c3#4
+        - r5c3#4
+      type: strong
+  - caption:
+      en: If r5c3 were 8, then r5c2=4 and r2c3=4, forcing a deadly pattern. Eliminate
+        8 from r5c3.
+      vi: Nếu r5c3 là 8 thì r5c2=4 và r2c3=4, tạo mẫu hai nghiệm. Loại 8 khỏi r5c3.
+    marks:
+    - cells:
+      - r5c3
+      digit: 8
+      role: elim

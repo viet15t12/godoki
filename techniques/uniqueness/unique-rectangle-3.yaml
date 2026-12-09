@@ -1,0 +1,95 @@
+id: unique-rectangle-3
+category: uniqueness
+level: 4
+phase: 1
+name:
+  en: Unique Rectangle Type 3
+  vi: Hình chữ nhật duy nhất loại 3 (UR Type 3)
+summary:
+  en: When two roof cells of a Unique Rectangle contain extra candidates that together
+    form a Naked Subset with other cells in the same house, those extra digits can
+    be eliminated from the rest of the house.
+  vi: Khi các ứng viên phụ trong hai ô mái của Hình chữ nhật duy nhất kết hợp với
+    ô khác cùng vùng tạo thành Naked Subset, ta loại được các ứng viên phụ đó khỏi
+    phần còn lại của vùng.
+rule:
+  en: 'At least one of the two roof cells must take one of its extra candidates to
+    avoid the deadly {A, B} pattern.
+
+    Treating the two roof cells'' extra candidates as a single virtual cell, if it
+    pairs with another cell in the same house to form a Naked Pair (or Triple), eliminate
+    those digits from all other cells in that house.'
+  vi: 'Ít nhất một trong hai ô mái phải chọn ứng viên ngoài {A, B} để tránh mẫu hai
+    nghiệm.
+
+    Coi hợp các ứng viên phụ của hai ô mái như một ô ảo; nếu nó ghép với ô khác cùng
+    vùng tạo thành Naked Pair (hoặc Triple), loại các chữ số đó khỏi mọi ô còn lại
+    trong vùng.'
+how_to_find:
+  en: Find a UR with two floor cells {A, B} and two roof cells carrying extra digits
+    (e.g., X and Y). Look in the roof cells' shared row, column, or box for a cell
+    holding {X, Y}.
+  vi: Tìm UR có hai ô sàn {A, B} và hai ô mái chứa thêm các ứng viên phụ (ví dụ X
+    và Y). Tìm trong cùng hàng/cột/khối của hai ô mái một ô chứa {X, Y}.
+related:
+- unique-rectangle-1
+- unique-rectangle-2
+- naked-pair
+examples:
+- id: 1
+  grid: '000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  cands: ',,,,,,,,,,48,48,,,,,,,,,,,,,,,,,,,,,,,,,,148,468,,135,,16,,269,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,'
+  result:
+    eliminations:
+    - r5c5#1
+    - r5c9#6
+    placements: []
+  frames:
+  - caption:
+      en: Floor cells r2c2 and r2c3 hold {4, 8}; roof cells r5c2 {1,4,8} and r5c3
+        {4,6,8} have extra candidates {1, 6}.
+      vi: Hai ô sàn r2c2, r2c3 chứa {4, 8}; hai ô mái r5c2 {1,4,8} và r5c3 {4,6,8}
+        có ứng viên phụ là {1, 6}.
+    marks:
+    - cells:
+      - r2c2
+      - r2c3
+      digits:
+      - 4
+      - 8
+      role: base
+    - cells:
+      - r5c2
+      digit: 1
+      role: target
+    - cells:
+      - r5c3
+      digit: 6
+      role: target
+  - caption:
+      en: The extra digits {1, 6} in r5c2/r5c3 combine with r5c7 {1, 6} to form a
+        virtual Naked Pair on row 5.
+      vi: Ứng viên phụ {1, 6} ở r5c2/r5c3 ghép với r5c7 {1, 6} tạo thành Naked Pair
+        ảo trên hàng 5.
+    marks:
+    - houses:
+      - r5
+      role: house
+    - cells:
+      - r5c7
+      digits:
+      - 1
+      - 6
+      role: als-a
+  - caption:
+      en: 'Eliminate 1 and 6 from all other cells in row 5: r5c5#1 and r5c9#6.'
+      vi: 'Loại 1 và 6 khỏi các ô còn lại trên hàng 5: r5c5#1 và r5c9#6.'
+    marks:
+    - cells:
+      - r5c5
+      digit: 1
+      role: elim
+    - cells:
+      - r5c9
+      digit: 6
+      role: elim

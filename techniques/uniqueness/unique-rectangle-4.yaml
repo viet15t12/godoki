@@ -1,0 +1,83 @@
+id: unique-rectangle-4
+category: uniqueness
+level: 4
+phase: 1
+name:
+  en: Unique Rectangle Type 4
+  vi: Hình chữ nhật duy nhất loại 4 (UR Type 4)
+summary:
+  en: When one of the UR digits (A) is locked to the two roof cells in their shared
+    house, the other UR digit (B) can be eliminated from both roof cells.
+  vi: Khi một trong hai chữ số của UR (A) chỉ còn xuất hiện ở hai ô mái trong vùng
+    chung của chúng, chữ số còn lại (B) có thể bị loại khỏi cả hai ô mái.
+rule:
+  en: 'If digit A appears nowhere else in the roof cells'' shared row, column, or
+    box, then one roof cell must be A.
+
+    If the other roof cell were B, the four corners would form a deadly {A, B} pattern.
+    Therefore B cannot be placed in either roof cell.'
+  vi: 'Nếu chữ số A không xuất hiện ở ô nào khác trong vùng chung của hai ô mái, thì
+    một trong hai ô mái chắc chắn là A.
+
+    Nếu ô mái còn lại là B thì 4 góc sẽ tạo mẫu hai nghiệm {A, B}. Do đó loại B khỏi
+    cả hai ô mái.'
+how_to_find:
+  en: Find two floor cells {A, B} and two roof cells containing {A, B} plus extras.
+    Check if either A or B is restricted solely to those two roof cells in their shared
+    line or box.
+  vi: Tìm hai ô sàn {A, B} và hai ô mái chứa {A, B} kèm ứng viên phụ. Kiểm tra xem
+    A hoặc B có bị khoá duy nhất vào hai ô mái đó trên cùng hàng/cột/khối không.
+related:
+- unique-rectangle-1
+- unique-rectangle-3
+- hidden-rectangle
+examples:
+- id: 1
+  grid: '000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  cands: ',,,,,,,,,,48,48,,,,,,,,,,,,,,,,,,,,,,,,,,148,468,,,168,,269,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,'
+  result:
+    eliminations:
+    - r5c2#8
+    - r5c3#8
+    placements: []
+  frames:
+  - caption:
+      en: Floor cells r2c2 and r2c3 hold {4, 8}; roof cells r5c2 and r5c3 hold {1,4,8}
+        and {4,6,8}.
+      vi: Hai ô sàn r2c2, r2c3 chứa {4, 8}; hai ô mái r5c2, r5c3 chứa {1,4,8} và {4,6,8}.
+    marks:
+    - cells:
+      - r2c2
+      - r2c3
+      digits:
+      - 4
+      - 8
+      role: base
+  - caption:
+      en: On row 5, digit 4 only appears in r5c2 and r5c3 (strong link), so one of
+        them must be 4.
+      vi: Trên hàng 5, chữ số 4 chỉ xuất hiện ở r5c2 và r5c3 (liên kết mạnh), nên
+        một trong hai ô bắt buộc là 4.
+    marks:
+    - houses:
+      - r5
+      role: house
+    - cells:
+      - r5c2
+      - r5c3
+      digit: 4
+      role: target
+    - links:
+      - - r5c2#4
+        - r5c3#4
+      type: strong
+  - caption:
+      en: If the other roof cell were 8, the rectangle would become a deadly pattern
+        — eliminate 8 from r5c2 and r5c3.
+      vi: Nếu ô mái kia là 8 sẽ tạo mẫu hai nghiệm — loại 8 khỏi cả r5c2 và r5c3.
+    marks:
+    - cells:
+      - r5c2
+      - r5c3
+      digit: 8
+      role: elim

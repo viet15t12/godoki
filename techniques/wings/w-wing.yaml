@@ -1,0 +1,87 @@
+id: w-wing
+category: wings
+level: 4
+phase: 2
+name:
+  en: W-Wing
+  vi: Cánh W (W-Wing)
+summary:
+  en: Two identical bivalue cells {A, B} are connected by a strong link on one digit
+    (B); at least one of the two cells must be A, eliminating A from any cell seeing
+    both.
+  vi: Hai ô hai ứng viên giống hệt nhau {A, B} được nối với nhau qua một liên kết
+    mạnh của chữ số B; ít nhất một trong hai ô phải là A, loại A khỏi mọi ô nhìn thấy
+    cả hai.
+rule:
+  en: 'Suppose two bivalue cells both hold {A, B}, and a strong link on B has one
+    endpoint seeing the first cell and the other seeing the second cell.
+
+    Because at least one endpoint of the strong link must be B, at least one of the
+    two {A, B} cells cannot be B and is forced to be A — eliminating A from every
+    cell that sees both {A, B} cells.'
+  vi: 'Giả sử có hai ô hai ứng viên cùng chứa {A, B} và một liên kết mạnh của B sao
+    cho hai đầu liên kết lần lượt nhìn thấy hai ô đó.
+
+    Vì ít nhất một đầu của liên kết mạnh phải là B, ít nhất một trong hai ô {A, B}
+    bị ép nhận A — loại được A khỏi mọi ô nhìn thấy đồng thời cả hai ô {A, B}.'
+how_to_find:
+  en: Find two identical bivalue cells {A, B} that do not see each other. Check if
+    either A or B has a conjugate pair whose two cells see the two {A, B} cells respectively.
+  vi: Tìm hai ô hai ứng viên giống nhau {A, B} không nhìn thấy nhau. Kiểm tra xem
+    A hoặc B có cặp liên hợp nào có hai đầu lần lượt nhìn thấy hai ô {A, B} đó không.
+related:
+- xy-wing
+- xyz-wing
+- remote-pair
+examples:
+- id: 1
+  grid: '000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  cands: ',,,,,,,,,,28,,,58,,249,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,236,,,48,,28,,,,,,,,,,,,,,,,,,,,'
+  result:
+    eliminations:
+    - r2c7#2
+    - r7c2#2
+    placements: []
+  frames:
+  - caption:
+      en: Two identical bivalue cells r2c2 and r7c7 both contain {2, 8}.
+      vi: Hai ô hai ứng viên giống hệt nhau r2c2 và r7c7 cùng chứa {2, 8}.
+    marks:
+    - cells:
+      - r2c2
+      - r7c7
+      digits:
+      - 2
+      - 8
+      role: base
+  - caption:
+      en: Column 5 has a strong link on digit 8 (r2c5–r7c5) seeing r2c2 on row 2 and
+        r7c7 on row 7.
+      vi: Cột 5 có liên kết mạnh của chữ số 8 (r2c5–r7c5), lần lượt nhìn thấy r2c2
+        (hàng 2) và r7c7 (hàng 7).
+    marks:
+    - cells:
+      - r2c5
+      - r7c5
+      digit: 8
+      role: target
+    - links:
+      - - r2c5#8
+        - r7c5#8
+      type: strong
+    - links:
+      - - r2c2#8
+        - r2c5#8
+      - - r7c5#8
+        - r7c7#8
+      type: weak
+  - caption:
+      en: Either r2c2 or r7c7 must be 2; eliminate 2 from r2c7 and r7c2.
+      vi: Ít nhất một trong hai ô r2c2 hoặc r7c7 bắt buộc là 2; loại 2 khỏi r2c7 và
+        r7c2.
+    marks:
+    - cells:
+      - r2c7
+      - r7c2
+      digit: 2
+      role: elim

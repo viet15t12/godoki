@@ -1,0 +1,83 @@
+id: aic
+category: chains
+level: 5
+phase: 2
+name:
+  en: Nice Loop / AIC
+  vi: Chuỗi suy luận xen kẽ (Nice Loop / AIC)
+summary:
+  en: An Alternating Inference Chain (AIC) alternates strong and weak links across
+    multiple digits and bivalue cells; when both endpoints are the same digit with
+    strong ends, any cell seeing both endpoints eliminates that digit.
+  vi: Chuỗi suy luận xen kẽ (AIC) nối luân phiên liên kết mạnh và liên kết yếu qua
+    nhiều chữ số và ô hai ứng viên; khi hai đầu cùng là một chữ số, mọi ô nhìn thấy
+    cả hai đầu đều loại được chữ số đó.
+rule:
+  en: 'An AIC starts and ends with strong links (either conjugate pairs in a house
+    or bivalue cells) connected by weak links.
+
+    If endpoint A is false, the alternating chain forces endpoint B to be true. Thus
+    at least one endpoint is true; when both share digit D, any peer of both endpoints
+    cannot be D.'
+  vi: 'AIC bắt đầu và kết thúc bằng liên kết mạnh (cặp liên hợp trong vùng hoặc hai
+    ứng viên trong cùng một ô) nối nhau bằng liên kết yếu.
+
+    Nếu đầu A sai thì chuỗi kéo theo đầu B đúng. Khi cả hai đầu đều mang chữ số D,
+    mọi ô nhìn thấy cả hai đầu đều loại được D.'
+how_to_find:
+  en: Combine bivalue cells (internal strong links) with single-digit conjugate pairs
+    (external strong links) via weak links until both endpoints share a digit and
+    see a common target.
+  vi: Kết hợp ô hai ứng viên (liên kết mạnh nội ô) với các cặp liên hợp đơn số (liên
+    kết mạnh ngoại ô) qua liên kết yếu cho đến khi hai đầu cùng chữ số và nhìn thấy
+    một ô mục tiêu chung.
+related:
+- x-chain
+- xy-chain
+- grouped-nice-loop
+examples:
+- id: 1
+  grid: '000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  cands: ',,,,,,,,,,25,,358,,,29,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,25,,,26,,,,,,,,,,,,,,,,,,,,'
+  result:
+    eliminations:
+    - r2c4#5
+    placements: []
+  frames:
+  - caption:
+      en: 'Build an AIC: r2c2#5 == r2c2#2 -- r2c7#2 == r7c7#2 -- r7c4#2 == r7c4#5.'
+      vi: 'Dựng chuỗi AIC: r2c2#5 == r2c2#2 -- r2c7#2 == r7c7#2 -- r7c4#2 == r7c4#5.'
+    marks:
+    - links:
+      - - r2c2#5
+        - r2c2#2
+      - - r2c7#2
+        - r7c7#2
+      - - r7c4#2
+        - r7c4#5
+      type: strong
+    - links:
+      - - r2c2#2
+        - r2c7#2
+      - - r7c7#2
+        - r7c4#2
+      type: weak
+  - caption:
+      en: Both endpoints r2c2#5 and r7c4#5 cannot be false together — at least one
+        must be 5.
+      vi: Hai đầu r2c2#5 và r7c4#5 không thể cùng sai — ít nhất một trong hai ô phải
+        là 5.
+    marks:
+    - cells:
+      - r2c2
+      - r7c4
+      digit: 5
+      role: target
+  - caption:
+      en: Cell r2c4 sees both r2c2 (row 2) and r7c4 (col 4), so eliminate 5 from r2c4.
+      vi: Ô r2c4 nhìn thấy cả r2c2 (hàng 2) và r7c4 (cột 4), nên loại 5 khỏi r2c4.
+    marks:
+    - cells:
+      - r2c4
+      digit: 5
+      role: elim

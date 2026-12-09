@@ -26,3 +26,16 @@
 ### Cách tìm
 {{ sudoku_how_to_find("xyz-wing") }}
 
+---
+
+## Cánh W (W-Wing)
+{{ sudoku_meta("w-wing") }}
+{{ sudoku_summary("w-wing") }}
+
+{{ sudoku_lesson("w-wing", 1) }}
+
+### Luật suy luận
+{{ sudoku_rule("w-wing") }}
+
+### Cách tìm
+{{ sudoku_how_to_find("w-wing") }}

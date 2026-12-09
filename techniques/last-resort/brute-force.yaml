@@ -1,0 +1,76 @@
+id: brute-force
+category: last-resort
+level: 6
+phase: 3
+name:
+  en: Brute Force (Trial & Error)
+  vi: Thử và sai (Brute Force)
+summary:
+  en: 'The ultimate fallback when all logical strategies fail: pick an unsolved cell
+    (preferably bivalue), try a candidate, and backtrack if a contradiction arises.'
+  vi: 'Phương án cuối cùng khi mọi kỹ thuật suy luận đều bế tắc: chọn một ô chưa giải
+    (ưu tiên ô 2 ứng viên), thử đặt một chữ số và quay lui nếu gặp mâu thuẫn.'
+rule:
+  en: 'Every valid Sudoku has a unique solution, so systematic depth-first search
+    (backtracking) is guaranteed to find it.
+
+    In human solving, Brute Force (also called Bowman''s Bingo or Bifurcation) is
+    used only as a last resort when no logical pattern can be spotted.'
+  vi: 'Mọi đề Sudoku hợp lệ đều có nghiệm duy nhất nên tìm kiếm quay lui (backtracking)
+    luôn chắc chắn tìm ra đáp án.
+
+    Khi người chơi tự giải, Thử và sai (Bifurcation) chỉ dùng ở bước đường cùng khi
+    không còn tìm ra mẫu suy luận nào.'
+how_to_find:
+  en: Choose a bivalue cell in the most constrained region of the board. Test one
+    candidate until either the puzzle solves or a house/cell hits a contradiction,
+    in which case the other candidate is proven true.
+  vi: Chọn một ô 2 ứng viên ở vùng có nhiều ràng buộc nhất. Thử một số cho đến khi
+    giải xong hoặc gặp mâu thuẫn, khi đó chữ số còn lại chắc chắn đúng.
+related:
+- forcing-chain
+- forcing-net
+examples:
+- id: 1
+  grid: '000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  cands: ',,,,,,,,,,19,,,,,,15,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,15,,,,,,5,,,,,,,,,,'
+  result:
+    eliminations:
+    - r2c2#1
+    placements:
+    - r2c2#9
+  frames:
+  - caption:
+      en: Pick bivalue cell r2c2 {1, 9} and test the branch r2c2 = 1.
+      vi: Chọn ô hai ứng viên r2c2 {1, 9} và thử nhánh r2c2 = 1.
+    marks:
+    - cells:
+      - r2c2
+      digit: 1
+      role: warn
+  - caption:
+      en: Assuming r2c2=1 forces r2c8=5 and r8c2=5, leaving r8c8 with no valid digit
+        (contradiction!).
+      vi: Giả sử r2c2=1 kéo theo r2c8=5 và r8c2=5, khiến r8c8 không còn số hợp lệ
+        (mâu thuẫn!).
+    marks:
+    - cells:
+      - r2c8
+      - r8c2
+      digit: 5
+      role: chain-on
+    - cells:
+      - r8c8
+      role: warn
+  - caption:
+      en: 'Backtrack: eliminate 1 from r2c2 and place 9.'
+      vi: 'Quay lui: loại 1 khỏi r2c2 và điền 9.'
+    marks:
+    - cells:
+      - r2c2
+      digit: 1
+      role: elim
+    - cells:
+      - r2c2
+      digit: 9
+      role: place

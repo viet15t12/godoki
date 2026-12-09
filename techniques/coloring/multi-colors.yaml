@@ -1,0 +1,88 @@
+id: multi-colors
+category: coloring
+level: 4
+phase: 1
+name:
+  en: Multi Colors
+  vi: Đa màu (Multi Colors)
+summary:
+  en: Color two separate strong-link clusters of the same digit; when one color from
+    each cluster sees the other, at least one of the two opposite colors must be true.
+  vi: Tô màu hai cụm liên kết mạnh tách biệt của cùng một chữ số; khi một màu ở cụm
+    này nhìn thấy một màu ở cụm kia, ít nhất một trong hai màu đối lập còn lại phải
+    đúng.
+rule:
+  en: 'Suppose cluster 1 has alternating colors (A, B) and cluster 2 has (C, D) for
+    digit D.
+
+    If an A cell sees a C cell, then A and C cannot both be true — so either B is
+    true or D is true. Any uncolored cell seeing both a B cell and a D cell can eliminate
+    digit D.'
+  vi: 'Giả sử cụm 1 có hai màu (A, B) và cụm 2 có hai màu (C, D) trên cùng chữ số.
+
+    Nếu một ô màu A nhìn thấy một ô màu C thì A và C không thể cùng đúng — suy ra
+    hoặc B đúng hoặc D đúng. Mọi ô chưa tô nhìn thấy cả B và D đều loại được chữ số
+    đó.'
+how_to_find:
+  en: After coloring one strong-link cluster with no Simple Colors eliminations, color
+    a second cluster of the same digit and look for weak links connecting the two
+    clusters.
+  vi: Sau khi tô màu một cụm liên kết mạnh mà chưa loại được bằng Simple Colors, tô
+    tiếp cụm thứ hai của cùng chữ số rồi tìm liên kết yếu nối giữa hai cụm.
+related:
+- simple-colors
+- x-chain
+examples:
+- id: 1
+  grid: '000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  cands: ',16,,,,,26,469,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,36,,,,,,56,,,,,,,,,,,,,,,,,,,,,,,,,,,67,,,,,,,,,,'
+  result:
+    eliminations:
+    - r1c8#6
+    placements: []
+  frames:
+  - caption:
+      en: Cluster 1 colors r1c2 (A) and r1c7 (B); Cluster 2 colors r5c2, r8c8 (C)
+        and r5c8 (D).
+      vi: Cụm 1 tô r1c2 (A) và r1c7 (B); Cụm 2 tô r5c2, r8c8 (C) và r5c8 (D).
+    marks:
+    - cells:
+      - r1c2
+      role: color-a
+    - cells:
+      - r1c7
+      role: color-b
+    - cells:
+      - r5c2
+      - r8c8
+      role: als-a
+    - cells:
+      - r5c8
+      role: als-b
+    - links:
+      - - r1c2#6
+        - r1c7#6
+      - - r5c2#6
+        - r5c8#6
+      - - r5c8#6
+        - r8c8#6
+      type: strong
+  - caption:
+      en: r1c2 (A) and r5c2 (C) share column 2, so A and C cannot both be 6 — meaning
+        either B (r1c7) or D (r5c8) must be 6.
+      vi: r1c2 (A) và r5c2 (C) cùng cột 2 nên không thể cùng là 6 — suy ra B (r1c7)
+        hoặc D (r5c8) bắt buộc là 6.
+    marks:
+    - links:
+      - - r1c2#6
+        - r5c2#6
+      type: weak
+  - caption:
+      en: Cell r1c8 sees both r1c7 (row 1) and r5c8 (col 8), so eliminate 6 from r1c8.
+      vi: Ô r1c8 nhìn thấy đồng thời r1c7 (hàng 1) và r5c8 (cột 8), nên loại 6 khỏi
+        r1c8.
+    marks:
+    - cells:
+      - r1c8
+      digit: 6
+      role: elim

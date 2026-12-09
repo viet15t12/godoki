@@ -40,3 +40,30 @@
 ### Cách tìm
 {{ sudoku_how_to_find("xy-chain") }}
 
+---
+
+## Chuỗi suy luận xen kẽ (Nice Loop / AIC)
+{{ sudoku_meta("aic") }}
+{{ sudoku_summary("aic") }}
+
+{{ sudoku_lesson("aic", 1) }}
+
+### Luật suy luận
+{{ sudoku_rule("aic") }}
+
+### Cách tìm
+{{ sudoku_how_to_find("aic") }}
+
+---
+
+## Chuỗi nhóm (Grouped Nice Loop / AIC)
+{{ sudoku_meta("grouped-nice-loop") }}
+{{ sudoku_summary("grouped-nice-loop") }}
+
+{{ sudoku_lesson("grouped-nice-loop", 1) }}
+
+### Luật suy luận
+{{ sudoku_rule("grouped-nice-loop") }}
+
+### Cách tìm
+{{ sudoku_how_to_find("grouped-nice-loop") }}

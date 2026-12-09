@@ -1,0 +1,77 @@
+id: finned-x-wing
+category: fish
+level: 4
+phase: 2
+name:
+  en: Finned X-Wing
+  vi: X-Wing có vây (Finned X-Wing)
+summary:
+  en: An X-Wing with one or two extra fin candidates in the same box as one corner;
+    eliminations are restricted to cells on that corner's cover column that also see
+    the fin.
+  vi: Một X-Wing có thêm 1 hoặc 2 ứng viên vây (fin) nằm cùng khối với một góc; ta
+    chỉ loại được ứng viên ở những ô trên cột phủ đó đồng thời nhìn thấy vây.
+rule:
+  en: 'If the fin is false, the remaining 4 cells form a standard X-Wing and eliminate
+    D from the cover column.
+
+    If the fin is true, it eliminates D from every cell in its box. Either way, any
+    cell on the cover column inside the fin''s box cannot contain D.'
+  vi: 'Nếu vây (fin) sai thì 4 ô còn lại tạo thành X-Wing chuẩn và loại D trên cột
+    phủ.
+
+    Nếu vây đúng thì nó tự loại D khỏi mọi ô cùng khối. Dù trường hợp nào, mọi ô thuộc
+    cột phủ nằm trong khối của vây đều loại được D.'
+how_to_find:
+  en: Look for an almost-X-Wing where one base row has an extra candidate (or two)
+    sitting inside the same 3×3 box as one of the X-Wing corners.
+  vi: Tìm mẫu gần giống X-Wing mà một hàng cơ sở có thêm 1–2 ứng viên dư nằm cùng
+    khối 3×3 với một góc của X-Wing.
+related:
+- x-wing
+- finned-swordfish
+examples:
+- id: 1
+  grid: '000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  cands: ',,,,,,,,,,19,,,,,29,,,,,,,,,,,,,,,,,,39,,,,,,,,,49,,,,59,,,,,69,79,,,,,,,,,,,,,,,,,,,,,,,,,,,,'
+  result:
+    eliminations:
+    - r4c7#9
+    - r5c7#9
+    placements: []
+  frames:
+  - caption:
+      en: Rows 2 and 6 almost form an X-Wing on 9 in columns 2 and 7, except for an
+        extra fin at r6c8.
+      vi: Hàng 2 và hàng 6 gần tạo thành X-Wing của số 9 trên cột 2 và cột 7, chỉ
+        dư thêm một vây (fin) ở r6c8.
+    marks:
+    - houses:
+      - r2
+      - r6
+      role: house
+    - cells:
+      - r2c2
+      - r2c7
+      - r6c2
+      - r6c7
+      digit: 9
+      role: base
+    - cells:
+      - r6c8
+      digit: 9
+      role: fin
+  - caption:
+      en: Whether fin r6c8 is 9 (eliminating 9 in box 6) or not (forming an X-Wing
+        on c2/c7), r4c7 and r5c7 cannot be 9.
+      vi: Dù vây r6c8 là 9 (loại 9 trong khối 6) hay không (tạo X-Wing trên cột 2/7),
+        r4c7 và r5c7 đều không thể là 9.
+    marks:
+    - houses:
+      - b6
+      role: cover
+    - cells:
+      - r4c7
+      - r5c7
+      digit: 9
+      role: elim

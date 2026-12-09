@@ -1,0 +1,87 @@
+id: jellyfish
+category: fish
+level: 5
+phase: 2
+name:
+  en: Jellyfish
+  vi: Jellyfish
+summary:
+  en: 'A 4×4 Fish: when a digit in four base rows is confined to the same four cover
+    columns, it can be eliminated from all other cells in those four columns.'
+  vi: 'Mẫu Fish 4×4: khi một chữ số trên bốn hàng cơ sở đều nằm gọn trong cùng bốn
+    cột phủ, ta có thể loại chữ số đó khỏi mọi ô còn lại trên bốn cột ấy.'
+rule:
+  en: 'If four rows each contain 2 to 4 candidates of digit D and all of them fall
+    inside the same four columns, then those four rows claim all four instances of
+    D in those four columns.
+
+    Eliminate D from all other cells in the four cover columns.'
+  vi: 'Nếu bốn hàng đều chỉ chứa 2 đến 4 ứng viên của chữ số D và toàn bộ rơi vào
+    cùng bốn cột phủ, thì bốn hàng này chiếm trọn bốn vị trí của D trên bốn cột đó.
+
+    Loại D khỏi mọi ô khác trên bốn cột phủ.'
+how_to_find:
+  en: For a single digit, look for four rows (or columns) with 2–4 candidates whose
+    combined column (or row) set has size 4.
+  vi: Xét từng chữ số, tìm bốn hàng (hoặc cột) có 2–4 ứng viên sao cho hợp các cột
+    (hoặc hàng) chứa chúng đúng bằng 4.
+related:
+- x-wing
+- swordfish
+examples:
+- id: 1
+  grid: '000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  cands: 13,,23,,,,,,,39,,,,,,,,,,,34,,,35,,,,,,,,,,,37,,,,38,,,,,,,,,,,,36,,39,,,,,,,,,,,37,,,,,,,23,,,,,,,13,,,
+  result:
+    eliminations:
+    - r2c1#3
+    - r5c3#3
+    - r9c6#3
+    - r4c8#3
+    placements: []
+  frames:
+  - caption:
+      en: Examine digit 3 in base rows 1, 3, 6, and 8.
+      vi: Xét chữ số 3 trên bốn hàng cơ sở 1, 3, 6 và 8.
+    marks:
+    - houses:
+      - r1
+      - r3
+      - r6
+      - r8
+      role: house
+  - caption:
+      en: Every 3 in rows 1, 3, 6, and 8 lies exclusively in columns 1, 3, 6, and
+        8 — forming a Jellyfish.
+      vi: Toàn bộ ứng viên 3 trên các hàng 1, 3, 6, 8 đều nằm gọn trong cột 1, 3,
+        6 và 8 — tạo thành Jellyfish.
+    marks:
+    - cells:
+      - r1c1
+      - r1c3
+      - r3c3
+      - r3c6
+      - r6c6
+      - r6c8
+      - r8c1
+      - r8c8
+      digit: 3
+      role: base
+  - caption:
+      en: 'Eliminate 3 from all other cells in columns 1, 3, 6, and 8: r2c1, r5c3,
+        r9c6, and r4c8.'
+      vi: 'Loại 3 khỏi các ô còn lại trên cột 1, 3, 6 và 8: r2c1, r5c3, r9c6 và r4c8.'
+    marks:
+    - houses:
+      - c1
+      - c3
+      - c6
+      - c8
+      role: cover
+    - cells:
+      - r2c1
+      - r5c3
+      - r9c6
+      - r4c8
+      digit: 3
+      role: elim

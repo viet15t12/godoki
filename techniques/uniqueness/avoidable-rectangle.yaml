@@ -1,0 +1,71 @@
+id: avoidable-rectangle
+category: uniqueness
+level: 4
+phase: 2
+name:
+  en: Avoidable Rectangle
+  vi: Hình chữ nhật cần tránh (Avoidable Rectangle)
+summary:
+  en: A Unique Rectangle where two or three corners are already filled with non-given
+    (player-placed) digits; the remaining corner cannot complete the swappable {A,
+    B} pattern.
+  vi: Hình chữ nhật duy nhất trong đó hai hoặc ba góc đã được điền sẵn bằng chữ số
+    do người chơi giải ra (không phải đề gốc); góc còn lại không thể điền số làm hoàn
+    thiện mẫu hai nghiệm {A, B}.
+rule:
+  en: 'Uniqueness applies to the original puzzle: any rectangle of four non-given
+    cells spanning two boxes cannot end up holding only {A, B}, because swapping A
+    and B would yield another valid solution to the same starting clues.
+
+    Therefore, when three non-given corners are already solved as A, B, B, the fourth
+    corner cannot be A.'
+  vi: 'Tính duy nhất áp dụng cho đề gốc: bốn ô không phải số cho sẵn nằm trên hai
+    khối không thể tạo thành hình chữ nhật chỉ gồm {A, B}, vì tráo đổi A và B sẽ cho
+    lời giải thứ hai.
+
+    Vì vậy khi ba góc đã giải là A, B, B, góc thứ tư không thể là A.'
+how_to_find:
+  en: Check solved non-given cells that form three corners of a 2-box rectangle with
+    values A, B, B, then check if the fourth unsolved corner contains candidate A.
+  vi: Kiểm tra các ô đã giải (không phải số đề gốc) tạo thành ba góc của hình chữ
+    nhật 2 khối với giá trị A, B, B, rồi xem góc thứ tư có ứng viên A hay không.
+related:
+- unique-rectangle-1
+- unique-rectangle-2
+examples:
+- id: 1
+  grid: 000000000048000000000000000000000000080000000000000000000000000000000000000000000
+  cands: ',,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,46,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,'
+  result:
+    eliminations:
+    - r5c3#4
+    placements: []
+  frames:
+  - caption:
+      en: Three solved (non-given) cells r2c2=4, r2c3=8, and r5c2=8 form three corners
+        of a 2-box rectangle.
+      vi: Ba ô đã giải (không phải số đề gốc) r2c2=4, r2c3=8 và r5c2=8 tạo ba góc
+        của một hình chữ nhật trên hai khối.
+    marks:
+    - cells:
+      - r2c2
+      - r2c3
+      - r5c2
+      role: base
+  - caption:
+      en: If r5c3 were 4, all four non-given cells could swap 4↔8 to create a second
+        solution.
+      vi: Nếu r5c3 điền 4 thì bốn ô không phải đề gốc này có thể tráo đổi 4↔8 tạo
+        ra nghiệm thứ hai.
+    marks:
+    - cells:
+      - r5c3
+      role: warn
+  - caption:
+      en: Eliminate 4 from r5c3 (forcing r5c3 = 6).
+      vi: Loại 4 khỏi r5c3 (suy ra r5c3 = 6).
+    marks:
+    - cells:
+      - r5c3
+      digit: 4
+      role: elim

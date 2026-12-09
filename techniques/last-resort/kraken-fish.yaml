@@ -1,0 +1,87 @@
+id: kraken-fish
+category: last-resort
+level: 6
+phase: 3
+name:
+  en: Kraken Fish
+  vi: Kraken Fish
+summary:
+  en: Combines a Finned Fish with chains starting from each fin; even when a fin does
+    not directly see the Fish's target, a chain from the fin reaches the same elimination.
+  vi: Kết hợp Finned Fish với các chuỗi suy luận xuất phát từ từng vây (fin); ngay
+    cả khi vây không trực tiếp nhìn thấy ô mục tiêu của Fish, chuỗi từ vây vẫn dẫn
+    về đúng phép loại đó.
+rule:
+  en: 'In a Finned Fish, either all fins are false (activating the base Fish and eliminating
+    D from target T) or one fin is true.
+
+    If every fin, when assumed true, starts a chain that also eliminates D from T,
+    then T cannot be D in any case.'
+  vi: 'Trong Finned Fish, hoặc mọi vây đều sai (kích hoạt Fish chuẩn để loại D tại
+    mục tiêu T) hoặc một vây đúng.
+
+    Nếu giả sử vây đúng cũng kéo theo một chuỗi loại đúng D tại T, thì T chắc chắn
+    không thể là D trong mọi trường hợp.'
+how_to_find:
+  en: Take a Finned X-Wing or Swordfish whose fin blocks the standard elimination,
+    then look for a short chain from the fin to the blocked target cell.
+  vi: Xét một Finned X-Wing hoặc Swordfish bị vây cản phép loại chuẩn, rồi tìm chuỗi
+    ngắn từ vây tới chính ô mục tiêu bị cản đó.
+related:
+- finned-x-wing
+- forcing-chain
+- x-chain
+examples:
+- id: 1
+  grid: '000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  cands: ',,,,,,,,,,16,,,,,26,,,,,,,,,,,,,,,,,,36,,,,,,,,,,,,,46,,,,,56,,67,,,,,,,,,,,,,,,,68,,69,,,,,,,,,'
+  result:
+    eliminations:
+    - r4c7#6
+    placements: []
+  frames:
+  - caption:
+      en: Rows 2 and 6 form a Finned X-Wing on 6 (cols 2, 7) with fin r6c9 — which
+        does not see r4c7 directly.
+      vi: Hàng 2 và 6 tạo Finned X-Wing cho số 6 (cột 2, 7) với vây r6c9 — không trực
+        tiếp nhìn thấy r4c7.
+    marks:
+    - cells:
+      - r2c2
+      - r2c7
+      - r6c2
+      - r6c7
+      digit: 6
+      role: base
+    - cells:
+      - r6c9
+      digit: 6
+      role: fin
+  - caption:
+      en: If fin r6c9=6, then r8c9≠6 → r8c7=6 (strong link in row 8), which sees r4c7
+        on column 7.
+      vi: Nếu vây r6c9=6 thì r8c9≠6 → r8c7=6 (liên kết mạnh hàng 8), nhìn thấy r4c7
+        trên cột 7.
+    marks:
+    - links:
+      - - r6c9#6
+        - r8c9#6
+      type: weak
+    - links:
+      - - r8c9#6
+        - r8c7#6
+      type: strong
+    - cells:
+      - r8c7
+      digit: 6
+      role: chain-on
+  - caption:
+      en: Whether the fin is false (X-Wing) or true (chain to r8c7=6), eliminate 6
+        from r4c7.
+      vi: Dù vây sai (X-Wing) hay vây đúng (chuỗi tới r8c7=6), đều loại được 6 khỏi
+        r4c7.
+    marks:
+    - cells:
+      - r4c7
+      digit: 6
+      role: elim

@@ -1,0 +1,93 @@
+id: grouped-nice-loop
+category: chains
+level: 5
+phase: 2
+name:
+  en: Grouped Nice Loop / Grouped AIC
+  vi: Chuỗi nhóm (Grouped Nice Loop / AIC)
+summary:
+  en: Extends AIC/Nice Loop by allowing a node to be a group of 2–3 aligned candidates
+    inside the same box and line, unlocking strong links that single-cell chains miss.
+  vi: Mở rộng AIC/Nice Loop bằng cách cho phép một nút là nhóm 2–3 ứng viên thẳng
+    hàng trong cùng khối và hàng/cột, tạo thêm nhiều liên kết mạnh mà chuỗi đơn ô
+    không thấy.
+rule:
+  en: 'When a digit in a box lies in either one cell A or a group of 2–3 cells G on
+    the same row/column, A and G form a grouped strong link.
+
+    Group G can connect weakly to any other cell on that same row/column, continuing
+    the alternating chain.'
+  vi: 'Khi một chữ số trong khối chỉ nằm ở ô A hoặc nhóm 2–3 ô G cùng hàng/cột, A
+    và G tạo thành liên kết mạnh dạng nhóm.
+
+    Nhóm G nối yếu được với mọi ô khác trên cùng hàng/cột để tiếp tục chuỗi suy luận
+    xen kẽ.'
+how_to_find:
+  en: In boxes where a digit has 3 candidates arranged in an L-shape (1 cell + 2 aligned
+    cells), treat the aligned pair as a single grouped node in your AIC.
+  vi: Trong khối mà chữ số có 3 ứng viên xếp chữ L (1 ô lẻ + 2 ô thẳng hàng), gộp
+    cặp ô thẳng hàng thành một nút nhóm trong chuỗi AIC.
+related:
+- aic
+- empty-rectangle
+- x-chain
+examples:
+- id: 1
+  grid: '000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  cands: 17,,,,,,,,,,27,37,,,,,47,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,579,,,,,,,67,,,,,,,,,,,,,,,,,,,
+  result:
+    eliminations:
+    - r7c1#7
+    placements: []
+  frames:
+  - caption:
+      en: In box 1, digit 7 is either in r1c1 or in the grouped node {r2c2, r2c3}
+        on row 2.
+      vi: Trong khối 1, chữ số 7 nằm ở r1c1 hoặc ở nút nhóm {r2c2, r2c3} trên hàng
+        2.
+    marks:
+    - houses:
+      - b1
+      role: house
+    - cells:
+      - r2c2
+      - r2c3
+      digit: 7
+      role: als-a
+    - cells:
+      - r1c1
+      digit: 7
+      role: base
+    - links:
+      - - r1c1#7
+        - r2c2#7
+      type: strong
+  - caption:
+      en: Group {r2c2, r2c3} links weakly to r2c8#7 (row 2), which links strongly
+        to r7c8#7 (col 8).
+      vi: Nhóm {r2c2, r2c3} nối yếu tới r2c8#7 (hàng 2), rồi nối mạnh tới r7c8#7 (cột
+        8).
+    marks:
+    - links:
+      - - r2c3#7
+        - r2c8#7
+      type: weak
+    - links:
+      - - r2c8#7
+        - r7c8#7
+      type: strong
+    - cells:
+      - r1c1
+      - r7c8
+      digit: 7
+      role: target
+  - caption:
+      en: At least one of r1c1 or r7c8 must be 7; cell r7c1 sees both, so eliminate
+        7 from r7c1.
+      vi: Ít nhất một trong hai đầu r1c1 hoặc r7c8 phải là 7; ô r7c1 nhìn thấy cả
+        hai, nên loại 7 khỏi r7c1.
+    marks:
+    - cells:
+      - r7c1
+      digit: 7
+      role: elim

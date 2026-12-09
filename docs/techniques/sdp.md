@@ -28,6 +28,20 @@
 
 ---
 
+## Turbot Fish
+{{ sudoku_meta("turbot-fish") }}
+{{ sudoku_summary("turbot-fish") }}
+
+{{ sudoku_lesson("turbot-fish", 1) }}
+
+### Luật suy luận
+{{ sudoku_rule("turbot-fish") }}
+
+### Cách tìm
+{{ sudoku_how_to_find("turbot-fish") }}
+
+---
+
 ## Hình chữ nhật rỗng (Empty Rectangle)
 {{ sudoku_meta("empty-rectangle") }}
 {{ sudoku_summary("empty-rectangle") }}
@@ -39,4 +53,3 @@
 
 ### Cách tìm
 {{ sudoku_how_to_find("empty-rectangle") }}
-

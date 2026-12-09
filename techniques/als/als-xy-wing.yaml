@@ -1,0 +1,90 @@
+id: als-xy-wing
+category: als
+level: 5
+phase: 2
+name:
+  en: ALS-XY-Wing
+  vi: Cánh ALS-XY (ALS-XY-Wing)
+summary:
+  en: Three ALSs (A, B, C) linked by two distinct restricted commons X (between A–B)
+    and Y (between B–C); any outside cell seeing all common Z candidates in A and
+    C eliminates Z.
+  vi: Ba tập ALS (A, B, C) liên kết qua hai ứng viên ràng buộc khác nhau X (giữa A–B)
+    và Y (giữa B–C); mọi ô bên ngoài nhìn thấy toàn bộ Z trong A và C đều loại được
+    Z.
+rule:
+  en: 'Because ALS B has only one extra degree of freedom, it cannot contain both
+    X and Y unless both A and C avoid them — specifically, if Z were absent from both
+    A and C, then A would force X and C would force Y, stripping two digits from B
+    (impossible!).
+
+    Thus Z must appear in A or C, eliminating Z from any cell seeing all Z''s in A
+    and C.'
+  vi: 'Vì ALS B chỉ dư đúng 1 ứng viên, nên nếu Z vắng mặt ở cả A và C thì A buộc
+    nhận X và C buộc nhận Y — làm B mất cùng lúc cả X lẫn Y (vô lý!).
+
+    Do đó Z chắc chắn nằm trong A hoặc C, loại được Z khỏi mọi ô nhìn thấy toàn bộ
+    Z ở cả A và C.'
+how_to_find:
+  en: 'Think of ALS-XY-Wing as an XY-Wing where each cell is replaced by an ALS: find
+    pivot ALS B linked to wing ALSs A (via RCC X) and C (via RCC Y), with A and C
+    sharing digit Z.'
+  vi: 'Hình dung như XY-Wing nhưng mỗi ô được mở rộng thành một ALS: tìm ALS trụ B
+    nối với hai ALS cánh A (qua X) và C (qua Y), trong đó A và C cùng chứa Z.'
+related:
+- als-xz
+- xy-wing
+- als-chain
+examples:
+- id: 1
+  grid: '000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  cands: 15,135,,,59,,,258,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,37,,,79,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+  result:
+    eliminations:
+    - r1c8#5
+    placements: []
+  frames:
+  - caption:
+      en: 'Three ALSs: A = {r1c1, r1c2} ({1,3,5}), B = {r5c2, r5c5} ({3,7,9}), and
+        C = {r1c5} ({5,9}).'
+      vi: 'Ba tập ALS: A = {r1c1, r1c2} ({1,3,5}), B = {r5c2, r5c5} ({3,7,9}) và C
+        = {r1c5} ({5,9}).'
+    marks:
+    - cells:
+      - r1c1
+      - r1c2
+      role: als-a
+    - cells:
+      - r5c2
+      - r5c5
+      role: als-b
+    - cells:
+      - r1c5
+      role: als-c
+  - caption:
+      en: RCC X = 3 links A–B (col 2), RCC Y = 9 links B–C (col 5), and Z = 5 is shared
+        by A and C.
+      vi: X = 3 nối A–B (cột 2), Y = 9 nối B–C (cột 5), và chữ số chung Z = 5 nằm
+        ở cả A và C.
+    marks:
+    - links:
+      - - r1c2#3
+        - r5c2#3
+      - - r5c5#9
+        - r1c5#9
+      type: weak
+    - cells:
+      - r1c1
+      - r1c2
+      - r1c5
+      digit: 5
+      role: target
+  - caption:
+      en: Cell r1c8 sees all 5's in both A and C on row 1, so eliminate 5 from r1c8.
+      vi: Ô r1c8 nằm trên hàng 1 nhìn thấy mọi số 5 của cả A và C, nên loại 5 khỏi
+        r1c8.
+    marks:
+    - cells:
+      - r1c8
+      digit: 5
+      role: elim
