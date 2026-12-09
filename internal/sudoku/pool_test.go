@@ -78,3 +78,4 @@ func TestPoolBackgroundWarmAndFastAcquire(t *testing.T) {
 		t.Fatalf("đề từ pool không có nghiệm duy nhất")
 	}
 }
+

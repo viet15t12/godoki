@@ -470,3 +470,4 @@ func summarizeAchievementsForDashboard(store AchievementStore) (unlockedCount, t
 	recent = unlockedList
 	return unlockedCount, totalCount, recent, next
 }
+

@@ -1,0 +1,47 @@
+id: full-house
+category: singles
+level: 1
+phase: 1
+name:
+  en: Full House
+  vi: Ô cuối cùng (Full House)
+summary:
+  en: "When a row, column, or 3×3 box has only one empty cell left, that cell must contain the single missing digit."
+  vi: "Khi một hàng, cột hoặc khối 3×3 chỉ còn đúng một ô trống, ô đó chắc chắn phải điền chữ số duy nhất còn thiếu."
+rule:
+  en: |
+    Every row, column, and 3×3 box must contain each digit from 1 to 9 exactly once.
+    If 8 cells in a house are already filled, the 9th cell is immediately determined as the only missing digit.
+  vi: |
+    Mỗi hàng, cột và khối 3×3 phải chứa đủ các chữ số từ 1 đến 9, mỗi số đúng một lần.
+    Nếu 8 ô trong một vùng đã được điền, ô thứ 9 chắc chắn mang chữ số duy nhất còn thiếu.
+how_to_find:
+  en: |
+    Scan rows, columns, and boxes that look nearly full. Count which digit from 1 to 9 has not appeared yet and place it in the last remaining empty cell.
+  vi: |
+    Quan sát nhanh các hàng, cột hoặc khối gần như đã kín. Tìm chữ số còn thiếu trong dãy 1–9 rồi điền ngay vào ô trống duy nhất.
+related: [hidden-single, naked-single]
+examples:
+  - id: 1
+    grid: "534678910600195000098000060800060003400803001700020006060000280000419005000080079"
+    cands: auto
+    result:
+      eliminations: []
+      placements: [r1c9#2]
+    frames:
+      - caption:
+          en: "Look at row 1: eight of its nine cells are already filled (5, 3, 4, 6, 7, 8, 9, 1)."
+          vi: "Xét hàng 1: 8 trong số 9 ô đã được điền (5, 3, 4, 6, 7, 8, 9, 1)."
+        marks:
+          - {houses: [r1], role: house}
+      - caption:
+          en: "Only cell r1c9 is empty in row 1, and digit 2 is the only missing digit."
+          vi: "Chỉ còn duy nhất ô r1c9 đang trống ở hàng 1, và chữ số 2 là số duy nhất còn thiếu."
+        marks:
+          - {cells: [r1c9], role: target}
+      - caption:
+          en: "Therefore, place 2 in r1c9."
+          vi: "Do đó, điền 2 vào ô r1c9."
+        marks:
+          - {cells: [r1c9], digit: 2, role: place}
+

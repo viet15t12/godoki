@@ -44,11 +44,6 @@ jobs:
             platform: windows
             artifact_name: godoki-windows-amd64
             file_name: godoki-windows-amd64.exe
-          - name: macOS Universal
-            os: macos-latest
-            platform: macos
-            artifact_name: godoki-macos-universal
-            file_name: godoki-macos-universal.zip
 
     steps:
       - name: Checkout
@@ -120,13 +115,6 @@ jobs:
           wails build -clean
           New-Item -ItemType Directory -Force -Path release | Out-Null
           Copy-Item build/bin/godoki.exe release/${{ matrix.file_name }}
-
-      - name: Build macOS universal app
-        if: matrix.platform == 'macos'
-        run: |
-          wails build -platform darwin/universal -clean
-          mkdir -p release
-          ditto -c -k --sequesterRsrc --keepParent build/bin/godoki.app release/${{ matrix.file_name }}
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4

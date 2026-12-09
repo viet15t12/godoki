@@ -1,0 +1,4 @@
+mkdocs-material>=9.5
+mkdocs-macros-plugin>=1.0
+PyYAML>=6.0
+

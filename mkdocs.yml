@@ -1,0 +1,61 @@
+site_name: Godoki
+site_description: Tài liệu kỹ thuật giải Sudoku trực quan với SVG động từng bước — Godoki
+repo_url: https://github.com/viet15t12/godoki
+repo_name: viet15t12/godoki
+
+theme:
+  name: material
+  language: vi
+  logo: assets/logo.svg
+  favicon: assets/logo.svg
+  features:
+    - navigation.sections
+    - navigation.expand
+    - navigation.top
+    - content.code.copy
+    - search.suggest
+    - search.highlight
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-7
+        name: Chuyển sang chế độ tối
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-4
+        name: Chuyển sang chế độ sáng
+
+plugins:
+  - search:
+      lang:
+        - vi
+        - en
+  - macros:
+      module_name: main
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+
+extra_css:
+  - assets/sudoku.css
+
+extra_javascript:
+  - assets/stepper.js
+  - assets/lang.js
+
+nav:
+  - Trang chủ: index.md
+  - Kỹ thuật giải:
+      - Đơn lẻ (Singles): techniques/singles.md
+      - Giao điểm (Intersections): techniques/intersections.md

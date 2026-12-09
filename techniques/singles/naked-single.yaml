@@ -1,0 +1,48 @@
+id: naked-single
+category: singles
+level: 1
+phase: 1
+name:
+  en: Naked Single
+  vi: Đơn trần (Naked Single)
+summary:
+  en: "An empty cell has only one candidate left because all other eight digits already appear in its row, column, or box."
+  vi: "Một ô trống chỉ còn đúng một ứng viên duy nhất vì cả 8 chữ số còn lại đều đã xuất hiện ở hàng, cột hoặc khối của nó."
+rule:
+  en: |
+    A cell cannot repeat any digit already present in its row, column, or 3×3 box.
+    When those peers collectively contain 8 distinct digits, the single remaining digit must be placed in that cell.
+  vi: |
+    Một ô không thể trùng chữ số với bất kỳ ô nào cùng hàng, cột hoặc khối 3×3.
+    Khi các ô liên quan đã chứa đủ 8 chữ số khác nhau, chữ số duy nhất còn lại bắt buộc nằm ở ô đó.
+how_to_find:
+  en: |
+    Look for empty cells at the intersection of busy rows, columns, and boxes. With pencil marks enabled, a Naked Single stands out immediately as a cell containing just one candidate.
+  vi: |
+    Tìm các ô trống nằm tại giao điểm của những hàng, cột và khối đã có nhiều số. Khi bật ghi chú ứng viên, Naked Single hiện ra ngay là ô chỉ có đúng một số nhỏ.
+related: [full-house, hidden-single]
+examples:
+  - id: 1
+    grid: "530070000600195000098000060800060003400803001700020006060000280000419005000080079"
+    cands: auto
+    result:
+      eliminations: []
+      placements: [r5c5#5]
+    frames:
+      - caption:
+          en: "Inspect the center cell r5c5 along with its row, column, and box."
+          vi: "Xét ô trung tâm r5c5 cùng hàng 5, cột 5 và khối 5 của nó."
+        marks:
+          - {houses: [r5, c5, b5], role: house}
+          - {cells: [r5c5], role: target}
+      - caption:
+          en: "Its peers already contain 1, 2, 3, 4, 6, 7, 8, and 9 — leaving 5 as the only candidate in r5c5."
+          vi: "Các ô liên quan đã chứa đủ 1, 2, 3, 4, 6, 7, 8 và 9 — chỉ còn duy nhất ứng viên 5 trong r5c5."
+        marks:
+          - {cells: [r5c5], digit: 5, role: base}
+      - caption:
+          en: "Place 5 in r5c5."
+          vi: "Điền 5 vào ô r5c5."
+        marks:
+          - {cells: [r5c5], digit: 5, role: place}
+

@@ -1,0 +1,49 @@
+id: locked-candidates-pointing
+category: intersections
+level: 2
+phase: 1
+name:
+  en: Locked Candidates Type 1 (Pointing)
+  vi: Ứng viên khoá loại 1 (Pointing)
+summary:
+  en: "When all candidates of a digit inside a 3×3 box lie on a single row or column, that digit can be eliminated from the rest of that row or column."
+  vi: "Khi mọi ứng viên của một chữ số trong một khối 3×3 đều nằm trên cùng một hàng hoặc cột, ta có thể loại chữ số đó khỏi phần còn lại của hàng hoặc cột ấy."
+rule:
+  en: |
+    Every 3×3 box must contain each digit 1–9 once.
+    If all possible positions for digit D in a box fall inside the same row (or column), then D in that row (or column) is guaranteed to be placed within the box — so D cannot appear anywhere else along that row (or column).
+  vi: |
+    Mỗi khối 3×3 phải chứa mỗi chữ số 1–9 đúng một lần.
+    Nếu mọi vị trí có thể của chữ số D trong một khối đều rơi vào cùng một hàng (hoặc cột), thì chữ số D của hàng (hoặc cột) đó chắc chắn nằm trong khối này — do đó có thể loại D khỏi các ô ngoài khối trên cùng hàng (hoặc cột).
+how_to_find:
+  en: |
+    Scan each 3×3 box for digits whose remaining candidates align horizontally or vertically. Then trace outward along that row or column to spot eliminations in the other two boxes.
+  vi: |
+    Duyệt từng khối 3×3 để tìm các chữ số có toàn bộ ứng viên thẳng hàng ngang hoặc dọc. Sau đó chiếu ra hai khối còn lại trên cùng hàng hoặc cột để loại ứng viên trùng.
+related: [hidden-single]
+examples:
+  - id: 1
+    grid: "530070000600195000098000060800060003400803001700020006060000280000419005000080079"
+    cands: auto
+    result:
+      eliminations: [r2c7#7, r2c9#7]
+      placements: []
+    frames:
+      - caption:
+          en: "Examine box 1 for candidate 7."
+          vi: "Xét ứng viên 7 trong khối 1."
+        marks:
+          - {houses: [b1], role: house}
+      - caption:
+          en: "Inside box 1, candidate 7 only appears in r2c2 and r2c3 — both lie in row 2."
+          vi: "Trong khối 1, ứng viên 7 chỉ xuất hiện ở r2c2 và r2c3 — cả hai đều nằm trên hàng 2."
+        marks:
+          - {cells: [r2c2, r2c3], digit: 7, role: base}
+          - {links: [[r2c2#7, r2c3#7]], type: strong}
+      - caption:
+          en: "Because box 1 must place its 7 on row 2, eliminate 7 from r2c7 and r2c9."
+          vi: "Vì số 7 của khối 1 chắc chắn nằm trên hàng 2, loại ứng viên 7 khỏi r2c7 và r2c9."
+        marks:
+          - {houses: [r2], role: house}
+          - {cells: [r2c7, r2c9], digit: 7, role: elim}
+

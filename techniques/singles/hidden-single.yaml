@@ -1,0 +1,53 @@
+id: hidden-single
+category: singles
+level: 1
+phase: 1
+name:
+  en: Hidden Single
+  vi: Đơn ẩn (Hidden Single)
+summary:
+  en: "A digit can only fit in one cell of a row, column, or box, even though that cell has other candidates."
+  vi: "Một chữ số chỉ có đúng một vị trí hợp lệ trong một hàng, cột hoặc khối, dù ô đó vẫn còn các ứng viên khác."
+rule:
+  en: |
+    Every digit 1–9 must appear once in every house.
+    If a candidate appears in only one cell within a row, column, or box, that cell must hold that digit — all its other candidates can be ignored.
+  vi: |
+    Mỗi chữ số 1–9 phải xuất hiện đúng một lần trong từng hàng, cột và khối.
+    Nếu một ứng viên chỉ xuất hiện ở đúng một ô trong vùng đó, ô ấy bắt buộc nhận chữ số này bất kể còn các ứng viên khác.
+how_to_find:
+  en: |
+    Pick a digit (1 to 9) and cross-hatch its existing placements across rows and columns to see which cells in a 3×3 box are blocked. If only one cell remains open, you have found a Hidden Single.
+  vi: |
+    Chọn một chữ số (1–9) và chiếu ngang/dọc từ các vị trí đã có để loại các ô bị chặn trong một khối 3×3. Nếu chỉ còn duy nhất một ô mở, đó chính là Hidden Single.
+related: [full-house, naked-single]
+examples:
+  - id: 1
+    grid: "530070000600195000098000060800060003400803001700020006060000280000419005000080079"
+    cands: auto
+    result:
+      eliminations: []
+      placements: [r1c6#8]
+    frames:
+      - caption:
+          en: "Focus on box 2 and look for where digit 8 can go."
+          vi: "Xét khối 2 và tìm vị trí có thể đặt chữ số 8."
+        marks:
+          - {houses: [b2], role: house}
+      - caption:
+          en: "The 8 in r3c3 blocks row 3, and the 8 in r5c4 blocks column 4."
+          vi: "Số 8 ở r3c3 chặn toàn bộ hàng 3, còn số 8 ở r5c4 chặn toàn bộ cột 4."
+        marks:
+          - {cells: [r3c3, r5c4], role: cover}
+          - {houses: [r3, c4], role: house}
+      - caption:
+          en: "In box 2, digit 8 has only one valid cell left: r1c6 (even though r1c6 also has candidates 2, 4, 6)."
+          vi: "Trong khối 2, chữ số 8 chỉ còn đúng một ô hợp lệ là r1c6 (dù ô này vẫn có các ứng viên 2, 4, 6)."
+        marks:
+          - {cells: [r1c6], digit: 8, role: base}
+      - caption:
+          en: "Place 8 in r1c6."
+          vi: "Điền 8 vào ô r1c6."
+        marks:
+          - {cells: [r1c6], digit: 8, role: place}
+

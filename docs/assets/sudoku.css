@@ -1,0 +1,283 @@
+/* ==========================================================================
+   Godoki Sudoku SVG & Stepper Styles
+   All colors use CSS variables so light/dark MkDocs and game themes work.
+   ========================================================================== */
+
+:root {
+  --sd-bg: #ffffff;
+  --sd-surface: #f8fafc;
+  --sd-border: #e2e8f0;
+  --sd-line: #94a3b8;
+  --sd-line-thick: #1e293b;
+  --sd-given: #0f172a;
+  --sd-cand: #64748b;
+
+  --sd-house: #e0f2fe;
+  --sd-base: #86efac;
+  --sd-cover: #fde68a;
+  --sd-fin: #fdba74;
+  --sd-target: #93c5fd;
+  --sd-elim: #ef4444;
+  --sd-place: #16a34a;
+  --sd-col-a: #a5b4fc;
+  --sd-col-b: #fda4af;
+  --sd-on: #22c55e;
+  --sd-off: #f59e0b;
+  --sd-als-a: #c4b5fd;
+  --sd-als-b: #67e8f9;
+  --sd-als-c: #fca5a5;
+  --sd-warn: #f43f5e;
+  --sd-link: #2563eb;
+}
+
+/* MkDocs Material Dark Mode */
+[data-md-color-scheme="slate"] {
+  --sd-bg: #0f172a;
+  --sd-surface: #1e293b;
+  --sd-border: #334155;
+  --sd-line: #475569;
+  --sd-line-thick: #cbd5e1;
+  --sd-given: #f1f5f9;
+  --sd-cand: #94a3b8;
+
+  --sd-house: #1e3a5f;
+  --sd-base: #166534;
+  --sd-cover: #854d0e;
+  --sd-fin: #9a3412;
+  --sd-target: #1d4ed8;
+  --sd-elim: #f87171;
+  --sd-place: #4ade80;
+  --sd-col-a: #4338ca;
+  --sd-col-b: #be123c;
+  --sd-on: #22c55e;
+  --sd-off: #f59e0b;
+  --sd-als-a: #5b21b6;
+  --sd-als-b: #0e7490;
+  --sd-als-c: #991b1b;
+  --sd-warn: #fb7185;
+  --sd-link: #60a5fa;
+}
+
+/* Bilingual visibility (mặc định VI, có thể chuyển sang EN) */
+html[data-sd-lang="en"] .lang-vi { display: none !important; }
+html[data-sd-lang="vi"] .lang-en { display: none !important; }
+html:not([data-sd-lang]) .lang-en { display: none !important; }
+
+/* Language switcher button in MkDocs header */
+.sd-lang-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-left: 0.5rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.12);
+  color: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.sd-lang-toggle:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+/* Technique metadata badges */
+.sd-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.35rem 0 0.75rem;
+}
+.sd-badge {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: var(--sd-surface);
+  border: 1px solid var(--sd-border);
+}
+.sd-level-1 { border-color: var(--sd-place); color: var(--sd-place); }
+.sd-level-2 { border-color: var(--sd-link); color: var(--sd-link); }
+.sd-level-3 { border-color: var(--sd-off); color: var(--sd-off); }
+.sd-level-4 { border-color: var(--sd-warn); color: var(--sd-warn); }
+
+/* Lesson widget container */
+.sd-lesson {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  margin: 1.25rem 0;
+  border: 1px solid var(--sd-border);
+  border-radius: 0.75rem;
+  background: var(--sd-surface);
+  max-width: 520px;
+}
+.sd-lesson:focus-visible {
+  outline: 2px solid var(--sd-link);
+  outline-offset: 2px;
+}
+
+/* SVG Board */
+.sd-board {
+  width: 100%;
+  max-width: 470px;
+  height: auto;
+  display: block;
+  background: var(--sd-bg);
+  border-radius: 0.5rem;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  user-select: none;
+}
+
+.sd-grid-thin {
+  stroke: var(--sd-line);
+  stroke-width: 1;
+}
+.sd-grid-thick {
+  stroke: var(--sd-line-thick);
+  stroke-width: 2.5;
+}
+.sd-given {
+  fill: var(--sd-given);
+  font-size: 26px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.sd-cand {
+  fill: var(--sd-cand);
+  font-size: 11px;
+  font-weight: 500;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+/* Frame visibility */
+.sd-frame {
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+.sd-frame.active {
+  opacity: 1;
+}
+
+/* Role highlights */
+.sd-house  { fill: var(--sd-house); opacity: 0.55; }
+.sd-base   { fill: var(--sd-base); opacity: 0.85; }
+.sd-cover  { fill: var(--sd-cover); opacity: 0.75; }
+.sd-fin    { fill: var(--sd-fin); stroke: var(--sd-line-thick); stroke-width: 1.8; opacity: 0.9; }
+.sd-target { fill: var(--sd-target); stroke: var(--sd-link); stroke-width: 1.8; opacity: 0.9; }
+.sd-elim   { fill: var(--sd-elim); opacity: 0.28; }
+.sd-place-bg { fill: var(--sd-base); opacity: 0.45; }
+.sd-place-text {
+  fill: var(--sd-place);
+  font-size: 28px;
+  font-weight: 800;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.sd-color-a { fill: var(--sd-col-a); opacity: 0.85; }
+.sd-color-b { fill: var(--sd-col-b); opacity: 0.85; }
+.sd-chain-on  { fill: var(--sd-on); opacity: 0.85; }
+.sd-chain-off { fill: none; stroke: var(--sd-off); stroke-width: 2; }
+.sd-als-a { fill: var(--sd-als-a); opacity: 0.6; stroke: var(--sd-line-thick); stroke-width: 1.2; }
+.sd-als-b { fill: var(--sd-als-b); opacity: 0.6; stroke: var(--sd-line-thick); stroke-width: 1.2; stroke-dasharray: 4 2; }
+.sd-als-c { fill: var(--sd-als-c); opacity: 0.6; stroke: var(--sd-line-thick); stroke-width: 1.2; stroke-dasharray: 2 2; }
+.sd-warn  { fill: var(--sd-warn); opacity: 0.35; stroke: var(--sd-warn); stroke-width: 2; }
+
+.sd-cand-hl-text {
+  fill: var(--sd-given);
+  font-size: 11px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.sd-tag {
+  fill: var(--sd-given);
+  font-size: 9px;
+  font-weight: 800;
+}
+
+/* Links & Eliminations */
+.sd-link {
+  fill: none;
+  stroke: var(--sd-link);
+  stroke-linecap: round;
+}
+.sd-strong { stroke-width: 2.5; }
+.sd-weak   { stroke-width: 1.5; stroke-dasharray: 4 3; }
+
+.sd-elim-x {
+  stroke: var(--sd-elim);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+/* Captions */
+.sd-captions {
+  width: 100%;
+  margin: 0;
+  padding: 0.55rem 0.8rem;
+  list-style: none;
+  min-height: 3.1rem;
+  border-radius: 0.5rem;
+  background: var(--sd-bg);
+  border: 1px solid var(--sd-border);
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+.sd-captions li {
+  display: none;
+}
+.sd-captions li.active {
+  display: block;
+}
+
+/* Controls */
+.sd-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.sd-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.1rem;
+  height: 2rem;
+  padding: 0 0.5rem;
+  border: 1px solid var(--sd-border);
+  border-radius: 0.45rem;
+  background: var(--sd-bg);
+  color: var(--sd-given);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.sd-btn:hover {
+  border-color: var(--sd-link);
+}
+.sd-btn.playing {
+  border-color: var(--sd-place);
+  color: var(--sd-place);
+}
+.sd-pos {
+  min-width: 3rem;
+  text-align: center;
+  font-size: 0.82rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sd-frame { transition: none; }
+}
+
